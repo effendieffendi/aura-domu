@@ -1,4 +1,4 @@
-// Aura domu — karta Home Assistanta · v0.17.10
+// Aura domu — karta Home Assistanta · v0.17.10-plus.1
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (wyszukaj „Aura domu”, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
@@ -729,10 +729,10 @@ const EN = {
   // stany encji
   'Brak encji':'No entity','Brak encji w HA':'Entity not found in HA','O':'At','Ostatnio':'Last','Wykryto':'Detected','Wykryto obecność':'Presence detected','Brak wykrycia':'Clear','Brak stanu':'No state',
   'Niedostępne':'Unavailable','Nieznany stan':'Unknown','Wł.':'On','Wył.':'Off','Grzanie':'Heat','Chłodzenie':'Cool','Grzanie i chłodzenie':'Heat/cool','Bezczynne':'Idle','Grzeje':'Heating','Chłodzi':'Cooling','Osuszanie':'Dry','Nawiew':'Fan only',
-  'Otwarte':'Open','Zamknięte':'Closed','Zamknięty':'Locked','Odblokowany':'Unlocked','Rozbrojony':'Disarmed','Uzbrojony w domu':'Armed home','Uzbrojony poza domem':'Armed away','Tryb nocny':'Armed night','Odtwarzanie':'Playing','Wstrzymane':'Paused',
-  'W domu':'Home','Poza domem':'Away','W stacji':'Docked','Sprząta':'Cleaning','Wraca':'Returning','Aktywne':'Active','Zakończone':'Finished','Czuwanie':'Standby','Doskonała':'Excellent','Dobra':'Good','Umiarkowana':'Moderate','Słaba':'Poor','Bardzo słaba':'Very poor',
+  'Otwarte':'Open','Zamknięte':'Closed','Zamknięty':'Locked','Odblokowany':'Unlocked','Uzbrojony w domu':'Armed home','Uzbrojony poza domem':'Armed away','Tryb nocny':'Armed night','Odtwarzanie':'Playing','Wstrzymane':'Paused',
+  'W domu':'Home','W stacji':'Docked','Sprząta':'Cleaning','Wraca':'Returning','Aktywne':'Active','Zakończone':'Finished','Czuwanie':'Standby','Doskonała':'Excellent','Dobra':'Good','Umiarkowana':'Moderate','Słaba':'Poor','Bardzo słaba':'Very poor',
   'Zakończony':'Finished','Błąd':'Error','Pracuje':'Running','Drukuje':'Printing','Przygotowanie':'Preparing','Pauza':'Paused','Gotowe':'Ready',
-  'Noc':'Night','Urlop':'Vacation','Uzbrojony':'Armed','Uzbrajanie':'Arming','Oczekuje':'Pending',
+  'Urlop':'Vacation','Uzbrojony':'Armed','Uzbrajanie':'Arming','Oczekuje':'Pending',
   'Pochmurno':'Cloudy','Częściowe zachmurzenie':'Partly cloudy','Deszcz':'Rain','Ulewa':'Pouring','Słonecznie':'Sunny','Pogodna noc':'Clear night','Śnieg':'Snow','Mgła':'Fog','Wietrznie':'Windy',
   'Wyjątkowe warunki':'Exceptional','Grad':'Hail','Burza':'Thunderstorm','Burza z deszczem':'Thunderstorm with rain','Deszcz ze śniegiem':'Sleet','Wietrznie, chmury':'Windy and cloudy',
   // pokój i urządzenia
@@ -749,7 +749,7 @@ const EN = {
   'Woda wczoraj':'Water yesterday','Woda':'Water','Ścieki':'Sewerage','Odczyt':'Reading','dziś':'today','Dom pobiera teraz {p}':'The house is drawing {p}','Zużycie i koszty z liczników':'Usage and costs from your meters','Liczniki':'Meters',
   'Nie znalazłem w Home Assistant encji wpisanych w „energy_page”.':'None of the entities in “energy_page” were found in Home Assistant.','Dodaj sekcję „energy_page” w konfiguracji karty.':'Add an “energy_page” section to the card configuration.',
   // ochrona
-  'Wszystko w porządku':'All good','brak odczytu':'no reading','Niepełne dane':'Incomplete data','Alarm!':'Alarm!','{n} bez odczytu':'{n} without a reading','słaba bateria':'low battery','słabe baterie':'low batteries','słabych baterii':'low batteries','Czujniki działają, nie ma alarmów':'Sensors are working, no alarms','Tryb ochrony':'Security mode','Okna':'Windows','Wycieki i czad':'Leaks and CO','Ruch i obecność':'Motion and presence',
+  'Wszystko w porządku':'All good','Strefy alarmu':'Alarm zones','Uzbrojone {n}/{m}':'Armed {n}/{m}','Rozbrojony':'Disarmed','Uzbrojony · dom':'Armed · home','Uzbrojony · poza domem':'Armed · away','Uzbrojony · noc':'Armed · night','Uzbrojony · wakacje':'Armed · vacation','Uzbrojony · własny':'Armed · custom','Uzbrajanie…':'Arming…','Odliczanie…':'Pending…','Rozbrajanie…':'Disarming…','Rozbrój':'Disarm','Poza domem':'Away','Noc':'Night','Wakacje':'Vacation','Kod w HA':'Code in HA','Centrala alarmu nie przyjęła polecenia.':'The alarm panel rejected the command.','Czujniki Home Assistant':'Home Assistant sensors','brak odczytu':'no reading','Niepełne dane':'Incomplete data','Alarm!':'Alarm!','{n} bez odczytu':'{n} without a reading','słaba bateria':'low battery','słabe baterie':'low batteries','słabych baterii':'low batteries','Czujniki działają, nie ma alarmów':'Sensors are working, no alarms','Tryb ochrony':'Security mode','Okna':'Windows','Wycieki i czad':'Leaks and CO','Ruch i obecność':'Motion and presence',
   'Dzwonek':'Doorbell','Osoba':'Person','Ruch':'Motion','Kamera wyłączona':'Camera off','Spokój':'Quiet','Kamery':'Cameras','Grzej/chłodź':'Heat/cool','Grzej':'Heat','Chłodź':'Cool','Osusz':'Dry','Wentylator':'Fan','Niski':'Low','Średni':'Medium','Wysoki':'High','Średnio-niski':'Medium-low','Średnio-wysoki':'Medium-high','Cichy':'Quiet','Turbo':'Turbo','Mocny':'Strong','Domyślnie':'Default','Pełny ruch':'Full swing','Oba kierunki':'Both','Góra–dół':'Up–down','Lewo–prawo':'Left–right','Stały: góra':'Fixed: top','Stały: wyżej':'Fixed: upper','Stały: środek':'Fixed: middle','Stały: niżej':'Fixed: lower','Stały: dół':'Fixed: bottom','Ruch: góra':'Swing: top','Ruch: wyżej':'Swing: upper','Ruch: środek':'Swing: middle','Ruch: niżej':'Swing: lower','Ruch: dół':'Swing: bottom','Lewo':'Left','Lewo-środek':'Left-centre','Środek':'Centre','Prawo-środek':'Right-centre','Prawo':'Right','Normalny':'Normal','Sen':'Sleep','Aktywność':'Activity','Nawiew':'Fan speed','Kierunek góra–dół':'Vertical swing','Kierunek lewo–prawo':'Horizontal swing','Tryb pracy':'Preset','Poprzedni':'Previous','Następny':'Next','Klimatyzacja nie przyjęła polecenia.':'The air conditioner rejected the command.','Brama nie przyjęła polecenia.':'The gate rejected the command.','Pozycja':'Position','roleta':'blind','rolety':'blinds','rolet':'blinds','Brak rolet w konfiguracji pokoi.':'No blinds in the room configuration.','{x} z {n}':'{x} of {n}','Otwórz':'Open','Rolety i bramy':'Blinds and gates','Rolety':'Blinds','zamknięte':'closed','otwarta':'open','otwarte':'open','otwartych':'open','Otwórz wszystkie':'Open all','Zamknij wszystkie':'Close all','Zamknij':'Close','Zatrzymaj':'Stop','Roleta nie przyjęła polecenia.':'The blind rejected the command.','Rolety nie przyjęły polecenia.':'The blinds rejected the command.','Zamki i bramy':'Locks and gates','Stuknij ponownie':'Tap again','Zamek nie przyjął polecenia.':'The lock rejected the command.','Odryglowane':'Unlocked','Domownicy':'Household','W domu {n}/{m}':'At home {n}/{m}','Pozostałe':'Other','Otwiera się':'Opening','Zamyka się':'Closing','Zamykanie':'Locking','Otwieranie':'Unlocking','Zacięty':'Jammed','{n} wł.':'{n} on','Brak podglądu':'No preview','Nagrywa':'Recording','Baterie czujników':'Sensor batteries','Dodaj sekcję „security_page” w konfiguracji karty.':'Add a “security_page” section to the card configuration.',
   // F1
   'stan toru':'track status','za {x}':'in {x}','dzień':'day','dni':'days','za {n} godz.':'in {n} h','za {n} min':'in {n} min','Sesja':'Session','Na żywo':'Live','{s} trwa':'{s} is on','Runda':'Round','z':'of','Tydzień wyścigowy':'Race week',
@@ -1636,6 +1636,19 @@ class AuraDomu extends HTMLElement {
     return /gbp|£|eur|€/i.test(row.attrs.unit_of_measurement || '') ? value * 100 : value;
   }
 
+  // cena w walucie encji (zł, PLN, USD…): wartość bez przeliczania na pensy, z jednostką z HA, np. „1,10 zł/kWh”
+  localPrice(row) {
+    const unit = String(row?.attrs?.unit_of_measurement || '');
+    return /zł|pln|usd|\$|chf|czk|kč|sek|nok|dkk|huf|ft/i.test(unit) && !/gbp|£|eur|€/i.test(unit) ? unit : '';
+  }
+  priceValue(row) { return this.localPrice(row) ? (Number.isFinite(Number(row?.state)) ? Number(row.state) : null) : this.priceInPence(row); }
+  priceText(row) {
+    const unit = this.localPrice(row), v = this.priceValue(row);
+    if (v == null) return '—';
+    if (!unit) return format(v,'p/kWh');
+    return `${v.toLocaleString(loc(),{minimumFractionDigits:2,maximumFractionDigits:2})} ${/\/|kwh/i.test(unit) ? unit : `${unit}/kWh`}`;
+  }
+
   securityConfig() { return this.config?.security_page || this.config?.security || (this.getModel() && this.auto?.security_page) || null; }
 
   // dym, czad, gaz i zalanie w całym domu (bez encji ukrytych w HA), także spoza sekcji Ochrona
@@ -1646,7 +1659,7 @@ class AuraDomu extends HTMLElement {
   securityRows(rows) {
     const cfg = this.securityConfig();
     if (!cfg) return rows.filter(row=>['alarm_control_panel','lock','camera'].includes(row.domain) || securityClasses.has(row.attrs.device_class));
-    const ids = new Set([cfg.alarm,...['windows','motion','leaks','co'].flatMap(key=>listOf(cfg[key]).map(item=>item.entity))].filter(Boolean));
+    const ids = new Set([cfg.alarm,...['alarms','windows','motion','leaks','co'].flatMap(key=>listOf(cfg[key]).map(item=>item.entity))].filter(Boolean));
     return [...ids].map(id=>this.row(id)).filter(Boolean);
   }
 
@@ -1771,10 +1784,11 @@ class AuraDomu extends HTMLElement {
       ${roomsOn.length ? `<div class="tags">${roomsOn.slice(0,4).map(name=>`<span class="tag">${escapeHTML(this.displayText(name))}</span>`).join('')}</div>` : ''}
       ${lightsOn.length ? `<button class="mini" data-act="all-off" ${this.pending.has('all-off') ? 'disabled' : ''}>${icon('power')}${T('Zgaś wszystkie')}</button>` : ''}`;
 
-    const pence = this.priceInPence(price);
-    const cheap = this.config?.price_cheap ?? 15, dear = this.config?.price_expensive ?? 25;
+    const pence = this.priceValue(price);
+    const local = this.localPrice(price);
+    const cheap = this.config?.price_cheap ?? (local ? 0.6 : 15), dear = this.config?.price_expensive ?? (local ? 1 : 25);
     const priceLevel = pence != null && pence < cheap ? ['var(--good)',T('tanio')] : pence != null && pence < dear ? ['var(--warn)',T('średnio')] : ['var(--bad)',T('drogo')];
-    const energyBody = `<span class="value">${escapeHTML(power || '—')}</span>${this.spark()}${price && pence != null ? `<span class="price" style="color:${priceLevel[0]}"><i></i>${escapeHTML(format(pence,'p/kWh'))} · ${priceLevel[1]}</span>` : `<small>${escapeHTML(energy ? this.labelFor(energy) : T('Brak czujnika mocy'))}</small>`}`;
+    const energyBody = `<span class="value">${escapeHTML(power || '—')}</span>${this.spark()}${price && pence != null ? `<span class="price" style="color:${priceLevel[0]}"><i></i>${escapeHTML(this.priceText(price))} · ${priceLevel[1]}</span>` : `<small>${escapeHTML(energy ? this.labelFor(energy) : T('Brak czujnika mocy'))}</small>`}`;
 
     const missing = security.filter(row=>!available(row));
     const entrances = listOf(this.securityConfig()?.locks).map(i=>this.row(i.entity)).filter(Boolean);
@@ -1864,7 +1878,9 @@ class AuraDomu extends HTMLElement {
       const row = this.row(item.entity);
       if (!row) return null;
       const name = item.name || row.name;
-      return {id:row.id,name,glyph:item.icon || presetIcon(name),at:Date.parse(row.state) || 0};
+      // skrypt albo automatyzacja też może być „sceną”: czas ostatniego uruchomienia z last_triggered
+      const at = row.domain === 'scene' ? Date.parse(row.state) : Date.parse(row.attrs.last_triggered);
+      return {id:row.id,name,glyph:item.icon || presetIcon(name),at:at || 0};
     }).filter(Boolean);
     const recent = list.filter(item=>Date.now() - item.at < 4 * 3600e3).sort((a,b)=>b.at - a.at)[0];
     const active = this.lastPreset && Date.now() - this.lastPreset.at < 5000 ? this.lastPreset.id : recent?.id;
@@ -2432,13 +2448,13 @@ class AuraDomu extends HTMLElement {
     const r = key => this.row(e[key]);
     const energy = this.powerRow(rows);
     const price = r('el_rate') || this.row(this.config?.price_entity);
-    const pence = this.priceInPence(price), next = this.priceInPence(r('el_next'));
+    const pence = this.priceValue(price), next = this.priceValue(r('el_next'));
     const tile = (glyph,label,value,lines,active = false,extra = '') => `<article class="tile${active ? ' active' : ''}"><span class="label">${icon(glyph)}${escapeHTML(T(label))}</span><div class="card-body"><span class="big-value">${escapeHTML(value)}</span>${extra}${lines.filter(Boolean).length ? `<div class="device-rows">${lines.filter(Boolean).map(([k,v])=>`<div><span>${escapeHTML(T(k))}</span><b>${escapeHTML(v)}</b></div>`).join('')}</div>` : ''}</div></article>`;
     const val = key => r(key) ? this.stateText(r(key)) : null;
     const cards = [
       energy && tile('bolt','Moc teraz',available(energy) ? this.stateText(energy) : '—',[],available(energy),this.spark()),
       r('el_today') && tile('power','Prąd dziś',val('el_today'),[r('el_cost') && ['Koszt',money(r('el_cost'))],r('el_yday_cost') && ['Wczoraj',money(r('el_yday_cost'))],r('el_standing') && ['Opłata stała',money(r('el_standing'))]]),
-      price && tile('spark','Cena prądu',pence != null ? format(pence,'p/kWh') : '—',[next != null && ['Następna',format(next,'p/kWh')],r('cheap_heating') && ['Tanie grzanie',this.stateText(r('cheap_heating'))]]),
+      price && tile('spark','Cena prądu',pence != null ? this.priceText(price) : '—',[next != null && ['Następna',this.priceText(r('el_next'))],r('cheap_heating') && ['Tanie grzanie',this.stateText(r('cheap_heating'))]]),
       r('gas_today_kwh') && tile('thermo','Gaz dziś',val('gas_today_kwh'),[r('gas_today_m3') && ['Objętość',val('gas_today_m3')],r('gas_cost') && ['Koszt',money(r('gas_cost'))],r('gas_rate') && ['Stawka',(()=>{ const p = this.priceInPence(r('gas_rate')); return p != null ? format(p,'p/kWh') : '—'; })()]]),
       r('water_yday') && tile('water','Woda wczoraj',val('water_yday'),[r('water_cost') && ['Woda',money(r('water_cost'))],r('sewer_cost') && ['Ścieki',money(r('sewer_cost'))],r('water_reading') && ['Odczyt',val('water_reading')]]),
     ].filter(Boolean).join('');
@@ -2454,6 +2470,21 @@ class AuraDomu extends HTMLElement {
   }
 
   /* ---------- zakładka Ochrona ---------- */
+  // jedna strefa alarmu: stan i przyciski według supported_features (dom 1, poza domem 2, noc 4, wakacje 32);
+  // strefa z kodem (code_format) pokazuje tylko stan, a stuknięcie otwiera okno HA z klawiaturą
+  alarmTile({item,row}) {
+    if (!row) return this.entityTile(null,item);
+    const STATES = {disarmed:'Rozbrojony',armed_home:'Uzbrojony · dom',armed_away:'Uzbrojony · poza domem',armed_night:'Uzbrojony · noc',armed_vacation:'Uzbrojony · wakacje',armed_custom_bypass:'Uzbrojony · własny',arming:'Uzbrajanie…',pending:'Odliczanie…',disarming:'Rozbrajanie…',triggered:'Alarm!'};
+    const f = Number(row.attrs.supported_features) || 0, id = escapeHTML(row.id), armed = /^armed_/.test(row.state);
+    const cmds = [['arm_home','Dom','home',f & 1,'armed_home'],['arm_away','Poza domem','shield',f & 2,'armed_away'],['arm_night','Noc','moon',f & 4,'armed_night'],['arm_vacation','Wakacje','flag',f & 32,'armed_vacation']].filter(c=>c[3]);
+    const confirm = this.lockArm === `${row.id}:disarm`, busy = cmd => this.pending.has(`${row.id}:${cmd}`) ? 'disabled' : '';
+    const btns = !available(row) || ['arming','disarming'].includes(row.state) ? ''
+      : row.attrs.code_format ? `<button class="mini" data-act="details" data-id="${id}">${icon('lock')}${escapeHTML(T('Kod w HA'))}</button>`
+      : row.state === 'disarmed' ? cmds.map(([cmd,label,glyph])=>`<button class="mini" data-act="alarm" data-cmd="${cmd}" data-id="${id}" ${busy(cmd)}>${icon(glyph)}${escapeHTML(T(label))}</button>`).join('')
+      : `<button class="mini${confirm ? ' arm' : ''}" data-act="alarm" data-cmd="disarm" data-id="${id}" ${busy('disarm')}>${icon('power')}${escapeHTML(T(confirm ? 'Stuknij ponownie' : 'Rozbrój'))}</button>`;
+    return this.entityTile(row,{...item,glyph:'shield',toggle:false,state:available(row) ? T(STATES[row.state] || row.state) : undefined,warn:row.state === 'triggered' || !available(row)},`<span class="entity-extra">${btns}</span>`);
+  }
+
   renderSecurity() {
     const cfg = this.securityConfig() || {};
     const groupOf = key => listOf(cfg[key]).map(item=>({item,row:this.row(item.entity)}));
@@ -2463,12 +2494,15 @@ class AuraDomu extends HTMLElement {
     const alerts = [...[...leaks,...co].filter(({row})=>row?.state === 'on'),...extra];
     const open = windows.filter(({row})=>row?.state === 'on');
     const lowBattery = batteries.filter(({row})=>available(row) && Number(row.state) < (cfg.battery_low ?? 20));
-    const panel = this.row(cfg.alarm), triggered = panel?.state === 'triggered';
-    const offline = [...windows,...motion,...leaks,...co,...groupOf('locks'),...(cfg.alarm ? [{item:{entity:cfg.alarm},row:panel}] : [])].filter(({row})=>!available(row));
+    // centrala: `alarm` (jedna) albo `alarms` (lista stref z przyciskami uzbrajania)
+    const panels = [...listOf(cfg.alarm),...listOf(cfg.alarms)].filter((x,i,a)=>a.findIndex(y=>y.entity === x.entity) === i).map(item=>({item,row:this.row(item.entity)}));
+    const firing = panels.filter(({row})=>row?.state === 'triggered');
+    const panel = firing[0]?.row || panels[0]?.row, triggered = firing.length > 0;
+    const offline = [...windows,...motion,...leaks,...co,...groupOf('locks'),...panels].filter(({row})=>!available(row));
     const bad = triggered || alerts.length > 0;
     const unlocked = groupOf('locks').filter(({row})=>row && (row.domain === 'lock' ? ['unlocked','open','jammed'].includes(row.state) : ['open','opening'].includes(row.state)));
     const names = list => list.map(({item,row})=>item.name ? this.displayText(item.name) : this.labelFor(row)).join(', ');
-    const title = triggered ? `${T('Alarm!')} ${this.labelFor(panel)}${alerts.length ? ` · ${names(alerts)}` : ''}` : bad ? `${T('Uwaga')}: ${names(alerts)}`
+    const title = triggered ? `${T('Alarm!')} ${names(firing)}${alerts.length ? ` · ${names(alerts)}` : ''}` : bad ? `${T('Uwaga')}: ${names(alerts)}`
       : open.length ? `${T('Otwarte')}: ${names(open)}` : unlocked.length ? `${T('Odryglowane')}: ${names(unlocked)}` : offline.length ? T('Niepełne dane') : T('Wszystko w porządku');
     const warn = !bad && (open.length > 0 || unlocked.length > 0 || offline.length > 0);
     const sub = [offline.length && T('{n} bez odczytu',{n:offline.length}),lowBattery.length && plN(lowBattery.length,'słaba bateria','słabe baterie','słabych baterii')].filter(Boolean).join(' · ')
@@ -2483,6 +2517,8 @@ class AuraDomu extends HTMLElement {
       }).join('');
       body += this.block('Tryb ochrony','shield',`<div class="modes">${modes}</div>`);
     }
+    if (listOf(cfg.alarms).length) body += this.block('Strefy alarmu','shield',`<div class="entity-grid">${panels.map(x=>this.alarmTile(x)).join('')}</div>`,
+      `<span class="floor-sum">${escapeHTML(T('Uzbrojone {n}/{m}',{n:panels.filter(({row})=>/^armed_/.test(row?.state || '')).length,m:panels.length}))}</span>`);
     const sensorGrid = list => this.grid(list,({item,row,type})=>this.entityTile(row,{...item,type}));
     const typed = (list,type) => list.map(x=>({...x,type}));
     const people = this.peopleRows();
@@ -2701,7 +2737,9 @@ class AuraDomu extends HTMLElement {
     const calendar = B.calendar || Object.keys(S).find(id=>id.startsWith('calendar.') && wcs(id)) || '';
     const sensor = B.sensor || (S['sensor.waste_collection_schedule_bin'] ? 'sensor.waste_collection_schedule_bin' : '');
     const manual = Array.isArray(B.schedule) ? B.schedule.filter(x=>x && typeof x === 'object') : [];
-    return (calendar && S[calendar]) || (sensor && S[sensor]) || manual.length ? {calendar:S[calendar] ? calendar : '',sensor:S[sensor] ? sensor : '',manual} : null;
+    // bins.entities: sensory z datą najbliższego odbioru (stan RRRR-MM-DD albo liczba dni), każdy z kolorem i rodzajem
+    const dated = listOf(B.entities).filter(x=>S[x.entity]);
+    return (calendar && S[calendar]) || (sensor && S[sensor]) || manual.length || dated.length ? {calendar:S[calendar] ? calendar : '',sensor:S[sensor] ? sensor : '',manual,dated} : null;
   }
   binKind(text) {
     const txt = String(text || '').trim(), src = this.binSource();
@@ -2757,6 +2795,15 @@ class AuraDomu extends HTMLElement {
       (Array.isArray(item.dates) ? item.dates : []).map(ymd).filter(t=>t != null).forEach(t=>days.push(key(t)));
       days.forEach(k=>{ (by[k] ||= {})[b.key] = b; });
     });
+    (src.dated || []).forEach((item,i)=>{
+      const row = this.row(item.entity);
+      if (!available(row)) return;
+      const b = this.binManual({...item,name:item.name || (item.color ? null : this.labelFor(row))},`e${i}`);
+      const raw = [row.state,row.attrs.date,row.attrs.next_date,row.attrs.data].find(v=>/^\d{4}-\d{2}-\d{2}/.test(String(v ?? '')));
+      let k = raw ? String(raw).slice(0,10) : null;
+      if (!k && /^\d+$/.test(row.state) && Number(row.state) < 400) k = this.dayKey(Date.now() + Number(row.state) * 864e5);
+      if (k) (by[k] ||= {})[b.key] = b;
+    });
     return Object.keys(by).filter(k=>this.dayDiff(k) >= 0).sort().map(k=>({k,n:this.dayDiff(k),bins:Object.values(by[k])}));
   }
   binRel(n) { return n === 0 ? T('dziś') : n === 1 ? T('jutro') : T('za {n} dni',{n}); }
@@ -2780,7 +2827,7 @@ class AuraDomu extends HTMLElement {
 
   renderBins() {
     const src = this.binSource(), list = this.binCollections(), x = list[0];
-    const sourceName = !src?.calendar && !src?.sensor ? T('Własny harmonogram') : String(this.row(src?.calendar)?.attrs.friendly_name || 'Waste Collection Schedule').replace(/^Waste Collection Schedule\s*/i,'') || 'Waste Collection Schedule';
+    const sourceName = !src?.calendar && !src?.sensor ? T(src?.dated?.length && !src?.manual?.length ? 'Czujniki Home Assistant' : 'Własny harmonogram') : String(this.row(src?.calendar)?.attrs.friendly_name || 'Waste Collection Schedule').replace(/^Waste Collection Schedule\s*/i,'') || 'Waste Collection Schedule';
     this.$('#bins-intro').textContent = x ? `${T('Najbliższy odbiór {r}',{r:this.binRel(x.n)})} · ${sourceName}` : sourceName;
     if (!x) { this.setHTML('#bins-body',`<p class="empty">${T(src?.calendar && (this.binBusy || !this.binCalAt) ? 'Wczytuję harmonogram odbiorów…' : 'Kalendarz nie ma żadnych przyszłych odbiorów.')}</p>`); return; }
     const types = bins => cap(andList(bins.map(b=>b.type).filter(Boolean)));
@@ -3360,6 +3407,11 @@ class AuraDomu extends HTMLElement {
     if (act === 'gate-open' && this.armTap(`${id}:open`)) void this.call(`${id}:open_cover`,'cover','open_cover',{entity_id:id},'Brama nie przyjęła polecenia.');
     if (act === 'vacuum') void this.call(`${id}:${button.dataset.cmd}`,'vacuum',button.dataset.cmd,{entity_id:id},'Odkurzacz nie przyjął polecenia.');
     if (act === 'media') void this.call(`${id}:${button.dataset.cmd}`,'media_player',button.dataset.cmd,{entity_id:id},'Odtwarzacz nie przyjął polecenia.');
+    if (act === 'alarm') {
+      // rozbrojenie dopiero po drugim stuknięciu (jak otwarcie zamka), uzbrojenie od razu
+      const cmd = button.dataset.cmd;
+      if (cmd !== 'disarm' || this.armTap(`${id}:disarm`)) void this.call(`${id}:${cmd}`,'alarm_control_panel',`alarm_${cmd}`,{entity_id:id},'Centrala alarmu nie przyjęła polecenia.');
+    }
     if (act === 'select') void this.call(id,'select','select_option',{entity_id:id,option:button.dataset.option},'Nie udało się zmienić trybu.');
   }
 
@@ -3478,7 +3530,8 @@ class AuraDomu extends HTMLElement {
     if (this.pending.has(id)) return;
     this.lastPreset = {id,at:Date.now()};
     this.queue();
-    await this.call(id,'scene','turn_on',{entity_id:id},'Nie udało się włączyć sceny.');
+    const domain = ['script','automation'].includes(id.split('.')[0]) ? id.split('.')[0] : 'scene';
+    await this.call(id,domain,domain === 'automation' ? 'trigger' : 'turn_on',{entity_id:id},'Nie udało się włączyć sceny.');
   }
 
   toast(message) {
@@ -3538,7 +3591,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.17.10 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.17.10-plus.1 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];

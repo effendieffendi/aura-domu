@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.17.10-plus.1 — fork effendieffendi (na bazie 0.17.10)
+
+- **Cena prądu w zł:** `price_entity` z jednostką zł/PLN (i inne waluty poza £/€) pokazuje „1,10 zł/kWh”; `price_cheap` i `price_expensive` podaje się w tej samej walucie (domyślnie 0,6 i 1).
+- **Skrypty i automatyzacje w `scenes`:** `script.*` uruchamia `script.turn_on`, `automation.*` – `automation.trigger`; podświetlenie wg `last_triggered`.
+- **Strefy alarmu:** `security_page.alarms` – lista central z blokiem „Strefy alarmu” (Dom / Poza domem / Noc / Wakacje wg `supported_features`, rozbrojenie po drugim stuknięciu). Strefa z kodem otwiera okno HA z klawiaturą – karta nie przyjmuje kodów. Baner Ochrony i licznik „bez odczytu” biorą pod uwagę wszystkie strefy.
+- **Kosze z sensorów:** `bins.entities` – sensory z datą najbliższego odbioru (stan `RRRR-MM-DD` albo liczba dni), z `color`, `type` i `name` jak w `bins.schedule`.
+
 ## Następna wersja (w przygotowaniu)
 
 - Powitanie na Domu wyświetla pełną nazwę z konta HA albo pełną nazwę ustawioną w konfiguracji karty.
