@@ -1,0 +1,143 @@
+// #78 heat pump on the Heating tab: off by default (nothing changes), switched on in Settings or by YAML
+// heating_page.heat_pump; each row is a role the user picks a sensor for, only picked rows are shown.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {cardWith} from './harness.mjs';
+import {makeHass} from './fixtures.mjs';
+
+const trv = (id, attrs = {}) => ({id, name:id, state:'heat', attrs:{current_temperature:20, temperature:21, hvac_action:'idle', hvac_modes:['off','heat'], ...attrs}});
+const s = (id, state, unit, dc, name = id) => ({id, name, state:String(state), attrs:{...(unit ? {unit_of_measurement:unit} : {}), ...(dc ? {device_class:dc} : {})}});
+const pump = [
+  s('sensor.heat_pump_compressor_power', 1450, 'W', 'power', 'Heat pump Compressor power'),
+  s('sensor.heat_pump_electricity_today', 7.8, 'kWh', 'energy', 'Heat pump Electricity today'),
+  s('sensor.heat_pump_heat_today', 31.2, 'kWh', 'energy', 'Heat pump Heat today'),
+  s('sensor.heat_pump_status', 'heating', null, 'enum', 'Heat pump Status'),
+  s('sensor.heat_pump_flow', 34.5, '°C', 'temperature', 'Heat pump Flow temperature'),
+  s('sensor.heat_pump_modulation', 46, '%', null, 'Heat pump Modulation'),
+  {id:'water_heater.dhw', name:'Hot water', state:'eco', attrs:{current_temperature:48, temperature:50}},
+  {id:'binary_sensor.heat_pump_fault', name:'Heat pump Fault', state:'off', attrs:{device_class:'problem'}},
+  {id:'binary_sensor.heat_pump_aux', name:'Heat pump Backup heater', state:'on', attrs:{}},
+  s('sensor.house_power', 2100, 'W', 'power', 'House power'),
+];
+const card = (heating = {}, extra = []) => cardWith(makeHass({entities:[trv('climate.main', {hvac_action:'idle'}), trv('climate.a'), ...pump, ...extra]}),
+  {heating_page:{source:'climate.main', rooms:[{name:'Living', climate:'climate.a'}], ...heating}});
+function body(c) {
+  const html = {};
+  c.setHTML = (sel, v) => { html[sel] = v; }; c.$ = () => ({textContent:'', hidden:false, querySelector:() => null, style:{setProperty(){}}, dataset:{}}); c.queue = () => {};
+  c.renderHeating();
+  return {body:html['#heating-body'], scene:html['#heating-scene-copy'] || ''};
+}
+const tap = (c, mode) => c.click({target:{closest:() => ({dataset:{act:'heat-pump', mode}, setAttribute() {}})}});
+const pick = (c, role, val) => c.setPrefs(p => { if (val) p.ui[`heat_pump_${role}`] = val; else delete p.ui[`heat_pump_${role}`]; });
+
+test('default: off, Heating tab unchanged, Settings shows the switch only', () => {
+  const c = card(), {body:b, scene} = body(c);
+  assert.equal(c.heatPumpOn(), false);
+  assert.doesNotMatch(b, /heatpump|Pompa ciepła/);
+  assert.match(b, /Kocioł/);
+  assert.match(b, /Praca kotła dziś/);
+  assert.match(scene, /Kocioł/);
+  assert.equal(c.heatBoilerId(), 'climate.main');
+  const t = c.heatPumpTile();
+  assert.match(t, /data-mode="off" aria-pressed="true"/);
+  assert.doesNotMatch(t, /heat-pump-pick/);
+});
+
+test('switched on: auto power + electricity today + hot water, other rows only when picked', () => {
+  const c = card();
+  tap(c, 'on');
+  assert.equal(c.prefs().ui.heat_pump, 'on');
+  assert.equal(c.heatPumpEntity('power'), 'sensor.heat_pump_compressor_power');
+  assert.equal(c.heatPumpEntity('energy_today'), 'sensor.heat_pump_electricity_today');
+  assert.equal(c.heatPumpEntity('hot_water'), 'water_heater.dhw');
+  // one sensor per role in the pool -> proposed too (heat today, status, flow, modulation, fault, backup heater)
+  assert.equal(c.heatPumpEntity('heat_today'), 'sensor.heat_pump_heat_today');
+  assert.equal(c.heatPumpEntity('status'), 'sensor.heat_pump_status');
+  assert.equal(c.heatPumpEntity('flow_temp'), 'sensor.heat_pump_flow');
+  assert.equal(c.heatPumpEntity('modulation'), 'sensor.heat_pump_modulation');
+  assert.equal(c.heatPumpEntity('fault'), 'binary_sensor.heat_pump_fault');
+  assert.equal(c.heatPumpEntity('aux_heater'), 'binary_sensor.heat_pump_aux');
+  for (const r of ['status','heat_today','flow_temp','modulation','fault','aux_heater']) pick(c, r, 'none');
+  const {body:b, scene} = body(c);
+  assert.match(b, /class="tile wide-tile heatpump active"/);
+  assert.match(b, /Moc teraz<\/span><b>1450 W|Moc teraz<\/span><b>1[\s.,]?450 W/);
+  assert.match(b, /Prąd dziś/);
+  assert.match(b, /Ciepła woda<\/span><b>48[^<]*Eco|Ciepła woda<\/span><b>48/);
+  assert.doesNotMatch(b, /Odszranianie|Usterka|Modulacja|COP/);
+  // name follows the heat pump, state from its power (50 W default)
+  assert.match(scene, /Pompa ciepła/);
+  assert.equal(c.heatBoilerId(), 'sensor.heat_pump_compressor_power');
+  assert.equal(c.heatOnMin(), 50);
+  assert.equal(c.heatOn(), true);
+  assert.match(b, /według pompy ciepła/);
+  assert.match(b, /Praca pompy ciepła dziś/);
+  assert.match(c.heatPumpTile(), /heat-pump-pick/);
+});
+
+test('picked rows, computed COP, warning and fault colours, "do not show"', () => {
+  const c = card();
+  tap(c, 'on');
+  pick(c, 'status', 'sensor.heat_pump_status');
+  pick(c, 'heat_today', 'sensor.heat_pump_heat_today');
+  pick(c, 'aux_heater', 'binary_sensor.heat_pump_aux');
+  pick(c, 'fault', 'binary_sensor.heat_pump_fault');
+  pick(c, 'modulation', 'sensor.heat_pump_modulation');
+  pick(c, 'hot_water', 'none');
+  let {body:b} = body(c);
+  assert.match(b, /COP dziś \(wyliczony\)<\/span><b>4/);
+  assert.match(b, /<div class="warn"><span>Grzałka elektryczna<\/span><b>włączona/);
+  assert.match(b, /Usterka<\/span><b>OK/);
+  assert.match(b, /Modulacja<\/span><b>46 %/);
+  assert.doesNotMatch(b, /Ciepła woda/);
+  c._hass.states['binary_sensor.heat_pump_fault'].state = 'on';
+  c._model = null; c.model = null;
+  c.hass = {...c._hass, states:{...c._hass.states}};
+  ({body:b} = body(c));
+  assert.match(b, /<div class="bad"><span>Usterka<\/span>/);
+});
+
+test('YAML heat_pump switches it on; Settings "off" wins; boiler sensor keeps priority', () => {
+  const c = card({heat_pump:{power:'sensor.heat_pump_compressor_power', flow_temp:'sensor.heat_pump_flow'}, boiler:'climate.a'});
+  assert.equal(c.heatPumpOn(), true);
+  assert.equal(c.heatBoilerId(), 'climate.a');
+  assert.equal(c.heatOnMin(), 30);
+  const {body:b} = body(c);
+  assert.match(b, /Temperatura zasilania<\/span><b>34/);
+  tap(c, 'off');
+  assert.equal(c.prefs().ui.heat_pump, 'off');
+  assert.doesNotMatch(body(c).body, /heatpump/);
+  tap(c, 'on');
+  assert.equal(c.prefs().ui.heat_pump, undefined);
+  assert.equal(c.heatPumpOn(), true);
+});
+
+test('no auto guess when two sensors fit; picker lists heat pump sensors first', () => {
+  const c = card({}, [s('sensor.heat_pump_power_2', 10, 'W', 'power', 'Heat pump Fan power')]);
+  tap(c, 'on');
+  assert.equal(c.heatPumpEntity('power'), null);
+  const o = c.heatPumpOptions('power');
+  assert.equal(o.options[0][1], 'Brak');
+  assert.match(o.options[1][0], /^sensor\.heat_pump/);
+  assert.ok(o.options.some(([v]) => v === 'sensor.house_power'));
+  assert.ok(!o.options.some(([v]) => v === 'sensor.heat_pump_flow'));
+});
+
+test('flat without boiler: card appended after the foot', () => {
+  const c = card({system:'rooms'});
+  tap(c, 'on');
+  assert.match(body(c).body, /heatpump/);
+});
+
+test('bad saved values are dropped', () => {
+  const c = card();
+  c.setPrefs(p => { p.ui.heat_pump = 'yes'; p.ui.heat_pump_power = 'not an entity'; p.ui.heat_pump_x = 'sensor.a'; p.ui.heat_pump_cop = 'none'; });
+  const u = c.prefs().ui;
+  assert.equal(u.heat_pump, undefined);
+  assert.equal(u.heat_pump_power, undefined);
+  assert.equal(u.heat_pump_x, undefined);
+  assert.equal(u.heat_pump_cop, 'none');
+});
+
+test('no heating configured: no settings tile', () => {
+  assert.equal(cardWith(makeHass({entities:[]}), {}).heatPumpTile(), '');
+});

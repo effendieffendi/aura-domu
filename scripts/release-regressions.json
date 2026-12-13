@@ -1,0 +1,338 @@
+{
+  "features": {
+    "0.17.5 doorbell and camera detections": [
+      "doorbell.test.mjs"
+    ],
+    "0.17.6 optional Bins, stored order and visibility": [
+      "home-bins.test.mjs"
+    ],
+    "0.17.7 registry names, YAML override and fallback": [
+      "entity-names.test.mjs"
+    ],
+    "0.17.8 screen preferences and Settings navigation": [
+      "screen-reset.test.mjs",
+      "tablet.test.mjs"
+    ],
+    "0.17.9–0.17.10 Calendar privacy in Settings": [
+      "calendar-details.test.mjs"
+    ],
+    "0.17.10 full greeting": [
+      "greeting-name.test.mjs"
+    ],
+    "0.18.0 Climate navigation and energy tariffs": [
+      "home-climate.test.mjs",
+      "energy-rates.test.mjs",
+      "energy.test.mjs"
+    ],
+    "0.18.1 media, safe security readings and illustration preferences": [
+      "media.test.mjs",
+      "security-readings.test.mjs",
+      "energy-hero.test.mjs",
+      "screen-reset.test.mjs"
+    ],
+    "0.18.1 fixed and recorded electricity costs": [
+      "energy-costs.test.mjs"
+    ],
+    "0.18.2 inverter detection, several power sensors, PLN units, costs, Climate, forecast, modes, hiding": [
+      "energy.test.mjs",
+      "energy-rates.test.mjs",
+      "energy-costs.test.mjs",
+      "fixes-0182.test.mjs"
+    ],
+    "0.19.0 Football tab and Settings → Sport": [
+      "football.test.mjs"
+    ],
+    "0.19.1 price chart redesign, socket power sensor": [
+      "price-chart.test.mjs",
+      "sockets.test.mjs"
+    ],
+    "0.19.2 12/24 h clock, light switches by device model": [
+      "clock-lights-0192.test.mjs"
+    ],
+    "0.19.3 Danish, readable dates, device icons, Football tile drawing, People tab": [
+      "details-0193.test.mjs",
+      "persons.test.mjs",
+      "rooms-reset-0193.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.18.3 house temperature modes, Climate tile without thermostat, Dutch": [
+      "house-temp.test.mjs",
+      "i18n.test.mjs",
+      "home-climate.test.mjs"
+    ],
+    "0.18.4 Energy flow Home and Grid from consistent sources, no made-up 0 W": [
+      "energy-home-0184.test.mjs",
+      "energy.test.mjs"
+    ],
+    "0.18.5 Energy cost reset, 10 grid sensors, Home use saves each tap": [
+      "energy-0185.test.mjs",
+      "energy.test.mjs"
+    ],
+    "0.18.6 French and Czech translations": [
+      "i18n.test.mjs",
+      "picker.test.mjs"
+    ],
+    "0.18.7 Swedish and Italian translations": [
+      "i18n.test.mjs",
+      "picker.test.mjs"
+    ],
+    "0.18.8 Energy usage on Home, sockets in rooms, price chart": [
+      "energy-usage.test.mjs",
+      "sockets.test.mjs",
+      "price-chart.test.mjs"
+    ],
+    "0.18.9 top menu, air conditioning, price units": [
+      "climate-0189.test.mjs",
+      "price-units-0189.test.mjs",
+      "settings-0189.test.mjs"
+    ],
+    "0.18.10 Greek, energy costs from own sensors": [
+      "energy-costs-0181.test.mjs",
+      "i18n.test.mjs",
+      "picker.test.mjs"
+    ],
+    "0.19.4 Thai, low battery chip, Energy tile sensor, add football teams": [
+      "battery-chip.test.mjs",
+      "sport-energy-0194.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.5 PV retired source #25, hidden media #26, no tilt #15, -0, generic names, tab names": [
+      "fixes-0195.test.mjs",
+      "media.test.mjs",
+      "i18n.test.mjs",
+      "appliances.test.mjs"
+    ],
+    "0.19.6 shopping lists (todo) on Home": [
+      "shopping-0196.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.7 car card on the Energy tab (#30)": [
+      "ev-card-0197.test.mjs",
+      "ev.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.11 Slovak #33, doors and windows heading #32": [
+      "doors-heading-01911.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.12 confirm before switching #34": [
+      "confirm-toggle-01912.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.13 fans section, Other category visible": [
+      "fans-other-01913.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.14 PRs #46 #48 #50 #59 #60": [
+      "persons.test.mjs",
+      "weather-chip-44.test.mjs",
+      "cover-slider.test.mjs",
+      "settings-file.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.15 PRs #52 #55": [
+      "sun-tile.test.mjs",
+      "calendar-home.test.mjs",
+      "tablet.test.mjs"
+    ],
+    "0.19.16 PRs #61 #65 #66": [
+      "heating-rooms.test.mjs",
+      "security-state.test.mjs",
+      "house-temp.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.17 PRs #47 #49 #56, Settings tiles at the bottom": [
+      "bin-names.test.mjs",
+      "heating-no-gas-pump.test.mjs",
+      "rate-currency.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.18 PRs #54 #64, security jumps #67": [
+      "bins-multi-calendar.test.mjs",
+      "settings-0189.test.mjs",
+      "security-jump-67.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.19 Russian #45, Home comfort tab name": [
+      "i18n.test.mjs",
+      "picker.test.mjs",
+      "fixes-0195.test.mjs"
+    ],
+    "0.19.20 Portuguese #8, blind position buttons #37": [
+      "cover-presets-37.test.mjs",
+      "i18n.test.mjs",
+      "picker.test.mjs"
+    ],
+    "0.19.21 PRs #73 #76 #77 #80 #81": [
+      "cover-slider.test.mjs",
+      "settings-toggle-order.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.22 PRs #51 #71 #72": [
+      "i18n.test.mjs"
+    ],
+    "0.19.23 PR #74": [
+      "notices.test.mjs",
+      "notices-sources.test.mjs",
+      "notices-updates.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.24 Settings sections": [
+      "settings-sections.test.mjs",
+      "settings-toggle-order.test.mjs",
+      "settings-file.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.25 PRs #62 #75 #86, tab customisation, blind artwork, whole-home batteries, mobile Sport and notice fixes": [
+      "pv-forecast.test.mjs",
+      "sport-teams.test.mjs",
+      "press-keeps-button-84.test.mjs",
+      "tab-customise.test.mjs",
+      "battery-chip.test.mjs",
+      "notices.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.26 PRs #53 #58, Security people & sensor batteries cleanup": [
+      "pets.test.mjs",
+      "pollen.test.mjs",
+      "tester-notes.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.27 PRs #95 #96 #97 #102 #104 #105 #107, Home Climate tile": [
+      "binary-batteries.test.mjs",
+      "category-names.test.mjs",
+      "home-reports.test.mjs",
+      "home-security-card.test.mjs",
+      "sensor-temp-units.test.mjs",
+      "small-fixes.test.mjs",
+      "zone-presence.test.mjs",
+      "picker.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.28 PRs #82 #90 #101 #108, unified tab customisation": [
+      "heat-pump.test.mjs",
+      "heat-pump-detect.test.mjs",
+      "heating-tiles-hide.test.mjs",
+      "boiler-control.test.mjs",
+      "split-power-multi-alarm.test.mjs",
+      "tab-customise.test.mjs",
+      "picker.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.29 PR #91 own tabs": [
+      "own-tabs-79.test.mjs",
+      "tab-customise.test.mjs",
+      "picker.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.30 PR #57 wall tablet, #94 readability fixes, Home columns": [
+      "kiosk-screensaver.test.mjs",
+      "readability-94.test.mjs",
+      "home-columns.test.mjs",
+      "tab-customise.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.31 PRs #112 #113 #114 #115 #116 #117 #121 #122, automatic sunrise/sunset theme": [
+      "auto-theme.test.mjs",
+      "humidifier-controls-109.test.mjs",
+      "room-valves-89.test.mjs",
+      "wrapper-thermostats-93.test.mjs",
+      "sensor-icons-94.test.mjs",
+      "sport-art-83.test.mjs",
+      "nav-labels.test.mjs",
+      "football.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.32 PR #123 music player dialog, Home 5-day weather forecast and 4 screensaver styles": [
+      "media.test.mjs",
+      "home-forecast.test.mjs",
+      "kiosk-screensaver.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.33 PRs #137 #138 numbered generic names and distinct calendar picker names": [
+      "entity-names.test.mjs",
+      "calendar-picker-names.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.34 PR #142 distinct entity names across Settings pickers": [
+      "settings-picker-names.test.mjs",
+      "calendar-picker-names.test.mjs",
+      "entity-names.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.35 PRs #144 #129 #132 #133, Home stage notices, forecast toggle and appliance notice duration": [
+      "lock-open-layout-141.test.mjs",
+      "kiosk-screensaver.test.mjs",
+      "home-forecast.test.mjs",
+      "notices-updates.test.mjs",
+      "tab-customise.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.36 PRs #130 #143 entity cache invalidation and Energy dashboard water": [
+      "entity-cache.test.mjs",
+      "energy-water-125.test.mjs",
+      "home-reports.test.mjs",
+      "tab-customise.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.37 PRs #134 #128 preference subscription lifecycle and live camera stream cleanup": [
+      "prefs.test.mjs",
+      "tester-notes.test.mjs",
+      "kiosk-screensaver.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.38 PR #146 lock tile container-query action layout": [
+      "lock-open-layout-141.test.mjs",
+      "tester-notes.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.39 stage forecast emerge, tile pictograms and PR #148 energy EV battery label": [
+      "home-forecast.test.mjs",
+      "tile-art-fit.test.mjs",
+      "energy.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.40 issues #149 #147 #124 #93 stage chips, orb hue, Home battery bar, thermostat presets": [
+      "home-and-presets-01940.test.mjs",
+      "home-forecast.test.mjs",
+      "energy-home-0184.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.41 PRs #151–#157 media sliders & refresh, todo cache, notice retry, timer & forecast cleanup, event detection": [
+      "media-range.test.mjs",
+      "media-enter.test.mjs",
+      "todo-refresh.test.mjs",
+      "notice-retry.test.mjs",
+      "resize-cleanup.test.mjs",
+      "forecast-cleanup.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.42 auto-detect Soccer Live & Football Hub, PR #158 multi-tariff grid power, PR #160 per-tab section order": [
+      "sport-integrations.test.mjs",
+      "energy.test.mjs",
+      "audit.test.mjs",
+      "prefs.test.mjs",
+      "tab-customise.test.mjs",
+      "i18n.test.mjs"
+    ]
+  },
+  "translationKeys": [
+    "Kosze",
+    "Kalendarz nie ma żadnych przyszłych odbiorów.",
+    "Wczytuję harmonogram odbiorów…",
+    "Pokaż zakładkę {n}",
+    "Ukryj szczegóły wydarzeń",
+    "Cena prądu",
+    "Następna",
+    "Stawka",
+    "Koszty energii",
+    "Ustawienia kosztów energii",
+    "Szacunek",
+    "Pokoje i piętra",
+    "Ukryj żarówki z grup świateł",
+    "Wybrane czujniki mocy",
+    "Prognoza niedostępna w Home Assistant.",
+    "Temperatura domu",
+    "Średnia wybranych"
+  ]
+}

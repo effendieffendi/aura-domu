@@ -5,8 +5,11 @@ heating_page:
   source: climate.salon            # główny termostat: hvac_action „heating” = kocioł grzeje
   source_name: Termostat
   boiler_name: Kocioł
+  # system: rooms                       # mieszkanie bez kotła: same pokoje, bez karty kotła (boiler | rooms | auto)
   # boiler: binary_sensor.kociol_pali    # encja samego kotła (on / heating / > 0); bez niej stan kotła wynika z termostatu
+  # boiler_on_power: 30                  # gdy boiler to czujnik mocy (np. Shelly 1PM): grzeje dopiero powyżej tylu W
   # pump: binary_sensor.pompa_obiegowa    # encja pompy obiegowej (opcjonalnie)
+  # pump_name: Cyrkulacja CWU             # własna nazwa pompy
   # outdoor: sensor.temperatura_zewnatrz
   comfort: {main: 22, rooms: 21}   # tryb Komfort: główny i pozostałe pokoje
   eco: {main: 18, rooms: 18}       # tryb Eco (preset „eco” głównego termostatu, jeśli jest)
@@ -14,9 +17,33 @@ heating_page:
   rooms:
     - {name: Salon, climate: climate.salon, sub: Termostat, humidity: sensor.salon_wilgotnosc, floor_climate: climate.salon_podloga, floor: sensor.salon_podloga_temperatura}
     - {name: Sypialnia, climate: climate.sypialnia_glowica}
+    # valve: encja otwarcia zaworu w %, gdy głowica podaje je osobno (bez tego Aura szuka jej sama w urządzeniu głowicy)
+    - {name: Łazienka, climate: climate.lazienka_glowica, valve: number.lazienka_glowica_valve_position}
 
 energy_page:
+  # Falownik z osobnymi dodatnimi czujnikami (np. Growatt): Aura sama liczy różnicę.
+  # grid_import_power: sensor.growatt_import_power
+  # grid_export_power: sensor.growatt_export_power
+  # battery_charge_power: sensor.growatt_battery_charge_power
+  # battery_discharge_power: sensor.growatt_battery_discharge_power
+  # Opcjonalnie. Stałą stawkę można zapisać z poziomu zakładki Energia.
+  # costs:
+  #   price: 0.25                        # wyłącznie stała stawka za kWh
+  #   currency: EUR
+  #   grid: sensor.pobor_sieci_kwh       # energia importowana, nie moc chwilowa
+  #   home: sensor.zuzycie_domu_kwh     # opcjonalny licznik całkowitego zużycia
+  #   cost: sensor.koszt_pradu_total    # narastająca statystyka pieniężna, ma pierwszeństwo
+  #   devices:
+  #     sensor.czajnik_energia: sensor.czajnik_koszt_total
   power: sensor.dom_moc                     # chwilowy pobór (wykres z 3 godzin)
+  # invert: [sensor.magazyn_moc]           # czujniki mocy liczące odwrotnie (to samo co ⇅ w Ustawieniach)
+  # forecast:                              # prognoza PV; Forecast.Solar, Solcast i Open-Meteo Solar Forecast Aura znajduje sama
+  #   today: sensor.solcast_pv_forecast_forecast_today
+  #   remaining: sensor.solcast_pv_forecast_forecast_remaining_today
+  #   tomorrow: sensor.solcast_pv_forecast_forecast_tomorrow
+  #   day_3: sensor.solcast_pv_forecast_forecast_day_3
+  #   next_hour: sensor.solcast_pv_forecast_forecast_next_hour
+  # forecast: false                        # bez kafelka prognozy PV
   el_today: sensor.prad_dzis
   el_cost: sensor.prad_koszt_dzis
   el_rate: sensor.cena_pradu                # cena teraz
@@ -39,7 +66,7 @@ security_page:
     Home: {name: W domu, desc: czujniki wejścia czuwają}
     Away: {name: Poza domem, desc: pełna ochrona}
     Disarmed: {name: Wyłączona, desc: ochrona wyłączona}
-  # alarm: alarm_control_panel.dom
+  # alarm: alarm_control_panel.dom   # albo kilka sekcji: [alarm_control_panel.dom, {entity: alarm_control_panel.garaz, name: Garaż}]
   windows: [{entity: binary_sensor.kuchnia_okno, name: Okno · kuchnia}]
   leaks: [{entity: binary_sensor.kuchnia_zalanie, name: Pod zlewem}]
   co: [{entity: binary_sensor.czujnik_czadu, name: Czujnik czadu}]

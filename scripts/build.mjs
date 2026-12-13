@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {inject, languages} from './i18n.mjs';
 
 const src = fs.readFileSync('src/aura-domu.js', 'utf8');
-const version = (src.match(/· v(\d+\.\d+\.\d+)/) || [])[1];
+const version = (src.match(/· v(\d+\.\d+\.\d+(?:-plus\.\d+)?)/) || [])[1];
 if (!version) throw new Error('No version in the src header');
 if (!fs.readFileSync('CHANGELOG.md', 'utf8').includes(`## ${version}`)) throw new Error(`CHANGELOG.md has no entry for ${version}`);
 execFileSync(process.execPath, ['--check', 'src/aura-domu.js'], {stdio: 'inherit'});

@@ -1,0 +1,29 @@
+# Aura domu — własne nazwy, kolory i ikony rodzajów odpadów
+# Own names, colours and icons per waste type (e.g. from Waste Collection Schedule)
+#
+# Easier: Settings → Home and household → Waste types (name, colour and icon per type, no YAML).
+# Settings win over YAML.
+#
+# match:  tekst z kalendarza (cały albo fragment) / text from the calendar (whole or a part), one or a list
+# name:   własna nazwa / own name (optional)
+# color:  black, grey, brown, green, olive, teal, blue, yellow, orange, red, purple albo/or #hex
+# icon:   bin, bag, leaf, paper, bottle, tree, sofa, plug, warn albo/or any mdi: icon (e.g. mdi:pine-tree)
+
+type: custom:aura-domu
+bins:
+  kinds:
+    - match: Restmüll
+      color: black
+    - match: Restmüll-50%
+      name: Restmüll (klein)
+      color: black
+    - match: [Gelber Sack, Gelbe Tonne]
+      color: yellow
+      icon: bag
+    - match: Bio
+      color: brown
+      icon: leaf
+    - match: Weihnachtsbaum
+      icon: mdi:pine-tree
+    - match: Sperrmüll
+      icon: mdi:sofa

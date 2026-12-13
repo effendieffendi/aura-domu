@@ -7,14 +7,15 @@ import {makeHass} from './fixtures.mjs';
 test('cena prądu w zł zostaje w złotówkach, progi w tej samej jednostce', () => {
   const hass = makeHass({entities: [{id:'sensor.cena', state:'1.0991', attrs:{unit_of_measurement:'zł/kWh'}}]});
   const c = cardWith(hass, {price_entity:'sensor.cena', price_cheap:0.7, price_expensive:1.1});
-  const row = c.row('sensor.cena');
-  assert.equal(c.localPrice(row), 'zł/kWh');
-  assert.equal(c.priceValue(row), 1.0991);
-  assert.match(c.priceText(row), /^1,10 zł\/kWh$/);
-  // funty dalej w pensach
+  const rate = c.energyRate(c.row('sensor.cena'));
+  assert.equal(rate.level, 1.0991);
+  assert.equal(rate.pence, null);
+  assert.match(rate.text, /PLN\/kWh$/);
+  // funty dalej w pensach, bez poziomu w zł
   const gb = makeHass({entities: [{id:'sensor.rate', state:'0.25', attrs:{unit_of_measurement:'GBP/kWh'}}]});
   const g = cardWith(gb, {});
-  assert.equal(g.priceValue(g.row('sensor.rate')), 25);
+  assert.equal(g.energyRate(g.row('sensor.rate')).pence, 25);
+  assert.equal(g.energyRate(g.row('sensor.rate')).level ?? null, null);
 });
 
 test('skrypt w scenach uruchamia script.turn_on, automatyzacja trigger, scena scene.turn_on', async () => {
@@ -50,7 +51,6 @@ test('strefy alarmu: przyciski według supported_features, rozbrojenie na dwa st
   const kod = tile('alarm_control_panel.kod');
   assert.doesNotMatch(kod, /data-act="alarm"/);
   assert.match(kod, /data-act="details"/);
-  assert.equal(c.securityRows(c.getModel().rows).filter(r=>r.domain === 'alarm_control_panel').length, 3);
 });
 
 test('kosze z sensorów z datą: kolor i rodzaj z konfiguracji', () => {

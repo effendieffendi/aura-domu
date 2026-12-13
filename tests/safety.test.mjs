@@ -207,7 +207,7 @@ test('zakładka Ochrona pokazuje czujnik spoza listy raz, a jego nazwa jest teks
   for (const [config, label] of [[PARTIAL,'poza listą'], [{security_page:{co:['binary_sensor.alarm']}},'na liście']]) {
     const card = home(on('smoke'),config);
     let html = '';
-    card.setHTML = (sel, value) => { if (sel === '#security-body') html = value; };
+    card.setHTML = (sel, value) => { if (sel.startsWith('#security-')) html += value; };
     card.renderSecurity();
     assert.match(html, /data-bad="true"/, label);
     assert.match(html, /&lt;b&gt;Czujnik/, label);

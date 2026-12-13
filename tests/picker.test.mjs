@@ -1,19 +1,25 @@
-// Okienko wyboru z listy w stylu Aury (język) zamiast listy przeglądarki
+// Okienko wyboru z listy w stylu Aury (język, pokój urządzenia) zamiast listy przeglądarki
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {loadCard} from './harness.mjs';
 import {makeHass} from './fixtures.mjs';
 
-function setup({rooms = [{id:'a', name:'Salon'}, {id:'b', name:'<b>Kuchnia</b>'}]} = {}) {
+function setup({entities = {}, rooms = [{id:'a', name:'Salon'}, {id:'b', name:'<b>Kuchnia</b>'}]} = {}) {
   const k = loadCard(), c = new k.AuraDomu();
   for (const m of ['queue','toast','render']) c[m] = () => {};
   c.config = {rooms};
   c._hass = makeHass({entities:[{id:'switch.relay', name:'Relay', state:'off'}]});
   c.applyLang();
+  const empty = {v:1, entities:{}, rooms:{}, cameras:{}, energy:{}};
+  c.store = {user:{...empty, entities}, system:{...empty}, status:'local'};
+  c.storeFor = c.localKey();
+  c.prefsCache = null;
   c.invalidate();
   const dlg = {open:false, innerHTML:'', showModal() { this.open = true; }, close() { this.open = false; }, querySelector:()=>null};
   c.$ = sel => sel === '.pick-dialog' ? dlg : null;
-  return {c, dlg, storage:k.storage, run:k.run};
+  const saved = [];
+  c.editEntity = (id, change) => { const o = {...(c.store.user.entities[id] || {})}; change(o); saved.push([id, o]); };
+  return {c, dlg, saved, storage:k.storage, run:k.run};
 }
 
 test('karta nie używa już list przeglądarki', () => {
@@ -26,7 +32,7 @@ test('język: przycisk pokazuje wybór, okienko ma wszystkie języki, a wybór s
   assert.match(c.pickButton('lang','lang-pick'), /Jak w Home Assistant/);
   c.openPicker('lang');
   assert.equal(dlg.open, true);
-  assert.equal((dlg.innerHTML.match(/data-act="pick-set"/g) || []).length, 4);
+  assert.equal((dlg.innerHTML.match(/data-act="pick-set"/g) || []).length, 18);
   assert.match(dlg.innerHTML, /data-val="auto" aria-pressed="true"/);
   assert.equal((dlg.innerHTML.match(/aria-pressed="true"/g) || []).length, 1);
   c.choosePicked('ro');
@@ -36,6 +42,53 @@ test('język: przycisk pokazuje wybór, okienko ma wszystkie języki, a wybór s
   c.openPicker('lang');
   c.choosePicked('auto');
   assert.equal(storage.has('aura-domu:lang'), false);
+});
+
+test('pokój: wybór, powrót do automatu i prośba o pokój', () => {
+  const {c, dlg, saved} = setup({entities:{'switch.relay':{kind:'light'}}});
+  assert.match(c.pickButton('room','ed-room need','switch.relay'), /class="pick ed-room need"[^>]*data-id="switch\.relay"/);
+  assert.match(c.pickButton('room','','switch.relay'), /Wybierz pokój…/);
+  c.openPicker('room','switch.relay');
+  c.choosePicked('a');
+  assert.deepEqual({...saved[0][1]}, {kind:'light', room:'a'});
+  const placed = setup({entities:{'switch.relay':{kind:'light', room:'a'}}});
+  assert.match(placed.c.pickButton('room','','switch.relay'), /<span>Salon<\/span>/);
+  placed.c.openPicker('room','switch.relay');
+  placed.c.choosePicked('');
+  assert.deepEqual({...placed.saved[0][1]}, {kind:'light'});
+  assert.equal(dlg.open, false);
+});
+
+test('nazwy pokoi są tekstem, nigdy HTML', () => {
+  const {c, dlg} = setup({entities:{'switch.relay':{kind:'light', room:'b'}}});
+  c.openPicker('room','switch.relay');
+  for (const html of [dlg.innerHTML, c.pickButton('room','','switch.relay')]) {
+    assert.doesNotMatch(html, /<b>Kuchnia/);
+    assert.match(html, /&lt;b&gt;Kuchnia/);
+  }
+});
+
+test('ten sam wybór, wartość spoza listy i usunięty pokój niczego nie zapisują', () => {
+  const {c, saved, storage} = setup({entities:{'switch.relay':{kind:'light', room:'a'}}});
+  for (const val of ['a', 'usuniety', undefined]) { c.openPicker('room','switch.relay'); c.choosePicked(val); }
+  c.openPicker('room','switch.relay');
+  c.config = {rooms:[{id:'a', name:'Salon'}]};
+  c.invalidate();
+  c.choosePicked('b');
+  c.openPicker('lang');
+  c.choosePicked('xx');
+  c.choosePicked('ro');
+  assert.deepEqual(saved, []);
+  assert.equal(storage.has('aura-domu:lang'), false);
+});
+
+test('brak urządzenia lub nieznana lista: okienko się nie otwiera, a przycisk jest pusty', () => {
+  const {c, dlg} = setup();
+  for (const [kind, id] of [['room','switch.nie_ma'], ['room',''], ['inne','']]) {
+    c.openPicker(kind,id);
+    assert.equal(dlg.open, false);
+    assert.equal(c.pickButton(kind,'',id), '');
+  }
 });
 
 test('strzałki, Home i End przechodzą po opcjach', () => {
@@ -50,13 +103,4 @@ test('strzałki, Home i End przechodzą po opcjach', () => {
   assert.deepEqual(press('ArrowUp'), [2, true]);
   assert.deepEqual(press('Home'), [0, true]);
   assert.deepEqual(press('Tab'), [0, false]);
-});
-
-test('wartość spoza listy i ponowny ten sam wybór niczego nie zapisują', () => {
-  const {c, storage} = setup();
-  for (const val of ['xx', 'auto', undefined]) { c.openPicker('lang'); c.choosePicked(val); }
-  c.choosePicked('ro');
-  assert.equal(storage.has('aura-domu:lang'), false);
-  c.openPicker('inne');
-  assert.equal(c.pickButton('inne',''), '');
 });

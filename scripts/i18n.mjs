@@ -64,6 +64,7 @@ export function cleanLanguage(code, raw, en = englishStrings()) {
     else { const w = raw.wind.map((x, i) => text(x, `wind[${i}]`)); if (w.every(x => x != null)) lang.wind = w; }
   }
   if (raw.plural != null) { if (raw.plural === 'ro') lang.plural = 'ro'; else bad('plural: dozwolone tylko "ro"'); }
+  if (raw.few != null) lang.few = map(raw.few, 'few', (k, v) => text(v, `few ${k}`));
   if (raw.countries != null) lang.countries = map(raw.countries, 'countries', (k, v) => text(v, `countries.${k}`));
   const own = Object.prototype.hasOwnProperty;
   lang.strings = map(raw.strings, 'strings', (k, v) => {

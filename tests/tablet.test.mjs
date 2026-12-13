@@ -26,10 +26,10 @@ test('górna część i skala: ekran ma pierwszeństwo przed YAML, złe wartośc
 });
 
 test('karty „Teraz”: domyślnie jak w `overview`, pozostałe można włączyć', () => {
-  assert.equal(shown(card().c), 'lights,climate,energy,security,covers');
+  assert.equal(shown(card().c), 'lights,climate,energy,security,covers,shopping');
   const {c} = card({overview:['security','lights','nieznana','security']});
   assert.equal(shown(c), 'security,lights');
-  assert.equal(c.homeCards().length, 6);
+  assert.equal(c.homeCards().length, 9);
   c.editCards('card-toggle','energy');
   assert.equal(shown(c), 'security,lights,energy');
 });
@@ -42,14 +42,23 @@ test('kolejność i ukrywanie kart zapisują się na tym ekranie, skrajne przesu
   assert.equal(storage.has('aura-domu:cards'), false);
   c.editCards('card-down','lights');
   c.editCards('card-toggle','covers');
-  assert.equal(shown(c), 'climate,lights,energy,security');
+  assert.equal(shown(c), 'climate,lights,energy,security,shopping');
   assert.equal(JSON.parse(storage.get('aura-domu:cards')).on.covers, false);
 });
 
 test('uszkodzony zapis kart nie psuje Domu', () => {
   for (const bad of ['{zepsute', 'null', '5', '"x"', '[]', '{"order":"x","on":5}', '{"order":["__proto__","constructor",null,7],"on":{"lights":"tak","__proto__":false}}']) {
-    assert.equal(shown(card({},{cards:bad}).c), 'lights,climate,energy,security,covers', bad);
+    assert.equal(shown(card({},{cards:bad}).c), 'lights,climate,energy,security,covers,shopping', bad);
   }
+});
+
+test('reset ekranu przywraca też górną część, skalę i karty', () => {
+  const {c, storage} = card({},{header:'hidden', scale:'80', cards:'{"order":[],"on":{"lights":false}}'});
+  c.resetScreen();
+  for (const key of ['header','scale','cards']) assert.equal(storage.has(`aura-domu:${key}`), false, key);
+  assert.equal(c.headerMode(), 'auto');
+  assert.equal(c.screenScale(), 1);
+  clearTimeout(c.idleTimer);
 });
 
 /* ---------- pomiar wysokości ---------- */

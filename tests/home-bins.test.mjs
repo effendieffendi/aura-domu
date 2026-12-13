@@ -34,3 +34,19 @@ test('Kosze na Domu są opcjonalne, korzystają z harmonogramu i otwierają zak�
   c.setConfig({overview:['bins']});
   assert.doesNotMatch(home(), /data-card="bins"/);
 });
+
+test('preferences saved by 0.17.10 preserve optional Bins and the order across instances', () => {
+  const {AuraDomu, storage} = loadCard();
+  const cfg = {bins:{schedule:[{name:'Recycling', dates:['2099-06-06']}]}};
+  storage.set('aura-domu:cards', '{"order":["bins","energy","lights"],"on":{"bins":true,"lights":false}}');
+  const card = new AuraDomu();
+  card._hass = makeHass();
+  card.setConfig(cfg);
+  card.dayKey = () => '2099-06-05';
+  card.applyLang();
+  assert.deepEqual(Array.from(card.homeCards().slice(0,3), ({key,on}) => [key,on]),
+    [['bins',true],['energy',true],['lights',false]]);
+  const html = card.overview([],[]);
+  assert.match(html,/data-card="bins"[\s\S]*data-card="energy"/);
+  assert.doesNotMatch(html,/data-card="lights"/);
+});
