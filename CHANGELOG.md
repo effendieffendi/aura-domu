@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.42-plus.3 — fork effendieffendi
+
+- **Menu pod nagłówkiem:** `nav: row` (albo Ustawienia → Menu → Pod nagłówkiem) przenosi belkę zakładek do osobnego wiersza na całą szerokość; w górnym wierszu zostają logo, „Połączono z HA” i dwie ikony.
+
 ## 0.19.42-plus.2 — fork effendieffendi
 
 - **Lokalna stacja na zakładce Pogoda:** `local_weather` – kafel z temperaturą, wilgotnością, ciśnieniem i natężeniem światła z własnej stacji (np. Nettigo Air Monitor) oraz dowolnymi czujnikami w `entities`.

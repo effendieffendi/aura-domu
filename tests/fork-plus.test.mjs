@@ -98,3 +98,11 @@ test('lokalna stacja (local_weather) jako kafel na zakładce Pogoda', () => {
   d.renderWeather();
   assert.doesNotMatch(Object.values(h2).join(''), /wx:local|Stacja lokalna/);
 });
+
+test('nav: row – górne menu w osobnym wierszu, wybór w Ustawieniach', () => {
+  const c = cardWith(makeHass({entities: []}), {nav:'row'});
+  assert.equal(c.navMode(), 'top');
+  assert.equal(c.navStyle(), 'row');
+  const d = cardWith(makeHass({entities: []}), {nav:'side'});
+  assert.equal(d.navStyle(), 'side');
+});

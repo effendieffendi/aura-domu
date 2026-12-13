@@ -1,4 +1,4 @@
-// Aura domu — karta Home Assistanta · v0.19.42-plus.2
+// Aura domu — karta Home Assistanta · v0.19.42-plus.3
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (wyszukaj „Aura domu”, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
@@ -774,6 +774,9 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .nav-arrow:hover{color:var(--ink)}
 @media (hover:hover) and (pointer:fine){.aura:not([data-nav=bottom]):not([data-nav=side]) .top[data-scroll-left] .nav-arrow.left,.aura:not([data-nav=bottom]):not([data-nav=side]) .top[data-scroll-right] .nav-arrow.right{display:grid;place-items:center}}
 @media(max-width:1180px){.connection{display:none}.nav button{padding:8px 12px}.top{gap:12px}}
+/* fork: menu w osobnym wierszu na całą szerokość (nav: row); u góry zostają logo, stan połączenia i dwie ikony */
+.aura[data-nav-row] .top{flex-wrap:wrap;row-gap:10px}.aura[data-nav-row] .top>.brand{order:0}.aura[data-nav-row] .top>.top-right{order:1;margin-left:auto}.aura[data-nav-row] .top::after{content:'';order:2;flex:0 0 100%;height:0}.aura[data-nav-row] .top>.nav-arrow.left{order:3}.aura[data-nav-row] .top>.nav{order:4;flex:1 1 0;width:auto;margin-top:0}.aura[data-nav-row] .top>.nav-arrow.right{order:5}.aura[data-nav-row] .nav button{flex:1 0 auto}.aura[data-nav-row] .connection{display:inline-flex;align-items:center;gap:6px}
+.aura[data-nav-row][data-stuck] .top{row-gap:6px}@media(max-width:480px){.aura[data-nav-row] .connection{display:none}}
 
 /* ---------- zakładka Pogoda: rysowana scena ---------- */
 .weather-hero{position:relative;isolation:isolate;overflow:hidden;border-radius:33px;min-height:300px;background:var(--concave);box-shadow:inset 8px 10px 23px var(--inset),inset -8px -9px 22px var(--lift);display:grid;grid-template-columns:minmax(230px,.75fr) 1.7fr;align-items:center}
@@ -1633,7 +1636,7 @@ const EN = {
   'Nie znalazłem w Home Assistant encji wpisanych w „energy_page”.':'None of the entities in “energy_page” were found in Home Assistant.','Dodaj sekcję „energy_page” w konfiguracji karty.':'Add an “energy_page” section to the card configuration.',
   // ochrona
   'Brak skonfigurowanych czujników ochrony':'No security sensors configured','Nieznane odczyty: {n}':'Unknown readings: {n}','Niedostępne odczyty: {n}':'Unavailable readings: {n}',
-  'Stacja lokalna':'Local station','Natężenie światła':'Light level','Wszystko w porządku':'All good','Strefy alarmu':'Alarm zones','Uzbrojony · dom':'Armed · home','Uzbrojony · poza domem':'Armed · away','Uzbrojony · noc':'Armed · night','Uzbrojony · wakacje':'Armed · vacation','Uzbrojony · własny':'Armed · custom','Uzbrajanie…':'Arming…','Odliczanie…':'Pending…','Rozbrajanie…':'Disarming…','Rozbrój':'Disarm','Wakacje':'Vacation','Kod w HA':'Code in HA','Centrala alarmu nie przyjęła polecenia.':'The alarm panel rejected the command.','Czujniki Home Assistant':'Home Assistant sensors','brak odczytu':'no reading','Niepełne dane':'Incomplete data','Alarm!':'Alarm!','{n} bez odczytu':'{n} without a reading','słaba bateria':'low battery','słabe baterie':'low batteries','słabych baterii':'low batteries','Czujniki działają, nie ma alarmów':'Sensors are working, no alarms','Tryb ochrony':'Security mode','Okna':'Windows','Przyciski pozycji na kafelku (najwyżej 4)':'Position buttons on the tile (up to 4)','Domyślne':'Default','Domowy komfort':'Home comfort','Czujniki bez odczytu są ukryte. Pokażesz je w „Dostosuj”.':'The sensors without a reading are hidden. Show them in “Customise”.','Wentylatory':'Fans','Stuknij ponownie, aby przełączyć':'Tap again to switch','Pytaj przed przełączeniem':'Confirm before switching','Czujniki drzwi':'Doors','Drzwi i okna':'Doors and windows','Wycieki i czad':'Leaks and CO','Ruch i obecność':'Motion and presence',
+  'Stacja lokalna':'Local station','Pod nagłówkiem':'Below header','Natężenie światła':'Light level','Wszystko w porządku':'All good','Strefy alarmu':'Alarm zones','Uzbrojony · dom':'Armed · home','Uzbrojony · poza domem':'Armed · away','Uzbrojony · noc':'Armed · night','Uzbrojony · wakacje':'Armed · vacation','Uzbrojony · własny':'Armed · custom','Uzbrajanie…':'Arming…','Odliczanie…':'Pending…','Rozbrajanie…':'Disarming…','Rozbrój':'Disarm','Wakacje':'Vacation','Kod w HA':'Code in HA','Centrala alarmu nie przyjęła polecenia.':'The alarm panel rejected the command.','Czujniki Home Assistant':'Home Assistant sensors','brak odczytu':'no reading','Niepełne dane':'Incomplete data','Alarm!':'Alarm!','{n} bez odczytu':'{n} without a reading','słaba bateria':'low battery','słabe baterie':'low batteries','słabych baterii':'low batteries','Czujniki działają, nie ma alarmów':'Sensors are working, no alarms','Tryb ochrony':'Security mode','Okna':'Windows','Przyciski pozycji na kafelku (najwyżej 4)':'Position buttons on the tile (up to 4)','Domyślne':'Default','Domowy komfort':'Home comfort','Czujniki bez odczytu są ukryte. Pokażesz je w „Dostosuj”.':'The sensors without a reading are hidden. Show them in “Customise”.','Wentylatory':'Fans','Stuknij ponownie, aby przełączyć':'Tap again to switch','Pytaj przed przełączeniem':'Confirm before switching','Czujniki drzwi':'Doors','Drzwi i okna':'Doors and windows','Wycieki i czad':'Leaks and CO','Ruch i obecność':'Motion and presence',
   'Dzwonek':'Doorbell','Osoba':'Person','Ruch':'Motion','Kamera wyłączona':'Camera off','Spokój':'Quiet','Kamery':'Cameras','Grzej/chłodź':'Heat/cool','Grzej':'Heat','Chłodź':'Cool','Osusz':'Dry','Wentylator':'Fan','Niski':'Low','Średni':'Medium','Wysoki':'High','Średnio-niski':'Medium-low','Średnio-wysoki':'Medium-high','Cichy':'Quiet','Turbo':'Turbo','Mocny':'Strong','Domyślnie':'Default','Pełny ruch':'Full swing','Oba kierunki':'Both','Góra–dół':'Up–down','Lewo–prawo':'Left–right','Stały: góra':'Fixed: top','Stały: wyżej':'Fixed: upper','Stały: środek':'Fixed: middle','Stały: niżej':'Fixed: lower','Stały: dół':'Fixed: bottom','Ruch: góra':'Swing: top','Ruch: wyżej':'Swing: upper','Ruch: środek':'Swing: middle','Ruch: niżej':'Swing: lower','Ruch: dół':'Swing: bottom','Lewo':'Left','Lewo-środek':'Left-centre','Środek':'Centre','Prawo-środek':'Right-centre','Prawo':'Right','Normalny':'Normal','Sen':'Sleep','Aktywność':'Activity','Siła nawiewu':'Fan speed','Kierunek góra–dół':'Vertical swing','Kierunek lewo–prawo':'Horizontal swing','Tryb pracy':'Preset','Poprzedni':'Previous','Następny':'Next','Klimatyzacja nie przyjęła polecenia.':'The air conditioner rejected the command.','Brama nie przyjęła polecenia.':'The gate rejected the command.','Pozycja':'Position','roleta':'blind','rolety':'blinds','rolet':'blinds','Brak rolet w konfiguracji pokoi.':'No blinds in the room configuration.','{x} z {n}':'{x} of {n}','Rolety i bramy':'Blinds and gates','Rolety':'Blinds','zamknięte':'closed','otwarta':'open','otwarte':'open','otwartych':'open','Otwórz wszystkie':'Open all','Zamknij wszystkie':'Close all','Roleta nie przyjęła polecenia.':'The blind rejected the command.','Rolety nie przyjęły polecenia.':'The blinds rejected the command.','Zamki i bramy':'Locks and gates','Stuknij ponownie':'Tap again','Zamek nie przyjął polecenia.':'The lock rejected the command.','Odryglowane':'Unlocked','Domownicy':'Household','W domu {n}/{m}':'At home {n}/{m}','Pozostałe':'Other','Otwiera się':'Opening','Zamyka się':'Closing','Zamykanie':'Locking','Otwieranie':'Unlocking','Zacięty':'Jammed','{n} wł.':'{n} on','Brak podglądu':'No preview','Nagrywa':'Recording','Baterie czujników':'Sensor batteries','Dodaj sekcję „security_page” w konfiguracji karty.':'Add a “security_page” section to the card configuration.',
   // F1
   'stan toru':'track status','za {x}':'in {x}','dzień':'day','dni':'days','za {n} godz.':'in {n} h','za {n} min':'in {n} min','Sesja':'Session','Na żywo':'Live','{s} trwa':'{s} is on','Runda':'Round','z':'of','Tydzień wyścigowy':'Race week',
@@ -3192,7 +3195,15 @@ class AuraDomu extends HTMLElement {
   navMode() {
     let v = null;
     try { v = localStorage.getItem('aura-domu:nav'); } catch {}
+    if (v === 'row') return 'top';
     return ['top','side','bottom'].includes(v) ? v : ['side','bottom'].includes(this.config?.nav) ? this.config.nav : 'top';
+  }
+  // fork: „row” = górne menu w osobnym wierszu na całą szerokość (logo, połączenie i ikony zostają nad nim)
+  navStyle() {
+    let v = null;
+    try { v = localStorage.getItem('aura-domu:nav'); } catch {}
+    if (['top','side','bottom','row'].includes(v)) return v;
+    return this.config?.nav === 'row' ? 'row' : this.navMode();
   }
   // wielkość górnej części Domu: auto = zmniejsza się, żeby karty „Teraz” zmieściły się na niskim, szerokim ekranie
   headerMode() {
@@ -6623,6 +6634,7 @@ class AuraDomu extends HTMLElement {
     this.theme = this.resolveTheme();
     this.root.dataset.theme = this.theme;
     this.root.dataset.nav = this.navMode();
+    this.root.toggleAttribute('data-nav-row',this.navStyle() === 'row');
     this.applyScreen();
     this.$('#brand').textContent = this.displayText(this.config?.title || 'Aura domu');
     const online = Boolean(this._hass && this._hass.connected !== false);
@@ -11342,7 +11354,7 @@ class AuraDomu extends HTMLElement {
     const mode = (key,label,glyph) => `<button class="preset" data-act="theme-mode" data-mode="${key}" aria-pressed="${this.themeMode === key}">${icon(glyph)}${T(label)}</button>`;
     const row = (k,v) => `<div><span>${escapeHTML(T(k))}</span><b>${escapeHTML(v)}</b></div>`;
     const tile = (glyph,title,body) => `<article class="tile"><span class="label">${icon(glyph)}${escapeHTML(T(title))}</span><div class="card-body">${body}</div></article>`;
-    const navNow = this.navMode();
+    const navNow = this.navStyle();
     const navBtn = (key,label,glyph) => `<button class="preset" data-act="nav-mode" data-mode="${key}" aria-pressed="${navNow === key}">${icon(glyph)}${T(label)}</button>`;
     const animNow = this.animMode();
     this.renderPageScene('settings','Wygląd Aury',T('Ten ekran'),'',[
@@ -11361,7 +11373,7 @@ class AuraDomu extends HTMLElement {
       <p class="note-line">${T('Automatyczny motyw: jasny od wschodu słońca, ciemny po zachodzie.')}</p>
       <p class="note-line set-label">${T('Język')}</p>${this.pickButton('lang','lang-pick')}
       <p class="note-line set-label">${T('Zegar')}</p><div class="modes">${[['auto','Jak w Home Assistant'],['24','24 h'],['12','12 h (AM/PM)']].map(([k,l])=>`<button class="preset" data-act="clock-mode" data-mode="${k}" aria-pressed="${this.clockMode() === k}">${icon('clock')}${escapeHTML(T(l))}</button>`).join('')}</div>
-      <p class="note-line set-label">${T('Menu')}</p><div class="modes">${navBtn('top','Górne','arrow')}${navBtn('side','Boczne','rooms')}${navBtn('bottom','Dolne','more')}</div>
+      <p class="note-line set-label">${T('Menu')}</p><div class="modes">${navBtn('top','Górne','arrow')}${navBtn('row','Pod nagłówkiem','arrow')}${navBtn('side','Boczne','rooms')}${navBtn('bottom','Dolne','more')}</div>
       <p class="note-line set-label">${T('Animacje')}</p><div class="modes">${anim('on','Zawsze','spark')}${anim('idle',this.idleDelay() < 6e4 ? T('Stop po {n} s bez dotyku',{n:Math.round(this.idleDelay() / 1000)}) : T('Stop po {n} min bez dotyku',{n:number.format(this.idleDelay() / 6e4)}),'clock')}${anim('off','Wyłączone','power')}</div>
       <p class="note-line set-label">${T('Pełny ekran (bez paska i menu Home Assistanta)')}</p><div class="modes">${['on','off'].map(k=>`<button class="preset" data-act="kiosk-mode" data-mode="${k}" aria-pressed="${this.kioskOn() === (k === 'on')}">${icon(k === 'on' ? 'spark' : 'power')}${T(k === 'on' ? 'Włączone' : 'Wyłączone')}</button>`).join('')}</div>
       <p class="note-line">${T('Menu Home Assistanta wraca przyciskiem „Pokaż menu HA” w kafelku Pulpit.')}</p>
@@ -12478,7 +12490,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.19.42-plus.2 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.19.42-plus.3 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];
