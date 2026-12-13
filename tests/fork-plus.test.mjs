@@ -71,3 +71,30 @@ test('kosze z sensorów z datą: kolor i rodzaj z konfiguracji', () => {
   assert.equal(list[0].bins[0].type, 'odpady zmieszane');
   assert.equal(list[1].bins[0].col, '#e0b21b');
 });
+
+test('lokalna stacja (local_weather) jako kafel na zakładce Pogoda', () => {
+  const hass = makeHass({entities: [
+    {id:'weather.dom', state:'cloudy', attrs:{temperature:1, temperature_unit:'°C', humidity:80}},
+    {id:'sensor.nam_t', state:'-0.44', attrs:{unit_of_measurement:'°C', device_class:'temperature'}},
+    {id:'sensor.nam_h', state:'90.17', attrs:{unit_of_measurement:'%', device_class:'humidity'}},
+    {id:'sensor.nam_lx', state:'unavailable', attrs:{unit_of_measurement:'lx'}},
+    {id:'sensor.nam_pm', state:'3.7', attrs:{unit_of_measurement:'µg/m³'}},
+  ]});
+  const c = cardWith(hass, {weather_entity:'weather.dom', local_weather:{name:'Nettigo', temperature:'sensor.nam_t', humidity:'sensor.nam_h', illuminance:'sensor.nam_lx', entities:[{entity:'sensor.nam_pm', name:'PM2,5'}]}});
+  const html = {};
+  c.setHTML = (sel, v) => { html[sel] = v; };
+  c.subscribeForecast = () => {};
+  const intro = {textContent:''}; c.$ = () => intro;
+  c.renderWeather();
+  const body = Object.values(html).join('');
+  assert.match(body, /Nettigo/);
+  assert.match(body, /-0,4/);
+  assert.match(body, /Wilgotność/);
+  assert.match(body, /Brak odczytu/);
+  assert.match(body, /PM2,5/);
+  // bez local_weather kafla nie ma
+  const d = cardWith(hass, {weather_entity:'weather.dom'});
+  const h2 = {}; d.setHTML = (sel, v) => { h2[sel] = v; }; d.subscribeForecast = () => {}; d.$ = () => intro;
+  d.renderWeather();
+  assert.doesNotMatch(Object.values(h2).join(''), /wx:local|Stacja lokalna/);
+});

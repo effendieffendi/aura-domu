@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.42-plus.2 — fork effendieffendi
+
+- **Lokalna stacja na zakładce Pogoda:** `local_weather` – kafel z temperaturą, wilgotnością, ciśnieniem i natężeniem światła z własnej stacji (np. Nettigo Air Monitor) oraz dowolnymi czujnikami w `entities`.
+
 ## 0.19.42-plus.1 — fork effendieffendi (na bazie 0.19.42)
 
 - **Cena prądu w zł z kolorem:** przy cenie w PLN/zł kafel Energia na Domu znów pokazuje „tanio / średnio / drogo”; `price_cheap` i `price_expensive` podaje się w złotych (domyślnie 0,6 i 1).
