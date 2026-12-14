@@ -1,7 +1,7 @@
 // Dodatki forka effendieffendi: cena w zł, skrypty jako sceny, strefy alarmu, kosze z sensorów
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cardWith} from './harness.mjs';
+import {cardWith, loadCard} from './harness.mjs';
 import {makeHass} from './fixtures.mjs';
 
 test('cena prądu w zł zostaje w złotówkach, progi w tej samej jednostce', () => {
@@ -115,4 +115,19 @@ test('zakładka Plan 3D (neonplan) – widoczna tylko z konfiguracją', () => {
   assert.equal(d.tabAvailable('plan3d'), false);
   const e = cardWith(hass, {neonplan: true, hidden_tabs: ['plan3d']});
   assert.equal(e.tabVisible('plan3d'), false);
+});
+
+test('Plan 3D bierze styl z panelu NeonPlan (localStorage), YAML wygrywa', () => {
+  const {AuraDomu, storage, run} = loadCard();
+  run("customElements.define('neonplan3d-card', class {})");
+  run("globalThis.innerHeight = 900");
+  let got = null;
+  const fake = {setConfig(c){ got = c; }, parentNode:null};
+  const go = cfg => { const c = new AuraDomu(); c._hass = makeHass({}); c.config = cfg; c.$ = () => ({getBoundingClientRect:()=>({top:100}), replaceChildren(){}}); c.npCard = fake; c.npKey = ''; c.renderPlan3d(); return got; };
+  storage.set('neonplan3d.theme','day'); storage.set('neonplan3d.accent','#ff8a00');
+  assert.equal(go({neonplan:true}).theme, 'day');
+  assert.equal(got.accent, '#ff8a00');
+  assert.equal(go({neonplan:{theme:'house'}}).theme, 'house');
+  storage.delete('neonplan3d.theme');
+  assert.equal(go({neonplan:true}).theme, 'house');
 });

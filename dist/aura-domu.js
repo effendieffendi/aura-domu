@@ -1,4 +1,4 @@
-// Aura domu — karta Home Assistanta · v0.19.42-plus.5
+// Aura domu — karta Home Assistanta · v0.19.42-plus.6
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (wyszukaj „Aura domu”, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
@@ -9548,7 +9548,7 @@ class AuraDomu extends HTMLElement {
   // dzień meczu słowami: Dzisiaj / Jutro / data
   fbDay(t) { const d = this.dayDiff(this.dayKey(t)); return d === 0 ? T('Dzisiaj') : d === 1 ? T('Jutro') : this.f1Day(t); }
   // fork: zakładka „Plan 3D” – karta NeonPlan 3D (custom:neonplan3d-card) w ciemnej, neonowej ramce jak panel w pasku bocznym.
-  // `neonplan: true` albo obiekt z opcjami karty NeonPlan (plan, floor, theme…); domyślnie styl domu (theme: house) i wysokość do dołu ekranu
+  // `neonplan: true` albo obiekt z opcjami karty NeonPlan (plan, floor, theme…); domyślnie styl wybrany w panelu NeonPlan (theme: panel) i wysokość do dołu ekranu
   renderPlan3d() {
     const frame = this.$('#plan3d .np-frame');
     if (!frame) return;
@@ -9559,7 +9559,12 @@ class AuraDomu extends HTMLElement {
     const opts = isObj(this.config?.neonplan) ? this.config.neonplan : {};
     const top = frame.getBoundingClientRect().top / (this.zoomNow || 1);
     const auto = Math.max(360,Math.round((innerHeight - Math.max(0,top)) / (this.zoomNow || 1) - 40));
-    const cfg = {theme:'house',...opts,type:'custom:neonplan3d-card'};
+    // styl i kolor akcentu jak w panelu NeonPlan w pasku bocznym na tym urządzeniu (localStorage neonplan3d.theme / .accent);
+    // `theme` w YAML wygrywa, `theme: panel` (domyślnie) bierze wybór panelu, a bez niego styl domu
+    const ls = k => { try { return localStorage.getItem(`neonplan3d.${k}`); } catch { return null; } };
+    const want = opts.theme ?? 'panel', panelTheme = ls('theme'), panelAccent = ls('accent');
+    const cfg = {...opts,theme:want === 'panel' ? (panelTheme && /^[a-z0-9_]{2,40}$/i.test(panelTheme) ? panelTheme : 'house') : want,type:'custom:neonplan3d-card'};
+    if (want === 'panel' && !opts.accent && panelAccent && /^#[0-9a-f]{6}$/i.test(panelAccent)) cfg.accent = panelAccent;
     if (!opts.height && !opts.fill) cfg.height = auto;
     const key = JSON.stringify(cfg);
     if (!this.npCard) { this.npCard = document.createElement('neonplan3d-card'); this.npKey = ''; }
@@ -12518,7 +12523,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.19.42-plus.5 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.19.42-plus.6 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.42-plus.6 — fork effendieffendi
+
+- **Plan 3D:** domyślnie `theme: panel` – styl i kolor akcentu wybrane w panelu NeonPlan w pasku bocznym na tym urządzeniu (bez wyboru: styl domu).
+
 ## 0.19.42-plus.5 — fork effendieffendi
 
 - **Plan 3D:** ramka w barwach sceny NeonPlan w stylu domu (jasny teren zamiast ciemnego neonu).
