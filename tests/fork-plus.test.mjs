@@ -106,3 +106,13 @@ test('nav: row – górne menu w osobnym wierszu, wybór w Ustawieniach', () => 
   const d = cardWith(makeHass({entities: []}), {nav:'side'});
   assert.equal(d.navStyle(), 'side');
 });
+
+test('zakładka Plan 3D (neonplan) – widoczna tylko z konfiguracją', () => {
+  const hass = makeHass({entities: []});
+  const c = cardWith(hass, {neonplan: {plan:'p1'}});
+  assert.equal(c.tabAvailable('plan3d'), true);
+  const d = cardWith(hass, {});
+  assert.equal(d.tabAvailable('plan3d'), false);
+  const e = cardWith(hass, {neonplan: true, hidden_tabs: ['plan3d']});
+  assert.equal(e.tabVisible('plan3d'), false);
+});

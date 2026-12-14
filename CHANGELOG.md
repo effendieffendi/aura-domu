@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.42-plus.4 — fork effendieffendi
+
+- **Zakładka Plan 3D:** `neonplan: true` (albo obiekt z opcjami karty `custom:neonplan3d-card`) dodaje zakładkę z planem NeonPlan 3D w neonowej ramce jak panel w pasku bocznym; domyślnie styl domu (`theme: house`) i wysokość do dołu ekranu.
+
 ## 0.19.42-plus.3 — fork effendieffendi
 
 - **Menu pod nagłówkiem:** `nav: row` (albo Ustawienia → Menu → Pod nagłówkiem) przenosi belkę zakładek do osobnego wiersza na całą szerokość; w górnym wierszu zostają logo, „Połączono z HA” i dwie ikony.
