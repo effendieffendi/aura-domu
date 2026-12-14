@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.42-plus.5 — fork effendieffendi
+
+- **Plan 3D:** ramka w barwach sceny NeonPlan w stylu domu (jasny teren zamiast ciemnego neonu).
+
 ## 0.19.42-plus.4 — fork effendieffendi
 
 - **Zakładka Plan 3D:** `neonplan: true` (albo obiekt z opcjami karty `custom:neonplan3d-card`) dodaje zakładkę z planem NeonPlan 3D w neonowej ramce jak panel w pasku bocznym; domyślnie styl domu (`theme: house`) i wysokość do dołu ekranu.

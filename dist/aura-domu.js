@@ -1,4 +1,4 @@
-// Aura domu — karta Home Assistanta · v0.19.42-plus.4
+// Aura domu — karta Home Assistanta · v0.19.42-plus.5
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (wyszukaj „Aura domu”, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
@@ -774,7 +774,8 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .nav-arrow:hover{color:var(--ink)}
 @media (hover:hover) and (pointer:fine){.aura:not([data-nav=bottom]):not([data-nav=side]) .top[data-scroll-left] .nav-arrow.left,.aura:not([data-nav=bottom]):not([data-nav=side]) .top[data-scroll-right] .nav-arrow.right{display:grid;place-items:center}}
 @media(max-width:1180px){.connection{display:none}.nav button{padding:8px 12px}.top{gap:12px}}
-/* fork: zakładka Plan 3D w barwach panelu NeonPlan (neon: granat i cyjan) */
+/* fork: zakładka Plan 3D w barwach sceny NeonPlan (styl domu: jasny teren, biel, zieleń, cyjanowe etykiety) */
+#plan3d .np-frame{position:relative;min-height:360px;border-radius:28px;padding:6px;overflow:hidden;background:#b5b3a3;box-shadow:var(--raised-sm,0 10px 24px -14px rgba(0,0,0,.35)),0 0 0 1px rgba(0,0,0,.06)}#plan3d .np-frame>neonplan3d-card{display:block;border-radius:22px;overflow:hidden;--ha-card-background:transparent;--card-background-color:transparent}#plan3d .np-wait{margin:0;padding:48px 20px;text-align:center;color:#3d4a4f;letter-spacing:.02em}.nav [data-go=plan3d][aria-current=page]{color:#1f7e93}
 #plan3d .np-frame{position:relative;min-height:360px;border-radius:28px;padding:8px;overflow:hidden;background:linear-gradient(180deg,rgb(11,17,32),rgb(7,11,20));box-shadow:0 0 0 1px rgba(0,229,255,.22),0 0 38px -10px rgba(0,229,255,.45),inset 0 0 60px -30px rgba(0,229,255,.35)}#plan3d .np-frame>neonplan3d-card{display:block;border-radius:22px;overflow:hidden;--ha-card-background:transparent;--card-background-color:transparent}#plan3d .np-wait{margin:0;padding:48px 20px;text-align:center;color:#7fdfff;letter-spacing:.02em}.nav [data-go=plan3d][aria-current=page]{color:#00e5ff;text-shadow:0 0 10px rgba(0,229,255,.55)}
 /* fork: menu w osobnym wierszu na całą szerokość (nav: row); u góry zostają logo, stan połączenia i dwie ikony */
 .aura[data-nav-row] .top{flex-wrap:wrap;row-gap:10px}.aura[data-nav-row] .top>.brand{order:0}.aura[data-nav-row] .top>.top-right{order:1;margin-left:auto}.aura[data-nav-row] .top::after{content:'';order:2;flex:0 0 100%;height:0}.aura[data-nav-row] .top>.nav-arrow.left{order:3}.aura[data-nav-row] .top>.nav{order:4;flex:1 1 0;width:auto;margin-top:0}.aura[data-nav-row] .top>.nav-arrow.right{order:5}.aura[data-nav-row] .nav button{flex:1 0 auto}.aura[data-nav-row] .connection{display:inline-flex;align-items:center;gap:6px}
@@ -12517,7 +12518,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.19.42-plus.4 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.19.42-plus.5 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];
