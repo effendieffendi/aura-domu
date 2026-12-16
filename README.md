@@ -1,6 +1,13 @@
 <h1 align="center">Aura domu</h1>
 
-<p align="center"><b>A full-screen dashboard card for Home Assistant</b><br>Home, rooms, climate, heating, weather, energy, security, bin collection, Formula 1 and football — in one card.</p>
+<h3 align="center">Your smart home. Beautifully connected.</h3>
+
+<p align="center">A ready-to-use, full-screen dashboard for Home Assistant.<br>Automatically discover your rooms and devices, then make it yours — without writing YAML for everyday customisation.</p>
+
+<p align="center">
+  <a href="https://krystianokris.github.io/aura-domu/demo/"><img src="https://img.shields.io/badge/Explore_the_live_demo-176B87?style=for-the-badge" alt="Explore the live demo"></a>
+  <a href="#installation"><img src="https://img.shields.io/badge/Get_started-41BDF5?style=for-the-badge" alt="Get started"></a>
+</p>
 
 <p align="center">
   <a href="https://github.com/krystianokris/aura-domu/releases"><img alt="Release" src="https://img.shields.io/github/v/release/krystianokris/aura-domu?style=flat-square"></a>
@@ -11,13 +18,36 @@
 
 <p align="center"><b>English</b> · <a href="README.pl.md">Polski</a> · <a href="https://krystianokris.github.io/aura-domu/demo/">Live demo</a></p>
 
-<p align="center"><a href="https://buymeacoffee.com/krystianokris"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" height="40"></a><br><sub>Aura domu is free, and all features are available to everyone. If you enjoy it, you can buy me a coffee. It's completely optional. Ideas, bug reports and translations help just as much. Thank you!</sub></p>
+<p align="center">
+  <a href="https://krystianokris.github.io/aura-domu/demo/"><img src="docs/screenshots/home.webp" alt="Aura domu home dashboard with room controls, weather and energy overview" width="100%"></a>
+</p>
 
-![Aura domu — home screen](docs/screenshots/home.webp)
+<p align="center"><em>Explore the interactive demo — no installation or Home Assistant connection required.</em></p>
+
+| Dark mode | Mobile |
+|:---:|:---:|
+| <img src="docs/screenshots/home-dark.webp" alt="Dark theme dashboard" width="100%"> | <img src="docs/screenshots/mobile.webp" alt="Dashboard on a phone" width="230"> |
+
+## Why Aura domu?
+
+| | |
+|:---|:---|
+| **Ready for your home** | Automatically discovers rooms, devices and supported controls from Home Assistant. Tabs without relevant data stay hidden. |
+| **Your dashboard, your way** | Create up to five custom tabs with your own names, icons, pictures and entity tiles. Rearrange sections and customise devices through the interface. |
+| **Built for every screen** | Responsive layouts, built-in full-screen mode and five screensaver styles for wall tablets. |
+| **A distinctive visual experience** | Animated illustrations, live weather scenes, a home mood orb and automatic light and dark themes. |
+| **Personalisation that follows you** | Device customisations and custom tabs follow your Home Assistant account; screen-specific preferences stay on each device. |
+| **Open to everyone** | Free and open source, with 17 interface languages. |
+
+## Get started
+
+Find **Aura domu** in Marketplace (formerly HACS), install it and follow the [dashboard setup instructions](#add-the-dashboard). Once added, Aura discovers your home automatically. Advanced YAML configuration is optional.
+
+If Aura is useful to you, consider [giving the project a star](https://github.com/krystianokris/aura-domu) to help others discover it.
 
 A soft neumorphic look, light and dark theme, drawn scenes instead of photos, and tiles that rise out of concave dimples when you open a tab. Works on a desktop, a wall tablet and a phone.
 
-> **Beta: new features arrive often.** The interface is in **English, Polish, German, Romanian, Dutch, French, Czech, Swedish, Italian, Greek, Danish, Thai, Slovak, Russian, Portuguese, Spanish and Hungarian**. It follows the language of your Home Assistant profile and uses English if that language is not available. You can also set `language: en`, `pl`, `de`, `ro`, `nl`, `fr`, `cs`, `sv`, `it`, `el`, `da`, `th`, `sk`, `ru`, `pt`, `es` or `hu`, or choose a language on each device in **Settings**. Want to add yours? See the [translation guide](i18n/README.md). Room and device names come from your own Home Assistant areas and entities. Feedback and ideas are very welcome: [report a bug or suggest a change](../../issues/new/choose).
+> **Beta: new features arrive often.** The interface is in **English, Polish, German, Romanian, Dutch, French, Czech, Swedish, Italian, Greek, Danish, Thai, Slovak, Russian, Portuguese, Spanish, Hungarian and Ukrainian**. It follows the language of your Home Assistant profile and uses English if that language is not available. You can also set `language: en`, `pl`, `de`, `ro`, `nl`, `fr`, `cs`, `sv`, `it`, `el`, `da`, `th`, `sk`, `ru`, `pt`, `es`, `hu` or `uk`, or choose a language on each device in **Settings**. Want to add yours? See the [translation guide](i18n/README.md). Room and device names come from your own Home Assistant areas and entities. Feedback and ideas are very welcome: [report a bug or suggest a change](../../issues/new/choose).
 
 ## Contents
 [Features](#features) · [Installation](#installation) · [Zero-config start](#zero-config-start) · [Configuration](#configuration) · [Options](#all-options) · [Full screen](#full-screen-dashboard) · [FAQ](#faq)
@@ -27,9 +57,6 @@ A soft neumorphic look, light and dark theme, drawn scenes instead of photos, an
 ### Home
 Clock, greeting and a **home mood orb**: its colour follows room temperatures, its pulse follows power draw, red means an alarm. Below: scenes, *Now* tiles — lights with "turn all off", thermostat, energy with a chart, security — and rooms. Events such as the doorbell, a leak, CO or finished laundry appear on the orb, and reminders show up when the bins go out tomorrow or an F1 weekend is on. A **Notices** bar above *Now* shows only what needs attention: Home Assistant notifications (× dismisses them in HA), windows and doors left open for more than 5 minutes, a finished appliance, and your own sensors or helpers (for example "mail in the box"). It disappears when there is nothing to show; each source can be switched off in **Settings → Notices on Home**.
 
-| Light | Dark | Phone |
-|---|---|---|
-| ![](docs/screenshots/home.webp) | ![](docs/screenshots/home-dark.webp) | ![](docs/screenshots/mobile.webp) |
 
 ### Rooms
 Room tiles with temperature and light count (the bulb switches the whole room). Inside a room: **Lights** (with brightness slider), **Climate**, **Media**, **Sensors** and **Devices** — washer, dryer, 3D printer, litter box, pet feeder, air purifier… plus a room switcher at the bottom. Rooms are grouped by **floor** (Ground floor, First floor…) with the lights on and the temperature range, and the Rooms tab shows all **blinds** with Open all / Close all. A room also has **Blinds and gates** with ▲ ■ ▼.
@@ -49,6 +76,8 @@ Temperature and humidity of every room and all thermostats. **Air conditioners**
 |---|
 | ![](docs/screenshots/heating-flat.webp) |
 
+An optional **heat pump** tile shows the outdoor unit, operating status and available readings such as power, modulation, flow and return temperatures, hot water, electricity and heat today, COP, defrost and faults. Enable it in **Settings → Heat pump** and select the relevant sensors.
+
 ### Blinds
 A tab of its own (shown when the house has blinds): every blind as a drawn window with the blind lowered to its real position, a position slider and ▲ ■ ▼, grouped by room and floor, plus **Open all / 50% / Close all**. Gates and garage doors stay on Security, so *Close all* never moves them. The Home screen gets a **Blinds** card next to Lights, Climate, Energy and Security.
 
@@ -65,7 +94,10 @@ An animated drawn scene — sun, moon and stars, clouds, rain, snow, hail, fog, 
 Upcoming events from your Home Assistant calendars (Google, CalDAV, local…) for the next 14 days, grouped by day: all-day and multi-day events, time and place, a colour per calendar and a *now* marker. Today's next event also appears on the Home screen. For a list of the next events on Home, turn on **Calendar** under **Settings → Home screen cards** (or add `calendar` to the YAML `overview` list); it uses the same calendars as the tab (**Settings → Home and household → Choose calendars**). Every `calendar.*` entity is used automatically (except the bin schedule) — or pick them with `calendar`.
 
 ### Energy, Security, Bins
-**Energy** — power now, electricity, gas and water, price, per-device usage. **Security** — alarm mode, windows, leaks, CO, motion, cameras and sensor batteries (low ones in red). **Bins** — collections from [Waste Collection Schedule](https://github.com/mampfes/hacs_waste_collection_schedule) with drawn bins in their colours, what goes out next and when.
+
+**Security actions.** Open **Security → Customise → Add action** to select a Home Assistant `input_button` or `button`. If Security is unavailable, start with **Settings → Devices → Security**. In Customise, use **Edit** to set a display name, choose an icon, or require a second press. Use the tile arrows to reorder actions. **Start** sends a single press request to Home Assistant. The tile does not report the resulting device state.
+
+**Energy** — power now, electricity, gas and water, price, per-device usage, and an energy flow diagram with solar generation, grid, battery and EV when the relevant data is available. **Security** — alarm mode, windows, leaks, CO, motion, cameras and sensor batteries (low ones in red). **Bins** — collections from [Waste Collection Schedule](https://github.com/mampfes/hacs_waste_collection_schedule) with drawn bins in their colours, what goes out next and when.
 
 | Energy | Security | Bins |
 |---|---|---|
@@ -124,8 +156,14 @@ pets:                          # optional; default: pet trackers found in HA. pe
 
 ![People](docs/screenshots/persons.webp)
 
+### Media
+A dedicated Media tab with a player dialog for supported speakers, soundbars, radios and receivers. See artwork and playback progress, seek, adjust volume or mute, and control shuffle and repeat when supported by the player. Controls adapt to the capabilities reported by Home Assistant.
+
+### Custom tabs
+Create up to five personal tabs in **Settings → Menu tabs → Add tab**. Choose a name, icon and optional header picture, then add and arrange entity tiles through Customise. Use them for a garden, workshop, favourite devices or any other collection of entities. Custom tabs are saved to your Home Assistant account. See [Change devices without YAML](#change-devices-without-yaml) for details.
+
 ### Settings
-Theme (light, dark, automatic — light from sunrise, dark after sunset), **language** (one list: same as Home Assistant, Polski, English, Deutsch, Română, Nederlands, Français, Čeština, Svenska, Italiano, Ελληνικά, Dansk, ไทย, Slovenčina, Русский, Português, Español, Magyar), **animations** (always, stop after 2 min without touch, off), **show / hide tabs** (remembered on each device, like the theme; set `hidden_tabs` for a default everywhere), a **ready-made configuration** to copy, a **settings backup** (copy to clipboard or save as a `.json` file, restore from text or file; Home Assistant backups include these settings too), and a link to Home Assistant settings.
+Theme (light, dark, automatic — light from sunrise, dark after sunset), **language** (one list: same as Home Assistant, Polski, English, Deutsch, Română, Nederlands, Français, Čeština, Svenska, Italiano, Ελληνικά, Dansk, ไทย, Slovenčina, Русский, Português, Español, Magyar, Українська), **animations** (always, stop after 2 min without touch, off), **show / hide tabs** (remembered on each device, like the theme; set `hidden_tabs` for a default everywhere), a **ready-made configuration** to copy, a **settings backup** (copy to clipboard or save as a `.json` file, restore from text or file; Home Assistant backups include these settings too), and a link to Home Assistant settings.
 
 ![Settings](docs/screenshots/settings.webp)
 
@@ -146,7 +184,7 @@ Marketplace and HACS add the dashboard resource for you and tell you about new v
 
 ### Manual
 1. Download `aura-domu.js` from the [latest release](../../releases/latest) to `/config/www/aura-domu.js`.
-2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/aura-domu.js?v=0.19.42`, type **JavaScript module**.
+2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/aura-domu.js?v=0.19.62`, type **JavaScript module**.
 3. Change `?v=` after every update — browsers cache `/local` files for up to 31 days.
 
 ### Add the dashboard
@@ -175,9 +213,17 @@ views:
 
 **Settings → Ready-made configuration** shows everything the card picked as YAML: **Copy** it and paste it into the dashboard editor (**Edit dashboard → ⋮ → Raw configuration editor**). Then just rename things, add devices (washer, printer, litter box…) and remove what you don't need.
 
+### Virtual devices
+
+On Home Assistant 2025.12 or later, an admin can open **Settings → Devices in Aura → Add virtual device** in auto mode. Choose a room and icon, add entity rows, and optionally choose a primary status. For example, group temperature and humidity sensors in a greenhouse tile and use **Customise** to adjust your personal view. Auto-discovered tiles stay visible by default. Aura keeps references to missing entities and rooms so you can edit the device when needed.
+
+All users of the same dashboard share the definitions. Admins can edit, remove, and back them up in **Devices in Aura**. Personal Aura backups cover personal Customise settings. Shared saves require a connection to Home Assistant. If Aura detects another admin's edit, it keeps your draft and lets you review it before saving again. Home Assistant's shared storage has no atomic conflict protection.
+
 ## Change devices without YAML
 
 If Aura gets a device wrong, open **Customise** in its room, or find it in **Settings → Devices in Aura**. You can change its name, category and room, or hide it. This does not change anything in Home Assistant. The changes are saved to your HA user account and apply on all your devices.
+
+**Section ordering.** Customise lets you move and reset sections independently on Rooms, Covers, Media, Climate and Security. Section order is saved to your HA account without changing Home, individual tile order or YAML. Security section visibility remains specific to each device.
 
 **Own tabs.** **Settings → Menu tabs → Add tab** creates an empty tab with your own name and icon (up to 5, none by default). Open it, tap the gear and add tiles for any entity with **Add tile**. Aura sorts them by type and uses its usual tiles: lights with dimmer, switches, blinds and gates with their buttons, thermostats, media, scenes and scripts with one-tap start, sensors and cameras. Arrows change the order, **Remove** takes a tile away. Icons: the Aura icons, about 110 Home Assistant icons with a search, any MDI icon by name (`mdi:flower-tulip`) or an own picture from the HA `www` folder (`/local/…`). The picture on top can be one of the Aura pictures, none, or an own picture. Name, icon, picture and tiles are saved in your HA account in a section of their own, so they survive updates, a new device or a cleared browser cache. The button next to the tab in Settings renames it, changes icon and picture or deletes it.
 
@@ -249,7 +295,8 @@ rooms:
 | `heating_page`, `energy_page`, `security_page` | Heating, Energy, Security tabs — see [`examples/tabs.yaml`](examples/tabs.yaml). |
 | `football` | Football tab (Team Tracker, from Marketplace, formerly HACS). `{team: sensor.x, standings: sensor.y, fixtures: sensor.z}`: favourite team, and entities with a league table (`standings` list) and fixtures (`fixtures` list). Without it, Aura finds them by itself. Choose the sport, team, spoilers and badges in **Settings → Sport**. |
 | `sport` | Other sports and integrations. `teams`: extra team sensors. `sources`: a sensor from another integration, with `entity`, `sport` (e.g. `hockey`), `attributes` (Aura field: sensor attribute, e.g. `team_name: home`, `opponent_name: guest`, `team_score: home_goals`, `opponent_score: guest_goals`, `date: start`) and `states` (`PRE`/`IN`/`POST`: the sensor's states, e.g. `IN: running`). `profiles`: add or change a sport without new code, e.g. `handball: {name: Handball, live: [{attribute: suspensions, label: Suspensions, format: pair}]}` (`format`: `text`, `pair` = team_X – opponent_X, `side`, `bases`, `pct`). |
-| `energy_page.devices` | Your own device list for the Energy tab. Without it, the card shows the devices from the Home Assistant Energy dashboard. Use `[]` to hide them. Gas from the Energy dashboard is used unless you set `gas_today_kwh` or `gas_today_m3`. |
+| `energy_page.devices` | Your own device list for the Energy tab. Without it, the card shows the devices from the Home Assistant Energy dashboard. Use `[]` to hide them. Gas from the Energy dashboard is used unless you set `gas_today_kwh` or `gas_today_m3`. Each item: `{name, today, power, extra}`; `extra` (an entity or a list of up to 3) adds small readings under the tile, for example the water temperature. Without YAML, tap a device tile and add chips. |
+| `energy_page.flow_devices` | Your own consumers in the energy flow diagram, as separate branches of the home: `[{name: Ohmpilot, power: sensor.ohmpilot_power, icon: mdi:water-boiler}]`. Up to 4 fit in the diagram, more are shown as tiles. Without YAML: **Settings → Energy sensors → Consumers in the diagram**. |
 | `energy_page.costs` | Optional `energy_page.costs` object with `price`, `currency`, `grid`, `home`, `cost` and `devices`. Use `costs: false` to disable this section. Grid and home are energy statistic IDs. The cost and device mappings point to cumulative currency statistics, not live prices or power. |
 | `energy_page.invert` | Power sensors that count the other way (for example a battery that shows plus while charging). The same as the ⇅ button in **Settings → Energy sensors**, where you can also pick power sensors with no YAML. |
 | `energy_page.grid_import_power`, `grid_export_power`, `battery_charge_power`, `battery_discharge_power` | For inverters (for example Growatt) that report grid import and export, or battery charge and discharge, as two positive sensors. Aura works out the difference itself, so no net helper sensors are needed. Lists pair up by position for several grids or batteries. `grid_power` / `battery_power` win when both are set. Also in **Settings → Energy sensors → Separate sensors**, and found by themselves when one inverter has both. If the HA Energy dashboard already has two power sensors for the grid or battery, Aura uses them without any setting. |
@@ -279,10 +326,10 @@ rooms:
 | `event_entities` | Custom orb events: `{sensor.x: {to: "done", title: "…", text: "…"}}`. |
 | `nav` | Menu layout: `top` (default), `side` (icon rail on the left, from 760 px wide) or `bottom` (tab bar for phones with *More*). Each device can override it in **Settings → Menu**. |
 | `nav_bottom` | The four tabs of the bottom bar, e.g. `[home, rooms, heating, energy]`; the rest are under *More*. |
-| `air_quality` | `{entities: [...]}` — outdoor air-quality sensors for the Weather tab; default: detected from GIOŚ, Airly, Nettigo Air Monitor, Sensor.Community, WAQI, AirVisual, OpenWeatherMap…; `false` turns it off. |
+| `air_quality` | `{entities: [...]}` — outdoor air-quality sensors for the Weather tab (see [Air quality](#air-quality)); an item is an entity ID or `{entity, type, name}`, `type`: `aqi`, `pm25`, `pm10`, `pm1`, `nitrogen_dioxide`, `ozone`, `sulphur_dioxide`, `carbon_monoxide`; default: detected from GIOŚ, Airly, Nettigo Air Monitor, Sensor.Community, WAQI, AirVisual, OpenWeatherMap, InPost Air…; `false` turns it off. |
 | `kiosk` | `true` = full screen: no Home Assistant header or sidebar while the Aura dashboard is open (off by default). Can be overridden per device in **Settings → Full screen**. `?disable_km` in the address shows the menu. |
 | `screensaver` | Seconds without touch before the screensaver starts (10–86400, off by default). Per device: **Settings → Screensaver**. |
-| `screensaver_style` | `clock` (clock, date and weather, default) or `black` (black screen). |
+| `screensaver_style` | `clock` (orb and rings, default), `station` (station and weather), `horizon` (horizon), `oled` (minimal OLED black) or `black` (black screen). |
 | `home_columns` | Number of columns on the Home screen on wide displays (`auto`, `3`, `4` or `5`; default `auto`). Can be overridden per device in **Settings → This screen → Home screen columns**. Phones always keep 2 columns. |
 | `pollen` | `{entities: [...]}` — pollen for the Weather tab; default: detected from pollen integrations in Home Assistant (DWD Pollenflug, Google Pollen, AccuWeather, Tomorrow.io, Polleninformation.at…). Without them, Settings → Home and household → Pollen from the internet (or `{web: true}`) fetches pollen from Open-Meteo for the home location (Europe only, sends the rounded location to Open-Meteo, off by default); `false` turns it off. |
 | `idle_animations` | Seconds without touch after which looping animations stop (default `120`; `0` = always animate; `false` = no looping animations). A tap, a doorbell or an alarm wakes them up. Can be overridden per device in **Settings → Animations**. |
@@ -339,17 +386,43 @@ notices:
     - {entity: sensor.dwd_warnings, attribute: warnings, severity: warning, icon: mdi:weather-lightning}
 ```
 
+### Power peak
+
+In **Settings → Energy sensors → Power peak**, select at least one Home Assistant sensor for the average power so far in this interval (`current`) or the projected average at its end (`forecast`). The tile appears under **Energy → Meters**. The forecast takes precedence. If it is unavailable, Aura labels the current average instead. Optionally add the previous interval average (`last`) and the highest interval average this month (`month_max`). HA supplies these calculations. Instantaneous power and cumulative energy are different measurements.
+
+Use W, kW or MW on a `sensor`, `number` or `input_number` entity. Set a positive fixed limit in kW or choose a limit entity, which takes precedence. The warning starts at the selected percentage (5–100%, default 80%). Red means the limit has been exceeded. Missing, unitless or invalid readings show **—**. Negative values retain their sign and have no limit bar. Aura does not calculate tariffs or switch devices.
+
+Set the interval to 1–1440 whole minutes (default 15). The countdown uses the HA clock from midnight, restarting each day (UTC if HA supplies no zone). For shifted intervals, continuous cycles across midnight or clock changes, select a timestamp sensor for **Interval end**. Supply the actual next end in ISO 8601 with an offset or Z. An expired, unavailable or more distant end than one interval shows **—**. The display rounds up to minutes and refreshes on the existing ten-second clock while active.
+
+Optional YAML example (omit unused entries). A numeric `limit` such as `10` means kW. `warn_at` is a fraction. Each saved setting overrides its YAML counterpart. Clear it to restore the default. `peak: false` disables the tile even with saved settings.
+
+```yaml
+energy_page:
+  peak:
+    current: sensor.interval_average
+    forecast: sensor.interval_forecast
+    last: sensor.previous_average
+    month_max: sensor.monthly_peak
+    limit: input_number.power_limit
+    warn_at: 0.8
+    interval: 15
+    interval_end: sensor.interval_end
+```
+
 ### Energy costs
 Open **Energy → Energy cost settings** to enter a fixed price per kWh, choose the currency and optionally provide IDs for grid import, total home consumption or cumulative electricity cost. Existing HA Energy grid sources are used automatically. Supported HA-generated cost statistics and explicit cost statistics take precedence over estimates. The current price of a dynamic tariff, such as Octopus Agile, is displayed where available without being applied to historical usage.
 
 The section shows today's and month-to-date readings. The average divides the month's recorded or estimated import cost by elapsed calendar days including today. This is an import-cost summary, excluding export credits and separately recorded standing charges. A fixed estimate assumes the selected price was valid throughout the period. Device costs appear separately when a cumulative monetary statistic is available. Missing readings and incompatible currencies show a dash.
+
+### Air quality
+The Weather tab finds an air-quality station by itself: GIOŚ, Airly, Nettigo Air Monitor, Sensor.Community, WAQI, AirVisual, OpenWeatherMap, InPost Air and others. With several stations it takes the one with the most working sensors. The overall index can be a number (AQI, CAQI) or text — the Polish or the European index, in any letter case.
 
 ### Illustrated tabs and room pictograms
 Open the gear beside a tab title to choose **Large**, **Small** or **Hidden**. The choice is saved per screen and tab. **Security → Customise** has a separate illustration control. A missing Security reading is shown as incomplete data. Room pictograms depend on the room name.
 
 **Your settings survive updates.** Aura settings (saved to your HA account or this screen) and your dashboard YAML stay. An update replaces only `aura-domu.js`, so don't edit that file by hand: put changes in YAML or Settings instead.
 
-With Marketplace (formerly HACS), update Aura Domu there and refresh the dashboard. For a manual installation replace the module file and update its resource URL to `/local/aura-domu.js?v=0.19.42`. Keep the existing dashboard YAML and browser settings.
+With Marketplace (formerly HACS), update Aura Domu there and refresh the dashboard. For a manual installation replace the module file and update its resource URL to `/local/aura-domu.js?v=0.19.62`. Keep the existing dashboard YAML and browser settings.
 
 ### Room (`rooms[]`)
 | Option | Description |
@@ -369,7 +442,7 @@ With Marketplace (formerly HACS), update Aura Domu there and refresh the dashboa
 ## Full-screen dashboard
 No HA header or sidebar, as in the screenshots. The simplest way: **Settings → Full screen → On** on the tablet (remembered on that device) or `kiosk: true` in the card configuration (for every screen). No add-on needed. The header and sidebar are hidden only on the Aura dashboard; they stay visible in dashboard edit mode and with `?disable_km` in the address. **Show HA menu** in Settings brings the menu back.
 
-For a wall tablet there is also a **screensaver** (Settings → Screensaver or `screensaver: 300`): after the chosen time without touch it shows a large clock with date and weather, or a black screen. A tap closes it without switching anything underneath; the doorbell and alarms close it too. The text moves slightly every minute to avoid screen burn-in.
+For a wall tablet there is also a **screensaver** (Settings → Screensaver or `screensaver: 300`). Choose from five styles: **Orb and rings**, **Station and weather**, **Horizon**, **Minimal** (OLED black) and **Black screen**. It starts after the chosen time without touch. A tap closes it without switching anything underneath; the doorbell and alarms close it too. The text moves slightly every minute to avoid screen burn-in.
 
 You can still use the [kiosk-mode](https://github.com/NemesisRE/kiosk-mode) add-on instead — then add at the top of the dashboard YAML:
 ```yaml
@@ -399,6 +472,10 @@ A big thank you to the people who help make Aura domu better:
 - **Sebastian Plesch** ([@phx2k5](https://github.com/phx2k5)): co-developer of Aura domu. He builds new features and fixes through pull requests on GitHub, completes the translations, and turns ideas and feedback from users into real improvements.
 - **Michael Dias**: for testing Aura domu, finding bugs, and sharing detailed feedback and great ideas.
 - **Leszek Koźmiński**: for suggestions, tips and ideas that made Aura domu better.
+
+## Support the project
+
+<p align="center"><a href="https://buymeacoffee.com/krystianokris"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" height="40"></a><br><sub>Aura domu is free, and all features are available to everyone. If you enjoy it, you can buy me a coffee. It's completely optional. Ideas, bug reports and translations help just as much. Thank you!</sub></p>
 
 ## License
 [MIT](LICENSE)

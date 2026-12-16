@@ -33,25 +33,6 @@ test('skrypt w scenach uruchamia script.turn_on, automatyzacja trigger, scena sc
   assert.match(c.presets(c.getModel().rows), /data-id="script\.tv"/);
 });
 
-test('strefy alarmu: przyciski według supported_features, rozbrojenie na dwa stuknięcia, kod przez okno HA', () => {
-  const hass = makeHass({entities: [
-    {id:'alarm_control_panel.dom', state:'disarmed', attrs:{supported_features:3}},
-    {id:'alarm_control_panel.noc', state:'armed_away', attrs:{supported_features:7}},
-    {id:'alarm_control_panel.kod', state:'disarmed', attrs:{supported_features:3, code_format:'number'}},
-  ]});
-  const c = cardWith(hass, {security_page:{alarms:['alarm_control_panel.dom','alarm_control_panel.noc','alarm_control_panel.kod']}});
-  const tile = id => c.alarmTile({item:{entity:id}, row:c.row(id)});
-  const dom = tile('alarm_control_panel.dom');
-  assert.match(dom, /data-cmd="arm_home"/);
-  assert.match(dom, /data-cmd="arm_away"/);
-  assert.doesNotMatch(dom, /arm_night/);
-  const noc = tile('alarm_control_panel.noc');
-  assert.match(noc, /data-cmd="disarm"/);
-  assert.doesNotMatch(noc, /data-cmd="arm_/);
-  const kod = tile('alarm_control_panel.kod');
-  assert.doesNotMatch(kod, /data-act="alarm"/);
-  assert.match(kod, /data-act="details"/);
-});
 
 test('kosze z sensorów z datą: kolor i rodzaj z konfiguracji', () => {
   const hass = makeHass({entities: [

@@ -1,8 +1,8 @@
-// Aura domu — karta Home Assistanta · v0.19.42-plus.6
+// Aura domu — karta Home Assistanta · v0.19.62-plus.1
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (wyszukaj „Aura domu”, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
-//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.19.42 (Moduł JavaScript)
+//   2) Ustawienia → Pulpity → ⋮ → Zasoby → /local/aura-domu.js?v=0.19.62 (Moduł JavaScript)
 //   3) pulpit z widokiem „Panel” i kartą `type: custom:aura-domu`
 // Pełny przykład konfiguracji: examples/aura-domu.yaml i README.
 const AURA_CSS = `
@@ -12,7 +12,6 @@ const AURA_CSS = `
 .settings-shortcut{display:grid;place-items:center;width:42px;height:42px;padding:0;flex:none;border-radius:50%}
 .settings-shortcut svg{width:18px;height:18px}
 .settings-shortcut[aria-current=page]{background:var(--concave);box-shadow:var(--sunken-sm);color:var(--accent)}
-.settings-links{display:flex;gap:8px;flex-wrap:wrap}
 /* Suche in den Einstellungen: filtert Kacheln und Zeilen nach Stichwort */
 .settings-search{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0 0 16px;max-width:520px}
 .settings-search label{position:relative;display:block}
@@ -21,20 +20,27 @@ const AURA_CSS = `
 .settings-search .set-empty{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0;max-width:none}
 .settings-search .set-empty[hidden]{display:none}
 .settings-layout.searching :is(.settings-top,.settings-side,.settings-bottom){display:contents}
-.settings-layout.searching .settings-links,.settings-layout .search-miss{display:none!important}
+.settings-layout .search-miss{display:none!important}
 .settings-layout.searching .tile{min-height:0}
-.settings-links button{white-space:nowrap}
-.cards.settings-layout{grid-template-columns:minmax(0,1fr);gap:24px}
+.cards.settings-layout{grid-template-columns:minmax(0,1fr);gap:12px}
 .settings-top{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}
 .settings-side{display:grid;gap:16px}.settings-top.solo{grid-template-columns:minmax(0,1fr)}.settings-bottom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.settings-bottom .tile{min-height:0}
 .settings-top .tile{min-height:0}
 .settings-layout [data-settings-section]{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;scroll-margin-block-start:calc(var(--header-height,0px) + 80px)}
 .settings-sec-head{display:flex;align-items:center;gap:9px;font-weight:500;font-size:21px;letter-spacing:-.04em;margin:4px 0 -2px}
+.settings-fold-body{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}
+.settings-sum{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:3px;padding:14px 16px;border-radius:22px;background:var(--convex);box-shadow:var(--raised-sm);color:var(--ink);cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+.settings-sum::-webkit-details-marker{display:none}
+.settings-sum .settings-sec-head{margin:0;grid-column:1}
+.settings-sum::after{content:"";grid-column:2;grid-row:1 / span 2;width:9px;height:9px;margin-inline-end:4px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+.settings-fold[open]>.settings-sum::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.settings-sum:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.settings-state{grid-column:1;color:var(--muted);font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-inline-start:29px}
 .settings-sec-head svg{width:20px;height:20px;color:var(--accent)}
 #security [data-sec]{scroll-margin-block-start:calc(var(--header-height,0px) + 80px)}
 .sec-flash{animation:sec-flash 2.4s ease-out}@keyframes sec-flash{0%,40%{box-shadow:0 0 0 3px var(--hot)}100%{box-shadow:0 0 0 3px transparent}}
 .settings-layout [data-settings-section]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-@media(max-width:700px){.settings-top,.settings-bottom{grid-template-columns:minmax(0,1fr)}.settings-links{gap:6px}}
+@media(max-width:700px){.settings-top,.settings-bottom{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){
   .aura[data-nav=top][data-stuck] .top>.top-right{display:flex;order:3;margin-inline-start:6px}
   .aura[data-nav=top][data-stuck] .top-right>:not(.settings-shortcut){display:none}
@@ -207,6 +213,8 @@ button.state-chip{cursor:pointer;font:inherit;font-size:11px;min-height:28px}
 .sn-hit{flex:1;min-width:0;display:flex;align-items:center;gap:8px;text-align:left;cursor:pointer}
 .sn-more{align-self:flex-start;min-height:28px;padding:4px 11px;font-size:11.5px;margin-top:1px}
 .sn-more.mini-only{display:none}
+.sn-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sn-tools .sn-more{margin-top:0}
 .edit-tools .mini[aria-pressed=true]{color:var(--accent);background:var(--concave);border-color:transparent;box-shadow:var(--sunken-sm)}
 .orb-zone{position:relative;display:grid;place-items:center;min-height:377px;margin-right:10px;isolation:isolate}
 .orbit{position:absolute;width:min(93%,424px);aspect-ratio:1;pointer-events:none;overflow:visible;color:var(--muted);opacity:.59;transform:rotate(-14deg);transition:transform .8s cubic-bezier(.2,.75,.2,1),opacity .55s}
@@ -237,6 +245,15 @@ button.state-chip{cursor:pointer;font:inherit;font-size:11px;min-height:28px}
 .orb-caption{position:absolute;bottom:55px;left:0;right:0;text-align:center;color:var(--muted);font-size:11px;letter-spacing:.06em;pointer-events:none;transition:opacity .3s}
 .stage[data-mood=alert] .orb-caption{color:var(--bad);font-weight:600}
 .stage[data-awake=true] .orb-caption{opacity:0}
+.bloom{--orb-hue:30;position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:none;overflow:hidden}
+.bloom>*{grid-area:1 / 1}
+.bloom-pit{width:min(48vw,230px);aspect-ratio:1;border-radius:50%;background:var(--base);box-shadow:var(--sunken);opacity:0;animation:bloom-pit 3s ease forwards}
+.bloom .bloom-orb{position:relative;width:min(34vw,165px);opacity:0;pointer-events:none;outline:0;animation:bloom-rise 3s cubic-bezier(.2,1.25,.4,1) forwards}
+.bloom b{width:8px;height:13px;border-radius:2px;background:var(--c);opacity:0;animation:bloom-bit 2.3s cubic-bezier(.12,.75,.3,1) var(--d) forwards}
+.bloom b:nth-child(3n){height:8px;border-radius:50%}
+@keyframes bloom-pit{0%{transform:scale(.2);opacity:0}16%{transform:scale(1);opacity:1}72%{opacity:1}100%{transform:scale(1.12);opacity:0}}
+@keyframes bloom-rise{0%,14%{transform:translateY(26%) scale(.15);opacity:0;filter:brightness(.6)}42%{transform:translateY(-9%) scale(1.1);opacity:1;filter:brightness(1.25)}58%{transform:none;filter:none}84%{opacity:1}100%{transform:translateY(-14%) scale(.88);opacity:0}}
+@keyframes bloom-bit{0%{transform:translate(0,0) rotate(0);opacity:1}72%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 .scene{position:absolute;inset:7% 8% 12%;display:grid;place-items:center;color:var(--signal);z-index:1;pointer-events:none}
 .scene svg{grid-area:1/1;width:min(100%,340px);height:auto;visibility:hidden;opacity:0;transform:scale(.78) translateX(12px);overflow:visible}
 .scene :is(path,circle,rect,line,polyline){vector-effect:non-scaling-stroke}
@@ -292,7 +309,7 @@ button.state-chip{cursor:pointer;font:inherit;font-size:11px;min-height:28px}
 .card-body small.cal-home-when{display:flex;align-items:center;gap:8px}.cal-home-when .cal-dot{width:7px;height:7px}
 .cal-mini{list-style:none;margin:2px 0 0;padding:8px 0 0;width:100%;display:grid;gap:5px;border-top:1px solid var(--edge)}.cal-mini li{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:1px;min-width:0;font-size:12.5px}.cal-mini .cal-dot{width:7px;height:7px}.cal-mini-when{flex:none;color:var(--muted);font-variant-numeric:tabular-nums}.cal-mini-what{flex:1 1 7.5em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile::after{content:'';position:absolute;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(ellipse at var(--light-x,20%) var(--light-y,8%),var(--glint),transparent 56%);opacity:0;transition:opacity .27s}
-@media(hover:hover) and (pointer:fine){.tile:hover{transform:perspective(780px) translateY(-2px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y))}.tile:hover::after{opacity:1}}
+@media(hover:hover) and (pointer:fine){.tile:hover{transform:perspective(780px) translateY(-2px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y))}.tile:hover::after{opacity:1}#settings .tile:hover{transform:translateY(-1px)}}
 button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:550;letter-spacing:.015em;position:relative;z-index:1;pointer-events:none;max-width:calc(100% - 34px)}
 .label svg{width:29px;height:29px;padding:6px;border-radius:50%;color:var(--muted);transition:color .3s,box-shadow .3s}
@@ -365,6 +382,12 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .home-bat-row small{margin:0;font-size:10.5px;color:var(--muted)}
 .home-bat-bar{display:block;width:100%;height:5px;border-radius:99px;background:var(--low);box-shadow:var(--sunken-sm);overflow:hidden}
 .home-bat-bar i{display:block;height:100%;width:var(--bat,0%);border-radius:inherit;background:var(--bat-c,var(--good));transition:width .5s ease}
+.peak-bar{position:relative;display:block;width:100%;height:6px;margin:8px 0 4px;border-radius:99px;background:var(--low);box-shadow:var(--sunken-sm)}
+.peak-bar i{display:block;height:100%;border-radius:inherit;background:var(--good);transition:width .5s ease}
+.peak-bar b{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;border-radius:2px;background:var(--muted);opacity:.5}
+.peak-warn .peak-bar i{background:var(--warn)}.peak-alert .peak-bar i{background:var(--bad)}
+.peak-warn .big-value,.peak-warn .peak-what b{color:var(--warn)}.peak-alert .big-value,.peak-alert .peak-what b{color:var(--bad)}
+.peak-limit{width:100%;box-sizing:border-box}
 
 /* ---------- pokoje ---------- */
 .room{min-height:116px;padding:15px 16px}
@@ -416,6 +439,8 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .notice-ico ha-icon{--mdc-icon-size:18px;display:flex}
 .notice-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .notice-txt b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* #94: dłuższy komunikat na pasku Komunikaty zawija się do 2 linii zamiast urywać się w jednej */
+#notices .notice-txt b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 .notice-txt small{color:var(--muted);font-size:12px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .notice .mini,.notice .round{flex:none}
 .inner{animation:rise .3s ease both}
@@ -443,11 +468,14 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .entity-name,.entity-state{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .entity-name{font-weight:550;font-size:13px}
 .entity-state{color:var(--muted);font-size:12px;margin-top:3px}
+.security-action .entity-name{white-space:normal;overflow-wrap:anywhere}
+.security-action .entity-icon ha-icon{--mdc-icon-size:17px}
+.security-action .entity-extra .mini{min-height:44px;white-space:normal}
 .toggle{display:grid;place-items:center;width:41px;height:41px;margin-right:12px;flex:none;border-radius:50%;color:var(--muted)}
 .toggle svg{width:17px;height:17px}
 .more{margin-top:16px}
 .empty{border:1px dashed color-mix(in srgb,var(--muted) 35%,transparent);border-radius:16px;padding:20px;color:var(--muted)}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:20;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised);border-radius:14px;padding:11px 16px;width:max-content;max-width:90vw;animation:rise .3s ease both}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:20;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised);border-radius:14px;padding:11px 16px;width:max-content;max-width:90vw;animation:toast-rise .3s ease both}
 .demo-dialog{max-width:min(440px,calc(100vw - 30px));border:1px solid var(--edge);border-radius:22px;background:var(--convex);box-shadow:var(--raised);color:var(--ink);padding:20px}
 .demo-dialog::backdrop{background:#16192470}
 .flow-wrap{margin:0 0 14px;padding:10px 8px 4px;border-radius:24px;background:var(--concave);box-shadow:var(--sunken-sm)}
@@ -458,6 +486,10 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .flow-svg .ic{fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
 .flow-svg .lb{font-size:12.5px;font-weight:500;fill:currentColor;text-anchor:middle}
 .flow-svg .sub{font-size:10.5px;font-weight:400;fill:var(--muted);text-anchor:middle}
+.flow-svg.has-devs{max-width:680px}
+@media (max-width:600px){.flow-svg.has-devs .lb{font-size:15px}.flow-svg.has-devs .sub{font-size:12.5px}}
+.flow-dev .label ha-icon{--mdc-icon-size:17px;width:29px;height:29px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-xs);color:var(--muted)}
+.flow-dev.active .label ha-icon{color:var(--accent)}
 .aura-dialog{border:1px solid var(--edge);border-radius:22px;background:var(--convex);box-shadow:var(--raised);color:var(--ink);padding:20px;width:min(470px,calc(100vw / var(--aura-zoom,1) - 30px));max-height:calc(100vh / var(--aura-zoom,1) - 40px);overflow:auto;box-sizing:border-box}
 .aura-dialog::backdrop{background:#16192470}
 .aura-dialog h2{margin:0 0 3px;font-size:19px;font-weight:500}
@@ -472,6 +504,32 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .pick svg{width:16px;height:16px;flex:none;color:var(--accent)}
 .pick.need{outline:2px solid var(--accent);outline-offset:1px}
 .pick-dialog{border:1px solid var(--edge);border-radius:26px;background:var(--convex);box-shadow:var(--raised);color:var(--ink);padding:0;width:min(370px,calc(100vw / var(--aura-zoom,1) - 30px));max-height:calc(100vh / var(--aura-zoom,1) - 40px);overflow:hidden;box-sizing:border-box}
+.parcel-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.parcel-row{min-width:0;display:flex;align-items:center;gap:8px;min-height:72px;border-radius:18px;padding:10px 12px 10px 16px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-sm);position:relative;--pc:var(--muted)}
+.parcel-main{display:flex;align-items:center;gap:13px;flex:1;min-width:0;color:inherit;text-decoration:none;border-radius:12px}
+a.parcel-main{cursor:pointer}
+a.parcel-main:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.parcel-main > div{flex:1;min-width:0}
+.parcel-row b{display:block;font-weight:550;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.parcel-row small{display:block;color:var(--muted);font-size:12px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.parcel-status{overflow-wrap:anywhere;display:block;font-size:12px;margin-top:3px;color:var(--pc);font-weight:500}
+.parcel-row .when{flex:none;max-width:42%;overflow-wrap:anywhere;text-align:right;font-size:12.5px;color:var(--ink);font-weight:500}
+.parcel-ico{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:50%;background:color-mix(in srgb,var(--pc) 14%,transparent);color:var(--pc)}
+.parcel-ico svg{width:19px;height:19px}
+.parcel-row[data-status="out_for_delivery"],.parcel-row[data-status="at_pickup_point"]{--pc:var(--accent);background:linear-gradient(90deg,var(--wash),transparent 60%),var(--convex)}
+.parcel-row[data-status="problem"]{--pc:var(--bad);background:linear-gradient(90deg,color-mix(in srgb,var(--bad) 9%,transparent),transparent 60%),var(--convex)}
+.parcel-row[data-status="returning"]{--pc:var(--warn);background:linear-gradient(90deg,color-mix(in srgb,var(--warn) 9%,transparent),transparent 60%),var(--convex)}
+.parcel-row[data-status="delivered"]{--pc:var(--good);opacity:.8}
+@media(max-width:950px){.parcel-rows{grid-template-columns:minmax(0,1fr)}}
+.parcel-tile .card-body > .value{font-size:22px}
+.parcel-group{min-width:0;margin-top:16px}.parcel-group h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px;font-weight:600;color:var(--muted)}.parcel-group h3 svg{width:15px;height:15px}
+.parcel-group .block-count{margin-left:2px;padding:1px 7px;border-radius:99px;background:var(--wash)}
+.parcel-tile .parcel-group{align-self:stretch;width:100%}
+.transport-card :is(.label,.value,.state-chip),.transport-card small{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.transport-card .label svg{flex:none}
+.transport-card .state-chip.hot{color:var(--warn)}
+.special-form{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.special-form .pick span,.special-error{overflow-wrap:anywhere;white-space:normal}
 .pick-dialog[open]{display:flex;flex-direction:column;animation:rise .25s ease both}
 .pick-dialog::backdrop{background:#16192470}
 .pick-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 18px 12px 22px}
@@ -489,16 +547,32 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .media-chip-state svg{width:11px;height:11px}
 .media-chip[data-playing=true]{color:var(--accent);background:var(--concave);border-color:transparent;box-shadow:var(--sunken-sm),0 0 0 1px color-mix(in srgb,var(--hot) 45%,transparent)}
 .media-chip[data-playing=true] svg{color:var(--accent)}
+.media-now{display:inline-flex;align-items:center;gap:4px;max-width:100%;min-width:0}
+.media-now .media-open{min-height:44px;min-width:0;text-align:start}
+.media-now svg,.media-now img{width:26px;height:26px;flex:none;border-radius:6px;object-fit:cover}
+.media-now .media-open span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-backart{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(30px);opacity:.18;z-index:-1;pointer-events:none}
+
 .media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
 .media-card:has(.media-open){cursor:pointer}
 .media-text .media-open{display:flex;align-items:center;gap:6px;text-align:start}
 .media-open svg{width:15px;flex:none;color:var(--accent)}
-.media-player{color:var(--ink);background:var(--base);border:1px solid var(--edge);border-radius:28px;padding:24px;width:min(760px,94vw);max-width:94vw;max-height:94dvh;box-shadow:0 22px 70px #0004;overscroll-behavior:contain;overflow:auto;overflow-wrap:anywhere}
+.media-player{isolation:isolate;color:var(--ink);background:var(--base);border:1px solid var(--edge);border-radius:28px;padding:24px;width:min(760px,94vw);max-width:94vw;max-height:94dvh;box-shadow:0 22px 70px #0004;overscroll-behavior:contain;overflow:auto;overflow-wrap:anywhere}
 .media-player::backdrop{background:#12192775;backdrop-filter:blur(1.6px)}
 .mp-head,.mp-name,.mp-rail,.mp-keys{display:flex;align-items:center;gap:10px}
 .mp-head{justify-content:space-between;margin-bottom:14px}
 .mp-name{min-width:0;font-size:17px;font-weight:600}
 .mp-name svg{width:21px;flex:none;color:var(--accent)}
+.mp-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-top:14px}
+.mp-choice{display:grid;gap:4px;min-width:0;color:var(--muted);font-size:13px;text-align:start}
+.mp-remote{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:24rem;margin:14px auto 0}
+.mp-remote button{min-height:44px;white-space:normal}
+.mp-remote [data-val=up]{grid-column:2}
+.mp-remote [data-val=left]{grid-column:1;grid-row:2}
+.mp-remote [data-val=select]{grid-column:2;grid-row:2}
+.mp-remote [data-val=right]{grid-column:3;grid-row:2}
+.mp-remote [data-val=down]{grid-column:2;grid-row:3}
+.mp-choice button{width:100%;min-width:0;min-height:44px;padding:6px;border:1px solid var(--edge);border-radius:12px;background:var(--low);color:var(--ink);font:inherit}
 .mp-panel{display:grid;grid-template-columns:42% minmax(0,1fr);gap:28px;align-items:center}
 .mp-art{aspect-ratio:1;display:grid;place-items:center;position:relative;overflow:hidden;border-radius:20px;background:var(--concave);box-shadow:var(--raised-sm);color:var(--muted)}
 .mp-art svg{width:34%}
@@ -553,7 +627,9 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .media-kind b{font-weight:500;color:var(--ink)}
 .media-pin{flex:none;margin-left:auto}
 .media-pin[aria-pressed=true]{color:var(--accent);background:var(--concave);border-color:transparent;box-shadow:var(--sunken-sm)}
-.media-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.media-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 6px}
+.media-ctl-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.media-ctl-group + .media-ctl-group{margin-left:auto}
 .media-ctl .round{width:38px;height:38px}
 .media-ctl .round svg{width:16px;height:16px}
 .media-gap{flex:1}
@@ -633,7 +709,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .bat-line{display:flex;align-items:center;gap:10px}
 .bat-line>svg{width:20px;height:20px;flex:none;color:var(--bad)}
 .bat-line[data-warn=false]>svg{color:var(--good)}
-.bat-line>span{flex:1;min-width:0;display:grid}
+.bat-line>span{flex:1;min-width:0;display:grid;overflow-wrap:anywhere}
 .bat-line small{color:var(--muted)}
 .bat-line[data-muted=true]>svg,.bat-line[data-muted=true]>span{opacity:.55}
 .bat-line[data-muted=true]>svg{color:var(--muted)}
@@ -727,7 +803,8 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .sec-scene .camera-mount{fill:var(--high)}
 .sec-scene .entry-lamp{fill:var(--wash);stroke:var(--symbol)}
 .sec-hero .sec-big{font-size:clamp(34px,4.6vw,56px);font-weight:300;letter-spacing:-.06em;line-height:1.05}
-.sec-hero[data-bad=true] .sec-big{color:var(--bad)}.sec-hero[data-warn=true] .sec-big{color:var(--warn)}
+.alarm-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}.alarm-panel{padding:16px 18px;border-radius:22px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised);min-width:0}.alarm-panel[data-bad=true]{box-shadow:var(--raised),inset 0 0 0 2px var(--bad)}.alarm-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}.alarm-ico{flex:none;width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:var(--concave);box-shadow:var(--sunken-sm);color:var(--good)}.alarm-ico svg{width:22px;height:22px}.alarm-panel:not([data-state=disarmed]) .alarm-ico{color:var(--accent)}.alarm-panel[data-warn=true] .alarm-ico{color:var(--warn)}.alarm-panel[data-bad=true] .alarm-ico{color:var(--bad)}.alarm-text{display:grid;gap:2px;min-width:0}.alarm-text b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.alarm-text small{color:var(--muted);font-size:12px}.alarm-state{font-size:21px;font-weight:500}.alarm-panel[data-bad=true] .alarm-state{color:var(--bad)}.alarm-panel[data-warn=true] .alarm-state{color:var(--warn)}.alarm-modes{gap:8px}.alarm-modes .preset{padding:9px 14px 9px 11px}.alarm-modes .preset:disabled[aria-pressed=true]{opacity:1}.alarm-panel .note-line{display:flex;align-items:center;gap:6px;margin:12px 0 0}.alarm-panel .note-line svg{width:15px;height:15px}.pin-show{margin:14px 0 12px;min-height:46px;display:grid;place-items:center;border-radius:16px;background:var(--concave);box-shadow:var(--sunken-sm);font-size:24px;letter-spacing:.3em;color:var(--ink)}.pin-show[data-empty=true]{font-size:14px;letter-spacing:0;color:var(--muted)}.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:0 auto}.pin-key{display:grid;place-items:center;text-align:center;padding:0;min-height:58px;border-radius:18px;font-size:22px;font-weight:500;color:var(--ink);background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised)}.pin-key:active{box-shadow:var(--sunken-sm);background:var(--concave)}.tile-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tile-chips .state-chip{background:var(--concave);box-shadow:var(--sunken-sm)}.tile-chips .state-chip.hot{color:var(--hot);font-weight:600}.tile-chips svg{width:13px;height:13px}
+.entity .tile-chips{gap:5px;margin-top:5px}.entity .tile-chips .state-chip{font-size:11.5px;padding:3px 8px}.chip-row small{display:block;color:var(--muted);font-size:12px}.chip-opts{gap:6px;margin:4px 0 10px}.chip-opts .preset{padding:6px 10px;font-size:12px;min-height:32px}.pin-form{margin:14px 0 6px}.pin-ok{gap:7px}.pin-ok svg{width:16px;height:16px}.sec-hero[data-bad=true] .sec-big{color:var(--bad)}.sec-hero[data-warn=true] .sec-big{color:var(--warn)}
 .sec-hero .note-line{margin:2px 0 0;max-width:34ch}
 .sec-hero .state-chip{cursor:pointer;border:0;font:inherit;font-size:12px}
 .sec-hero .state-chip.hot{color:var(--warn)}
@@ -965,7 +1042,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .f1-art img{display:block;width:100%;max-width:640px;height:auto;user-select:none;mix-blend-mode:multiply;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 16%,#000 84%,transparent);-webkit-mask-composite:source-in;
   mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 16%,#000 84%,transparent);mask-composite:intersect}
-.aura[data-theme=dark] .f1-art img{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(1.05);mix-blend-mode:screen}
+.aura[data-theme=dark] .f1-art img:not(.scene-img){filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(1.05);mix-blend-mode:screen}
 .f1-scene{width:100%;height:auto;display:block;color:var(--symbol);overflow:visible}
 .f1-scene .car-body{fill:var(--high);stroke:var(--ink);stroke-width:1.4}
 .f1-scene .livery{stroke:var(--hot);stroke-width:3}
@@ -1077,6 +1154,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .bin-row > div{flex:1;min-width:0}
 .bin-row b{display:block;font-weight:550;font-size:13.5px}
 .bin-row small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.cal-view{margin:0 0 14px}.cal-month{display:grid;gap:12px;width:100%;min-width:0}.cal-month-head{display:flex;align-items:center;gap:10px}.cal-month-title{margin:0;flex:1;text-align:center;font-size:17px;font-weight:600;letter-spacing:-.01em}.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cal-wd{text-align:center;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding-bottom:2px;overflow:hidden;text-overflow:clip;white-space:nowrap}.cal-cell{display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;min-height:52px;padding:5px 1px 6px;border:0;border-radius:14px;background:none;color:inherit;font:inherit;cursor:pointer}.cal-cell b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:15px;font-weight:500}.cal-cell.out{opacity:.42}.cal-cell.today b{background:var(--accent);color:#fff}.cal-cell[aria-pressed=true]{background:var(--concave);box-shadow:var(--sunken-sm)}.cal-cell-dots{display:flex;align-items:center;gap:3px;min-height:7px}.cal-cell-dots .cal-dot{width:6px;height:6px;box-shadow:none}.cal-cell-dots small{font-size:10px;line-height:1;color:var(--muted)}.cal-day{border-top:1px solid var(--edge);padding-top:12px}.cal-day-title{margin:0 0 6px;font-weight:600}.overview>.cal-month-card,.tile-edit-item:has(.cal-month-card){grid-column:1 / -1}.overview .cal-month-card .card-body{width:100%}@media(min-width:760px){.cal-cell{min-height:64px}.cal-cell b{font-size:16px}}@media(max-width:420px){.cal-grid{gap:2px}.cal-cell{min-height:44px;border-radius:11px}.cal-cell b{width:24px;height:24px;font-size:14px}.cal-wd{font-size:10.5px;letter-spacing:0}}
 .cal-time{display:grid;justify-items:end;min-width:52px;flex:none}.cal-time b{font-size:15px;font-weight:500;letter-spacing:-.02em}.cal-time small{margin:0}.cal-dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 20%,transparent)}.bin-row .when{font-size:12.5px;font-weight:550;color:var(--accent);white-space:nowrap}
 .bin-date{display:grid;place-items:center;width:46px;flex:none;line-height:1.05}
 .bin-date b{font-size:21px;font-weight:450;letter-spacing:-.04em}
@@ -1087,6 +1165,23 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 /* ---------- zakładka Ogrzewanie ---------- */
 #heating .hp-scene{display:none}#heating[data-hp] .page-scene .scene-img,#heating[data-hp] .page-scene .wx-scene:not(.hp-scene){display:none}#heating[data-hp] .hp-scene{display:block}
 .hp-scene .hp-fan,.hp-art .fan{transform-box:fill-box;transform-origin:center}#heating[data-hp=on] .hp-scene .hp-fan,.boiler.heating .hp-art .fan{animation:orbit 2.8s linear infinite}
+/* wentylator: niewidoczne koło wokół piasty (.fan-box), więc obrót fill-box/center idzie dokładnie wokół piasty; łopatki zostają w pierścieniu */
+.hp-scene .fan-box,.hp-art .fan-box{fill:none;stroke:none}
+.hp-art .tint{fill:currentColor;fill-opacity:.065}.boiler.heating .hp-art .tint{color:var(--accent);fill-opacity:.2}
+/* powietrze zasysane przez jednostkę (chłodny kolor, płynie do wentylatora) i ciepło nad grzejnikiem w domu (ciepły kolor, unosi się).
+   Lekko: jedna animacja na grupę (stroke-dashoffset dziedziczą linie) i tylko kilka cykli po otwarciu zakładki albo starcie pompy,
+   potem linie stoją w kolorze pracy (animacje SVG liczą się na głównym wątku; wentylator dalej pokazuje pracę) */
+.hp-art .hp-air{opacity:.35}
+#heating[data-hp=on] .hp-scene .hp-air,.boiler.heating .hp-art .hp-air{stroke:var(--aqua);opacity:1;stroke-dasharray:14 10}
+.boiler.heating .hp-art .hp-air{stroke-dasharray:9 7}
+#heating[data-hp=on] .hp-scene .hp-airs,.boiler.heating .hp-art .hp-airs{animation:hp-air 1.6s linear 4}
+@keyframes hp-air{from{stroke-dashoffset:0}to{stroke-dashoffset:-48}}
+.hp-scene .hp-heats{transform-box:fill-box;transform-origin:50% 100%}
+#heating[data-hp=on] .hp-scene .hp-heat{stroke:var(--hot)}
+#heating[data-hp=on] .hp-scene .hp-heats{animation:hp-rise 2.4s ease-in-out 3}
+@keyframes hp-rise{0%{transform:translateY(4px);opacity:0}35%{opacity:1}100%{transform:translateY(-8px);opacity:0}}
+/* Animacje wyłączone, bezczynność albo ukryta karta: linie stoją w kolorze pracy, bez zatrzymania w połowie kreski */
+.aura:is([data-still],[data-anim-off]) :is(.hp-scene,.hp-art) :is(.hp-airs,.hp-heats){animation:none!important}.aura:is([data-still],[data-anim-off]) :is(.hp-scene,.hp-art) .hp-air{stroke-dasharray:none!important}
 .hp-scene .hp-flow{stroke-dasharray:5 7;opacity:.5}#heating[data-hp=on] .hp-scene .hp-flow{stroke:var(--hot);opacity:1;animation:current 1s linear infinite}
 .tile.heatpump.side{margin-top:0}
 #heating[data-system=rooms] .boiler-part{display:none}#heating[data-system=rooms] .radiator-part{transform:translateX(-150px)}
@@ -1094,7 +1189,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .heat-grid{display:grid;grid-template-columns:minmax(250px,.85fr) 1.7fr;gap:17px;align-items:start}
 .boiler{justify-content:flex-start}
 .boiler .card-body{justify-content:flex-start}
-.boiler-art{width:100%;max-width:210px;height:auto;color:var(--symbol);margin:4px auto 2px;overflow:visible}
+.boiler-art{width:100%;max-width:210px;height:auto;color:var(--symbol);margin:4px auto 2px;overflow:visible}.boiler-art.hp-art{max-width:258px}
 .boiler-art .flame{fill:transparent;stroke:var(--symbol);transform-box:fill-box;transform-origin:50% 100%}
 .boiler.heating .boiler-art .flame{fill:var(--hot);stroke:var(--hot);animation:flame 1.1s ease-in-out infinite alternate;filter:drop-shadow(0 0 6px var(--hot))}
 .boiler-art .flow{stroke-dasharray:4 7;opacity:.4}
@@ -1147,15 +1242,25 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .inner.enter :is(.block-head,.heat-top,.page-title,.intro){animation:rise .5s ease both;animation-delay:calc(var(--i,0) * 55ms)}
 .entity{position:relative}
 .bin-row{position:relative}
-.inner.enter :is(.entity,.tile,.hour,.day,.bin-row){--d:calc(var(--i,0) * 60ms + 100ms);animation:emerge .95s cubic-bezier(.45,.05,.2,1) backwards;animation-delay:var(--d)}
-.inner.enter :is(.entity,.tile,.hour,.day,.bin-row)::before{content:'';position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;z-index:4;pointer-events:none;background:var(--concave);box-shadow:var(--sunken-sm),inset 0 0 0 1px color-mix(in srgb,var(--hot) 18%,transparent);animation:pit .95s cubic-bezier(.3,.7,.3,1) both;animation-delay:var(--d)}
-.inner.enter :is(.entity,.tile,.hour,.day,.bin-row) > *{animation:emerge-in .5s ease-out backwards;animation-delay:calc(var(--d) + 520ms)}
+:is(.inner,.settings-fold-body).enter :is(.entity,.tile,.hour,.day,.bin-row){--d:calc(var(--i,0) * 60ms + 100ms);animation:emerge .95s cubic-bezier(.45,.05,.2,1) backwards;animation-delay:var(--d)}
+:is(.inner,.settings-fold-body).enter :is(.entity,.tile,.hour,.day,.bin-row)::before{content:'';position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;z-index:4;pointer-events:none;background:var(--concave);box-shadow:var(--sunken-sm),inset 0 0 0 1px color-mix(in srgb,var(--hot) 18%,transparent);animation:pit .95s cubic-bezier(.3,.7,.3,1) both;animation-delay:var(--d)}
+:is(.inner,.settings-fold-body).enter :is(.entity,.tile,.hour,.day,.bin-row) > *{animation:emerge-in .5s ease-out backwards;animation-delay:calc(var(--d) + 520ms)}
 .inner.enter .room-strip{animation:rise .5s .35s ease both}
 @keyframes emerge{
   0%{clip-path:circle(0 at 50% 50%)}
   28%,46%{clip-path:circle(27px at 50% 50%)}
   100%{clip-path:circle(140% at 50% 50%)}
 }
+/* Ustawienia: wysokie kafelki wyrastają z kółka przy górnej krawędzi (środek bywał poza ekranem) */
+.settings-fold-body.enter .tile{animation-name:fold-emerge}
+.settings-fold-body.enter .tile::before{top:52px}
+.settings-fold-body.leave .tile{position:relative;animation:fold-sink .5s cubic-bezier(.5,0,.75,0) forwards;animation-delay:calc(var(--i,0) * 40ms)}
+.settings-fold-body.leave .tile::before{content:'';position:absolute;left:50%;top:52px;width:50px;height:50px;margin:-25px;border-radius:50%;z-index:4;pointer-events:none;background:var(--concave);box-shadow:var(--sunken-sm),inset 0 0 0 1px color-mix(in srgb,var(--hot) 18%,transparent);animation:pit-out .5s ease forwards;animation-delay:calc(var(--i,0) * 40ms)}
+.settings-fold-body.leave .tile>*{animation:fade-out .22s ease forwards;animation-delay:calc(var(--i,0) * 40ms)}
+@keyframes fold-sink{0%{clip-path:circle(150% at 50% 52px)}70%{clip-path:circle(27px at 50% 52px)}100%{clip-path:circle(0 at 50% 52px)}}
+@keyframes pit-out{0%{transform:scale(2.6);opacity:0}55%{transform:scale(1);opacity:1}100%{transform:scale(.6);opacity:1}}
+@keyframes fade-out{to{opacity:0;transform:scale(.96)}}
+@keyframes fold-emerge{0%{clip-path:circle(0 at 50% 52px)}28%,46%{clip-path:circle(27px at 50% 52px)}100%{clip-path:circle(150% at 50% 52px)}}
 @keyframes pit{0%{transform:scale(0)}28%,46%{transform:scale(1);opacity:1}72%{transform:scale(2.6);opacity:0}100%{opacity:0}}
 @keyframes emerge-in{from{opacity:0;transform:translateY(5px) scale(.96)}}
 @keyframes dimple{from{clip-path:circle(0% at 50% 50%);box-shadow:var(--sunken)}to{clip-path:circle(150% at 50% 50%)}}
@@ -1172,6 +1277,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 @keyframes shrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @keyframes room-glow{50%{opacity:.45}}
 @keyframes rise{from{transform:translateY(6px);opacity:0}}
+@keyframes toast-rise{from{transform:translate(-50%,6px);opacity:0}}
 @keyframes ignite{to{transform:scale(70);opacity:0}}
 
 @media(max-width:950px){.entity-grid,.overview,.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.connection{display:none}.nav button{padding-inline:11px}}
@@ -1251,6 +1357,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
   .aura[data-nav=side][data-mini] .stage:is([data-forecast],[data-notices]){grid-template-columns:1fr 190px}
   .aura[data-nav=side] .stage:is([data-forecast],[data-notices]) .stage-copy{padding-bottom:10px}
   .aura[data-nav=side] .stage:is([data-forecast],[data-notices]) .orb-zone{min-height:190px}
+  .aura[data-nav=side] .stage:is([data-forecast],[data-notices]) .orb-zone{grid-column:2;grid-row:1}
   .aura[data-nav=side][data-mini] .stage:is([data-forecast],[data-notices]) .orb-zone{min-height:112px}
   .aura[data-nav=side] .stage:is([data-forecast],[data-notices]) :is(.stage-forecast,.stage-notices){grid-column:1 / -1;justify-self:stretch;width:auto;padding:0 24px 58px}
   .aura[data-nav=side] .stage[data-forecast] .stage-forecast{grid-auto-columns:minmax(0,1fr)}
@@ -1262,6 +1369,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
   .aura[data-mini] .stage:is([data-forecast],[data-notices]){grid-template-columns:1fr 190px}
   .stage:is([data-forecast],[data-notices]) .stage-copy{padding-bottom:10px}
   .stage:is([data-forecast],[data-notices]) .orb-zone{min-height:190px}
+  .stage:is([data-forecast],[data-notices]) .orb-zone{grid-column:2;grid-row:1}
   .aura[data-mini] .stage:is([data-forecast],[data-notices]) .orb-zone{min-height:112px}
   .stage:is([data-forecast],[data-notices]) :is(.stage-forecast,.stage-notices){grid-column:1 / -1;justify-self:stretch;width:auto;padding:0 24px 60px}
   .stage[data-forecast] .stage-forecast{grid-auto-columns:minmax(0,1fr)}
@@ -1318,7 +1426,12 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .mini.cog svg{width:17px;height:17px}
 /* Rozmiar ilustracji jest ustawieniem widoku na tym urządzeniu. */
 .page-hero-head{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.nav-ico ha-icon{--mdc-icon-size:21px;display:block}.nav-ico .own-img,.f1-row>.own-img{width:21px;height:21px;object-fit:contain;border-radius:4px}.f1-row>ha-icon{--mdc-icon-size:18px;color:var(--muted);flex:none}.own-icon ha-icon{--mdc-icon-size:20px;display:flex}.own-icon .own-img,.own-icon-now .own-img{width:20px;height:20px;object-fit:contain}.own-icon-now{display:inline-flex;vertical-align:middle;margin-left:6px;color:var(--accent)}.own-icon-now svg{width:18px;height:18px}.own-icon-now ha-icon{--mdc-icon-size:18px}.own-mdi{padding:4px 2px}.own-icon-row{display:flex;align-items:center;gap:10px;margin:4px 0 10px}.own-icon-row .own-icon-now{margin:0;width:36px;height:36px;border-radius:12px;justify-content:center;align-items:center;background:var(--convex);border:1px solid var(--edge)}.own-icon-row .own-icon-now svg{width:20px;height:20px}.own-icon-row .own-icon-now ha-icon{--mdc-icon-size:20px}.own-icon-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.own-path{display:flex;gap:8px;align-items:center;margin:6px 0 14px}.own-path .ed-input{flex:1;min-width:0;margin:0}.own-path .mini{flex:none}.own-heroes{margin-bottom:8px}.own-heroes{flex-wrap:wrap}.aura-dialog .note-line a{color:var(--accent)}.own-hero-pic{object-fit:cover}
+.aura[data-nav-icons] .nav-ico{display:block;line-height:0}
+.aura[data-nav-icons] .nav-ico svg{width:21px;height:21px}
+.aura[data-nav-icons] .nav-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.aura[data-nav-icons][data-nav] .nav button{min-height:44px;align-content:center}
+.aura[data-nav-icons]:not([data-nav=bottom]) .nav button{flex:none;min-width:44px;padding:8px}
+.nav-ico ha-icon{--mdc-icon-size:21px;display:block}.nav-ico .own-img,.f1-row>.own-img{width:21px;height:21px;object-fit:contain;border-radius:4px}.f1-row>ha-icon{--mdc-icon-size:18px;color:var(--muted);flex:none}.own-icon ha-icon{--mdc-icon-size:20px;display:flex}.own-icon .own-img,.own-icon-now .own-img{width:20px;height:20px;object-fit:contain}.own-icon-now{display:inline-flex;vertical-align:middle;margin-left:6px;color:var(--accent)}.own-icon-now svg{width:18px;height:18px}.own-icon-now ha-icon{--mdc-icon-size:18px}.own-mdi{padding:4px 2px}.own-icon-row{display:flex;align-items:center;gap:10px;margin:4px 0 10px}.own-icon-row .own-icon-now{margin:0;width:36px;height:36px;border-radius:12px;justify-content:center;align-items:center;background:var(--convex);border:1px solid var(--edge)}.own-icon-row .own-icon-now svg{width:20px;height:20px}.own-icon-row .own-icon-now ha-icon{--mdc-icon-size:20px}.own-icon-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.own-path{display:flex;gap:8px;align-items:center;margin:6px 0 14px}.own-path .ed-input{flex:1;min-width:0;margin:0}.own-path .mini{flex:none}.own-heroes{margin-bottom:8px}.own-heroes{flex-wrap:wrap}.aura-dialog .note-line a{color:var(--accent)}.own-hero-pic{object-fit:cover}.aura[data-theme=dark] .own-hero-pic.own-hero-asis{mix-blend-mode:normal}
 .own-icons{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.own-icons .round[aria-pressed=true]{background:var(--concave);border-color:transparent;color:var(--accent);box-shadow:var(--sunken-sm),inset 0 0 0 1px color-mix(in srgb,var(--hot) 32%,transparent)}.own-empty{display:grid;gap:10px;justify-items:start}.own-tab-pref{margin-top:14px}
 .page-hero-head .page-title{min-width:0}
 .page-hero-tools{position:relative;flex:none}
@@ -1342,9 +1455,12 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 [data-hero-size="hidden"] .sizeable-hero{display:block;min-height:0;margin:7px 0 16px;border-radius:19px;box-shadow:var(--sunken-sm)}
 [data-hero-size="hidden"] .sizeable-hero :is(.wx-copy,.f1-copy){display:flex;flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:4px 12px;padding:11px 16px}
 [data-hero-size="hidden"] .sizeable-hero > :is(.wx-scene,.f1-art),
+.aura [data-hero-size="hidden"] .sizeable-hero > :is(.wx-scene,.f1-art),
 [data-hero-size="hidden"] .sizeable-hero :is(.chips,.note-line,.f1-cd,.f1-badge,.f1-eye){display:none}
 [data-hero-size="hidden"] .sizeable-hero :is(.page-scene-value,.energy-main,.wx-temp,.f1-name){font-size:clamp(16px,3.8vw,21px);line-height:1.2;letter-spacing:-.035em}
 [data-hero-size="hidden"] .sizeable-hero .wx-cond{font-size:14px;letter-spacing:normal;color:var(--muted)}
+.sizeable-hero.own-hero-image-only{grid-template-columns:minmax(0,1fr);min-height:0}
+[data-hero-size="hidden"] .sizeable-hero.own-hero-image-only{display:none}
 @media(max-width:540px){
   [data-hero-size="small"] .sizeable-hero :is(.wx-copy,.f1-copy){padding:14px 0 14px 16px}
   [data-hero-size="small"] .sizeable-hero .state-chip{font-size:10.5px;white-space:normal}
@@ -1415,6 +1531,10 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .saver-oled-meta{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font-size:clamp(14px,1.8vw,18px);color:var(--muted)}
 .saver-oled-meta .wx-ico{width:24px;height:24px}
 .saver-oled-meta .saver-wx{font-size:inherit;gap:6px;color:#c5cdd5}
+.saver-agenda:not([hidden]){display:grid;gap:5px;width:min(100%,32rem);margin-block-start:5px;font-size:clamp(12px,1.9vmin,16px)}
+.saver-agenda-row{display:flex;align-items:center;gap:7px;min-width:0;color:var(--muted);text-align:start}
+.saver-agenda-row svg{width:1em;height:1em;flex:none;color:var(--accent)}
+.saver-agenda-row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:720px){
   .saver-aura{grid-template-columns:1fr;justify-items:center;text-align:center}
   .saver-aura-copy{align-items:center}
@@ -1424,6 +1544,10 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
   .saver-st-top,.saver-hz-top{flex-direction:column;align-items:center;text-align:center}
   .saver-hz-right{align-items:center}
   .saver-days .sf-temps{flex-direction:column;gap:1px}
+}
+@media(min-width:480px) and (max-height:440px){
+  .saver-station:has(.saver-agenda:not([hidden])){gap:12px}
+  .saver-station:has(.saver-agenda:not([hidden])) .saver-st-top{flex-direction:row;align-items:flex-end;text-align:start}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.scene svg{opacity:1;transform:none}.scene .beam,.room-banner .drawing{stroke-dashoffset:0}.signal-progress,.saver-orbit .s-pt{display:none}}
 `;
@@ -1472,6 +1596,8 @@ const glyphs = {
   settings:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15l1.6 1.2-2 3.5-1.9-.8a7 7 0 0 1-1.6.9L15.2 22h-4l-.3-2.2a7 7 0 0 1-1.6-.9l-1.9.8-2-3.5L7 15a7 7 0 0 1 0-1.9L5.4 12l2-3.5 1.9.8a7 7 0 0 1 1.6-.9L11.2 6h4l.3 2.2a7 7 0 0 1 1.6.9l1.9-.8 2 3.5-1.6 1.2a7 7 0 0 1 0 2z',
   fire:'M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 3 4 0-3 0-5 0-7z',
   flag:'M5 21V3.5 M5 4h14v9H5 M5 4h3.5v3H5zM12 4h3.5v3H12zM8.5 7H12v3H8.5zM15.5 7H19v3h-3.5zM5 10h3.5v3H5zM12 10h3.5v3H12z', trophy:'M8 4h8v5a4 4 0 0 1-8 0z M8 6H5a3 3 0 0 0 3 4 M16 6h3a3 3 0 0 1-3 4 M12 13v4 M8 21h8 M9 17h6v4H9z',
+  parcel:'M4 7.6 12 3.6l8 4v8.8l-8 4-8-4z M4 7.6l8 4 8-4 M12 11.6v8.8 M8 5.6l8 4v3',
+  transport:'M6 4h12q2 0 2 2v10q0 2-2 2H6q-2 0-2-2V6q0-2 2-2z M4 11h16 M9 15h.01 M15 15h.01 M7 18v2 M17 18v2',
   bin:'M6.6 8h10.8l-1 11.9a1.8 1.8 0 0 1-1.8 1.6H9.4a1.8 1.8 0 0 1-1.8-1.6z M4.6 8h14.8 M9.6 8V5.6c0-.7.5-1.2 1.2-1.2h2.4c.7 0 1.2.5 1.2 1.2V8 M10.4 11.4v6.4M13.6 11.4v6.4',
   rain:'M5 13a4 4 0 1 1 1-8 6 6 0 0 1 11 2 3 3 0 0 1 0 6z M8 16l-1 4m5-4-1 4m5-4-1 4', snow:'M5 13a4 4 0 1 1 1-8 6 6 0 0 1 11 2 3 3 0 0 1 0 6z M8 17.5h.01M12 19.5h.01M16 17.5h.01M10 21.5h.01M14 21.5h.01',
   storm:'M5 13a4 4 0 1 1 1-8 6 6 0 0 1 11 2 3 3 0 0 1 0 6z M12 14l-2 4h4l-2 4', fog:'M4 8h16M3 12h18M5 16h14M7 20h10', wind:'M3 8h11a3 3 0 1 0-3-3 M3 12h16a3 3 0 1 1-3 3 M3 16h8',
@@ -1540,8 +1666,27 @@ const signalScenes = `
 /* ---------- język: polski (teksty w kodzie) albo angielski (słownik EN, klucz = polski tekst) ---------- */
 let LANG = 'pl';
 const EN = {
+  'Brak paczek':'No parcels','Do odbioru':'Ready for pickup','Do odbioru: {n}':'Ready for pickup: {n}','Doręczona':'Delivered','Doręczone':'Delivered','Doręczone: {n}':'Delivered: {n}','Dziś w doręczeniu':'Out for delivery today','Dziś w doręczeniu: {n}':'Out for delivery today: {n}','Nadana':'Registered','Najbliższa dostawa: {w}':'Next delivery: {w}','Paczka':'Parcel','Paczki':'Parcels','Problem z przesyłką':'Problem','Status nieznany':'Unknown status','W doręczeniu':'Out for delivery','W drodze':'On the way','W drodze: {n}':'On the way: {n}','Wraca do nadawcy':'Returning to sender','Wymaga uwagi':'Needs attention','Wymaga uwagi: {n}':'Needs attention: {n}','wczoraj':'yesterday','{d} do {t}':'{d} until {t}','{d} od {t}':'{d} from {t}','Śledź przesyłkę: {n}':'Track parcel: {n}',
+  'Odjazdy':'Departures','Nazwa połączenia':'Connection name','Najbliższe odjazdy':'Next departures','Opóźnienie':'Delay','Wyjdź o':'Leave at','Czas podróży':'Travel time','Przesiadki':'Changes','Czujnik zakłóceń':'Disruption sensor','Zakłócenie w podróży':'Service disruption',
+  'Kafelek lub zakładka zmieniły się. Otwórz edytor ponownie.':'The tile or tab has changed. Reopen the editor.',
+  'Sprawdź ustawienia kafelka i spróbuj ponownie.':'Check the tile settings and try again.',
+  'Limit: 30 kafelków na zakładkę.':'You can add up to 30 tiles per tab.',
+  'Stuknij ponownie, aby usunąć wszystkie kafelki i grupy z tej zakładki.':'Tap again to delete all tiles and groups from this tab.',
+  'Nieprawidłowe kafelki zostaną pominięte. Stuknij ponownie, aby wczytać kopię.':'Invalid tiles will be skipped. Tap again to restore the backup.',
+  'Wirtualne urządzenie':'Virtual device','Wirtualne urządzenia':'Virtual devices','Dodaj wirtualne urządzenie':'Add virtual device',
+  'Wirtualne urządzenia zmienia tylko administrator.':'Only an administrator can edit virtual devices.',
+  'Do konfiguracji wirtualnych urządzeń potrzebny jest dostęp do wspólnego magazynu Home Assistant (od wersji 2025.12).':'Configuring virtual devices requires a connection to shared storage in Home Assistant 2025.12 or later.',
+  'Ten pokój nie istnieje':'This room no longer exists','Główny stan':'Primary status','Dodaj encję':'Add entity','Zmień encję':'Change entity','Etykieta wiersza':'Row label',
+  'Zachowaj mój szkic':'Keep my draft','Wybierz pokój i co najmniej jedną encję.':'Choose a room and at least one entity.',
+  'Nieprawidłowa kopia wirtualnych urządzeń.':'Invalid virtual device backup.',
+  'Wspólna konfiguracja się zmieniła. Szkic nie został zapisany.':'The shared configuration changed. Your draft was not saved.',
+  'Wczytanie zmieni zapisane kafelki specjalne. Stuknij ponownie, aby potwierdzić.':'Restoring will change saved specialised tiles. Select again to confirm.',
+  'Nie udało się zapisać wirtualnych urządzeń. Szkic został zachowany.':'Could not save virtual devices. Your draft was kept.',
+  'Pokaż ten rodzaj odpadów':'Show this waste type',
+  'Lista':'List','Kalendarz: miesiąc':'Calendar: month','Poprzedni miesiąc':'Previous month','Następny miesiąc':'Next month','Brak wydarzeń tego dnia':'No events on this day','Widok kalendarza':'Calendar view',
   'Głośność':'Volume','Włącz dźwięk':'Unmute','Odtwarzanie losowe':'Shuffle','Powtarzanie wyłączone':'Repeat off','Powtarzaj wszystko':'Repeat all','Powtarzaj utwór':'Repeat one','Brak dostępnych elementów sterowania':'No controls available',
   'Wybierz ikonę':'Choose icon','Na pewno? Stuknij ponownie, aby usunąć':'Sure? Tap again to delete',
+  'Akcje':'Actions','Dodaj akcję':'Add action','Pytaj przed uruchomieniem':'Confirm before running','Edytuj akcję':'Edit action',
   'Własny obrazek':'Own picture','Szukaj ikony po angielsku, np. car':'Search icons in English, for example car','Brak wyników. Każdą ikonę MDI wpiszesz też nazwą, np. mdi:flower-tulip.':'No results. You can also type any MDI icon by name, for example mdi:flower-tulip.',
   'Kafelki: {n}':'Tiles: {n}','Podaj ścieżkę obrazka z folderu www, np. /local/ikona.png':'Enter a picture path from the www folder, for example /local/icon.png','Więcej ikon z Home Assistant':'More icons from Home Assistant','Wszystkie ikony':'All icons','Własny obrazek jako ikona (plik z folderu www w Home Assistant)':'Own picture as icon (file from the www folder in Home Assistant)','Użyj':'Use','Własny obrazek na górze':'Own picture on top',
   'Własna zakładka':'Custom tab','Własne zakładki':'Custom tabs','Dodaj zakładkę':'Add tab','Nowa zakładka':'New tab','Usuń zakładkę':'Delete tab','Utwórz':'Create',
@@ -1554,6 +1699,8 @@ const EN = {
   'Piłka nożna to „Soccer”. „Football” to futbol amerykański.':'Football (soccer) is under "Soccer". "Football" is American football.',
   'Schowanych: {n}. Nie są pokazywane w Aura domu.':'Hidden: {n}. They are not shown in Aura domu.','Pokaż listę ({n})':'Show list ({n})',
   '„Szacunek” to wyliczenie ze stałej ceny; pozostałe kwoty to odczyty z Home Assistant.':'"Estimate" is calculated from the fixed price; the other amounts are readings from Home Assistant.',
+  'Dodaj nagłówek':'Add header','Nazwa nagłówka':'Header name','Usuń nagłówek':'Remove header','Nagłówek':'Header','Przenieś do…':'Move to…','Przenieś: {n}':'Move: {n}','Bez nagłówka':'No header','np. Otwarte':'e.g. Open','Podaj nazwę nagłówka':'Enter a header name',
+  'Pusta grupa. Przenieś tu kafelki strzałkami albo przyciskiem „Przenieś do…”.':'Empty group. Move tiles here with the arrows or with "Move to…".','Nagłówek dzieli kafelki tej zakładki na grupy. Zapis: Twoje konto HA.':'A header splits the tiles of this tab into groups. Saved to your HA account.',
   'Nazwa zakładki':'Tab name','Zmień nazwę':'Rename','Zmień nazwę: {n}':'Rename: {n}','Zapis: Twoje konto HA, wszystkie urządzenia. Puste pole przywraca nazwę domyślną.':'Saved to your HA account, all devices. An empty field restores the default name.',
   'Zakupy':'Shopping','Listy zakupów':'Shopping lists','Wszystkie listy z Home Assistant':'All lists from Home Assistant','Wybierz listy':'Choose lists','Wszystko kupione':'All bought','{n} listy':'{n} lists','Dopisz…':'Add…','Lista jest pusta.':'The list is empty.','Kupione':'Bought','Wyczyść kupione':'Clear bought','Nie udało się zmienić listy.':'Could not change the list.','rzecz':'item','rzeczy':'items',
   'Powitanie':'Greeting','pora dnia i imię':'time of day and name','Np. czujnik szablonu z HA, który wita domowników po imieniu. Przydaje się na tablecie z kontem technicznym.':'For example an HA template sensor that greets people by name. Useful on a tablet with a technical account.',
@@ -1566,6 +1713,7 @@ const EN = {
   'Wyciszona bateria nie liczy się do chipa na ekranie głównym. Nadal widać ją w zakładce Ochrona.':'A muted battery is not counted in the chip on the home screen. It still shows on the Security tab.',
   'Widoczny':'Visible','Adres na zakładce Osoby':'Address on the People tab','Ulica i miasto z aplikacji HA na telefonie. Domyślnie ukryte, bo pulpit mogą widzieć goście.':'Street and town from the HA app on the phone. Hidden by default, because guests may see the dashboard.',
   'Osoby':'People','Zwierzęta':'Pets','Bateria lokalizatora':'Tracker battery','Naładuj albo wymień baterię':'Charge it or change the battery','Pokaż na mapie':'Show on map','Wybierz zwierzęta':'Choose pets','Widoczne':'Visible','Lokalizator GPS albo klapka dla kota, pokazane na zakładce Osoby jak domownik. Bez wyboru: lokalizatory zwierząt znalezione w HA.':'GPS tracker or cat flap, shown on the People tab like a household member. Without a choice: pet trackers found in HA.','osoba':'person','osób':'people','Bateria telefonu':'Phone battery','Ładuje się':'Charging','od {t}':'since {t}','Brak czujnika lokalizacji':'No location sensor','W domu: {n}':'At home: {n}','Poza domem: {n}':'Away: {n}','Włącz w aplikacji HA: {s}':'Enable in the HA app: {s}','Brak osób w Home Assistant.':'No people in Home Assistant.',
+  'Preferowane urządzenie':'Preferred device','Aplikacja Companion':'Companion app','Lokalizacja dostępna':'Location available','Brak odczytu lokalizacji':'Location unavailable','Urządzenie niedostępne':'Device unavailable',
   'Czas trwania':'Duration',
   'Program':'Programme','Wybierz program':'Choose a programme','Włącz zdalny start na urządzeniu, aby uruchomić program z Aury.':'Turn on remote start on the appliance to start a programme from Aura.',
   'Ekspres do kawy':'Coffee machine','Piekarnik':'Oven','Kawa gotowa':'Coffee is ready','Pieczenie zakończone':'Baking finished',
@@ -1601,7 +1749,7 @@ const EN = {
   '{n} w pokojach':'{n} in rooms','światło':'light','światła':'lights','świateł':'lights','Zgaś wszystkie':'Turn all off','Zapal wszystkie':'Turn all on','tanio':'cheap','średnio':'average','drogo':'expensive','Brak czujnika mocy':'No power sensor',
   'czujnik':'sensor','czujniki':'sensors','czujników':'sensors','Okna zamknięte':'Windows closed','Pozostałe okna zamknięte':'Other windows closed','Brak odczytu okien':'No window readings','Brak odczytu':'No reading','i {n} więcej':'and {n} more',
   'Pokaż':'Show','Brak termostatu':'No thermostat','wyłączone':'off','cel':'target','Obniż temperaturę':'Lower temperature','Podwyższ temperaturę':'Raise temperature',
-  'Zgaszone':'All off','Brak urządzeń':'No devices','encja':'entity','encje':'entities','encji':'entities','Otwórz':'Open','Zgaś światła':'Turn off lights','Zapal światła':'Turn on lights',
+  'Zgaszone':'All off','Gotowy na pierwsze urządzenie':'Ready for the first device','encja':'entity','encje':'entities','encji':'entities','Otwórz':'Open','Zgaś światła':'Turn off lights','Zapal światła':'Turn on lights',
   'Brak pomieszczeń. Dodaj listę „rooms” w konfiguracji karty.':'No rooms. Add a “rooms” list to the card configuration.',
   'Dane demonstracyjne':'Demo data','Połączono z HA':'Connected to HA','Brak połączenia':'Offline','Włącz jasny motyw':'Switch to light theme','Włącz ciemny motyw':'Switch to dark theme',
   'pomieszczenie':'room','pomieszczenia':'rooms','pomieszczeń':'rooms','pomieszczeniu':'room','pomieszczeniach':'rooms','{n} wł. świateł':'{n} lights on','wszystkie światła zgaszone':'all lights off',
@@ -1639,8 +1787,8 @@ const EN = {
   'Nie znalazłem w Home Assistant encji wpisanych w „energy_page”.':'None of the entities in “energy_page” were found in Home Assistant.','Dodaj sekcję „energy_page” w konfiguracji karty.':'Add an “energy_page” section to the card configuration.',
   // ochrona
   'Brak skonfigurowanych czujników ochrony':'No security sensors configured','Nieznane odczyty: {n}':'Unknown readings: {n}','Niedostępne odczyty: {n}':'Unavailable readings: {n}',
-  'Stacja lokalna':'Local station','Plan 3D':'3D plan','Ładowanie planu NeonPlan 3D…':'Loading the NeonPlan 3D plan…','Pod nagłówkiem':'Below header','Natężenie światła':'Light level','Wszystko w porządku':'All good','Strefy alarmu':'Alarm zones','Uzbrojony · dom':'Armed · home','Uzbrojony · poza domem':'Armed · away','Uzbrojony · noc':'Armed · night','Uzbrojony · wakacje':'Armed · vacation','Uzbrojony · własny':'Armed · custom','Uzbrajanie…':'Arming…','Odliczanie…':'Pending…','Rozbrajanie…':'Disarming…','Rozbrój':'Disarm','Wakacje':'Vacation','Kod w HA':'Code in HA','Centrala alarmu nie przyjęła polecenia.':'The alarm panel rejected the command.','Czujniki Home Assistant':'Home Assistant sensors','brak odczytu':'no reading','Niepełne dane':'Incomplete data','Alarm!':'Alarm!','{n} bez odczytu':'{n} without a reading','słaba bateria':'low battery','słabe baterie':'low batteries','słabych baterii':'low batteries','Czujniki działają, nie ma alarmów':'Sensors are working, no alarms','Tryb ochrony':'Security mode','Okna':'Windows','Przyciski pozycji na kafelku (najwyżej 4)':'Position buttons on the tile (up to 4)','Domyślne':'Default','Domowy komfort':'Home comfort','Czujniki bez odczytu są ukryte. Pokażesz je w „Dostosuj”.':'The sensors without a reading are hidden. Show them in “Customise”.','Wentylatory':'Fans','Stuknij ponownie, aby przełączyć':'Tap again to switch','Pytaj przed przełączeniem':'Confirm before switching','Czujniki drzwi':'Doors','Drzwi i okna':'Doors and windows','Wycieki i czad':'Leaks and CO','Ruch i obecność':'Motion and presence',
-  'Dzwonek':'Doorbell','Osoba':'Person','Ruch':'Motion','Kamera wyłączona':'Camera off','Spokój':'Quiet','Kamery':'Cameras','Grzej/chłodź':'Heat/cool','Grzej':'Heat','Chłodź':'Cool','Osusz':'Dry','Wentylator':'Fan','Niski':'Low','Średni':'Medium','Wysoki':'High','Średnio-niski':'Medium-low','Średnio-wysoki':'Medium-high','Cichy':'Quiet','Turbo':'Turbo','Mocny':'Strong','Domyślnie':'Default','Pełny ruch':'Full swing','Oba kierunki':'Both','Góra–dół':'Up–down','Lewo–prawo':'Left–right','Stały: góra':'Fixed: top','Stały: wyżej':'Fixed: upper','Stały: środek':'Fixed: middle','Stały: niżej':'Fixed: lower','Stały: dół':'Fixed: bottom','Ruch: góra':'Swing: top','Ruch: wyżej':'Swing: upper','Ruch: środek':'Swing: middle','Ruch: niżej':'Swing: lower','Ruch: dół':'Swing: bottom','Lewo':'Left','Lewo-środek':'Left-centre','Środek':'Centre','Prawo-środek':'Right-centre','Prawo':'Right','Normalny':'Normal','Sen':'Sleep','Aktywność':'Activity','Siła nawiewu':'Fan speed','Kierunek góra–dół':'Vertical swing','Kierunek lewo–prawo':'Horizontal swing','Tryb pracy':'Preset','Poprzedni':'Previous','Następny':'Next','Klimatyzacja nie przyjęła polecenia.':'The air conditioner rejected the command.','Brama nie przyjęła polecenia.':'The gate rejected the command.','Pozycja':'Position','roleta':'blind','rolety':'blinds','rolet':'blinds','Brak rolet w konfiguracji pokoi.':'No blinds in the room configuration.','{x} z {n}':'{x} of {n}','Rolety i bramy':'Blinds and gates','Rolety':'Blinds','zamknięte':'closed','otwarta':'open','otwarte':'open','otwartych':'open','Otwórz wszystkie':'Open all','Zamknij wszystkie':'Close all','Roleta nie przyjęła polecenia.':'The blind rejected the command.','Rolety nie przyjęły polecenia.':'The blinds rejected the command.','Zamki i bramy':'Locks and gates','Stuknij ponownie':'Tap again','Zamek nie przyjął polecenia.':'The lock rejected the command.','Odryglowane':'Unlocked','Domownicy':'Household','W domu {n}/{m}':'At home {n}/{m}','Pozostałe':'Other','Otwiera się':'Opening','Zamyka się':'Closing','Zamykanie':'Locking','Otwieranie':'Unlocking','Zacięty':'Jammed','{n} wł.':'{n} on','Brak podglądu':'No preview','Nagrywa':'Recording','Baterie czujników':'Sensor batteries','Dodaj sekcję „security_page” w konfiguracji karty.':'Add a “security_page” section to the card configuration.',
+  'Stacja lokalna':'Local station','Plan 3D':'3D plan','Ładowanie planu NeonPlan 3D…':'Loading the NeonPlan 3D plan…','Pod nagłówkiem':'Below header','Natężenie światła':'Light level','Czujniki Home Assistant':'Home Assistant sensors','Wszystko w porządku':'All good','brak odczytu':'no reading','Niepełne dane':'Incomplete data','Alarm!':'Alarm!','{n} bez odczytu':'{n} without a reading','słaba bateria':'low battery','słabe baterie':'low batteries','słabych baterii':'low batteries','Czujniki działają, nie ma alarmów':'Sensors are working, no alarms','Tryb ochrony':'Security mode','Okna':'Windows','Przyciski pozycji na kafelku (najwyżej 4)':'Position buttons on the tile (up to 4)','Domyślne':'Default','Domowy komfort':'Home comfort','Czujniki bez odczytu są ukryte. Pokażesz je w „Dostosuj”.':'The sensors without a reading are hidden. Show them in “Customise”.','Wentylatory':'Fans','Stuknij ponownie, aby przełączyć':'Tap again to switch','Pytaj przed przełączeniem':'Confirm before switching','Czujniki drzwi':'Doors','Drzwi i okna':'Doors and windows','Wycieki i czad':'Leaks and CO','Ruch i obecność':'Motion and presence',
+  'Dzwonek':'Doorbell','Osoba':'Person','Ruch':'Motion','Kamera wyłączona':'Camera off','Spokój':'Quiet','Kamery':'Cameras','Grzej/chłodź':'Heat/cool','Grzej':'Heat','Chłodź':'Cool','Osusz':'Dry','Wentylator':'Fan','Niski':'Low','Średni':'Medium','Wysoki':'High','Średnio-niski':'Medium-low','Średnio-wysoki':'Medium-high','Cichy':'Quiet','Turbo':'Turbo','Mocny':'Strong','Domyślnie':'Default','Pełny ruch':'Full swing','Oba kierunki':'Both','Góra–dół':'Up–down','Lewo–prawo':'Left–right','Stały: góra':'Fixed: top','Stały: wyżej':'Fixed: upper','Stały: środek':'Fixed: middle','Stały: niżej':'Fixed: lower','Stały: dół':'Fixed: bottom','Ruch: góra':'Swing: top','Ruch: wyżej':'Swing: upper','Ruch: środek':'Swing: middle','Ruch: niżej':'Swing: lower','Ruch: dół':'Swing: bottom','Lewo':'Left','Lewo-środek':'Left-centre','Środek':'Centre','Prawo-środek':'Right-centre','Prawo':'Right','Normalny':'Normal','Ręcznie':'Manual','Boost':'Boost','Sen':'Sleep','Aktywność':'Activity','Siła nawiewu':'Fan speed','Kierunek góra–dół':'Vertical swing','Kierunek lewo–prawo':'Horizontal swing','Tryb pracy':'Preset','Poprzedni':'Previous','Następny':'Next','Klimatyzacja nie przyjęła polecenia.':'The air conditioner rejected the command.','Brama nie przyjęła polecenia.':'The gate rejected the command.','Pozycja':'Position','roleta':'blind','rolety':'blinds','rolet':'blinds','Brak rolet w konfiguracji pokoi.':'No blinds in the room configuration.','{x} z {n}':'{x} of {n}','Rolety i bramy':'Blinds and gates','Rolety':'Blinds','zamknięte':'closed','otwarta':'open','otwarte':'open','otwartych':'open','Otwórz wszystkie':'Open all','Zamknij wszystkie':'Close all','Roleta nie przyjęła polecenia.':'The blind rejected the command.','Rolety nie przyjęły polecenia.':'The blinds rejected the command.','Zamki i bramy':'Locks and gates','Stuknij ponownie':'Tap again','Zamek nie przyjął polecenia.':'The lock rejected the command.','Odryglowane':'Unlocked','Domownicy':'Household','W domu {n}/{m}':'At home {n}/{m}','Pozostałe':'Other','Otwiera się':'Opening','Zamyka się':'Closing','Zamykanie':'Locking','Otwieranie':'Unlocking','Zacięty':'Jammed','{n} wł.':'{n} on','Brak podglądu':'No preview','Nagrywa':'Recording','Baterie czujników':'Sensor batteries','Dodaj sekcję „security_page” w konfiguracji karty.':'Add a “security_page” section to the card configuration.',
   // F1
   'stan toru':'track status','za {x}':'in {x}','dzień':'day','dni':'days','za {n} godz.':'in {n} h','za {n} min':'in {n} min','Sesja':'Session','Na żywo':'Live','{s} trwa':'{s} is on','Runda':'Round','z':'of','Tydzień wyścigowy':'Race week',
   'Pierwszy trening już blisko':'First practice is close','Pierwszy trening za {x}':'First practice in {x}','Lider {n} +{p} pkt':'Leader {n} +{p} pts','Brak danych':'No data','czekam na stan toru':'waiting for track status','lider':'leader',
@@ -1672,6 +1820,7 @@ const EN = {
   'Komfort':'Comfort','Przeciwmrozowy':'Frost','termostat główny':'main thermostat','Auto: {s} wraca do swojego harmonogramu. Pokoje bez zmian.':'Auto: {s} returns to its own schedule. Rooms unchanged.','Komfort: {s} {a}°, pozostałe pokoje {b}°.':'Comfort: {s} {a}°, other rooms {b}°.',
   'Eco: {s} oszczędnie, pozostałe pokoje {b}°.':'Eco: {s} economy, other rooms {b}°.','Boost: wszystkie pokoje +{b}° od obecnej zadanej, bez automatycznego powrotu.':'Boost: all rooms +{b}° above their current target, no automatic return.',
   '{m} ustawiony':'{m} set','Termostat nie przyjął zmiany.':'The thermostat rejected the change.','Termostat':'Thermostat','Wyłączone':'Off','instalacja na żywo':'live system','Kocioł':'Boiler','Czuwa':'Standby','Żądanie ciepła':'Heat demand','TAK – grzeje':'YES – heating','Nie – czuwa':'No – standby',
+  'Część centralnego ogrzewania':'Part of central heating',
   'Aktywne obiegi':'Active circuits','Pompa obiegowa':'Circulation pump','pracuje':'running','stop':'stopped','grzejnik':'radiator','Podłogówka':'Floor heating','włączona':'on','wył.':'off','Dodaj pokoje w „heating_page → rooms”.':'Add rooms under “heating_page → rooms”.',
   'Pompa ciepła':'Heat pump','Stan pracy':'Operating state','Modulacja':'Modulation','Temperatura zasilania':'Flow temperature','Temperatura powrotu':'Return temperature','Zadana temperatura zasilania':'Flow target','Ciepła woda':'Hot water','Ciepło dziś':'Heat today','Wydajność (COP)':'Efficiency (COP)','Odszranianie':'Defrost','Grzałka elektryczna':'Electric backup heater','Usterka':'Fault','aktywne':'active','nie':'no','COP dziś (wyliczony)':'COP today (calculated)','według pompy ciepła':'from the heat pump','Praca pompy ciepła dziś':'Heat pump runtime today','Nie pokazuj':'Do not show',
   'Wybierz czujniki pompy ciepła w Ustawieniach.':'Choose the heat pump sensors in Settings.','Tylko gdy grzejesz pompą ciepła. Zakładka Ogrzewanie dostaje wtedy kafelek z jej danymi.':'Only if you heat with a heat pump. The Heating tab then gets a tile with its data.','Wybierz, który czujnik co pokazuje. Wiersze bez czujnika nie pojawiają się w zakładce Ogrzewanie.':'Choose which sensor shows what. Rows without a sensor do not appear on the Heating tab.',
@@ -1687,7 +1836,7 @@ const EN = {
   'Rodzaj domu':'Home type','Dom z kotłem':'House with boiler','Mieszkanie bez kotła':'Flat without boiler','Zakładka Ogrzewanie ma ten sam układ. Dom: kocioł i czas pracy kotła. Mieszkanie: przegląd pokoi zamiast kotła.':'The Heating tab keeps the same layout. House: boiler and boiler run time. Flat: room overview instead of the boiler.',
   'Termostaty':'Thermostats','Ogrzewanie i klimatyzacja':'Heating and air conditioning','Klimatyzacja':'Air conditioning','Brak świateł. Przełącznik ścienny oznaczysz jako „Światło” w oknie urządzenia.':'No lights. You can mark a wall switch as “Light” in its device window.','Światła niedostępne':'Lights unavailable','niedostępne: {n}':'unavailable: {n}','Pokoje grzeją':'Rooms heating','Przegląd':'Overview','średnia temperatura pokoi':'average room temperature','Średnia zadana':'Average target','Najchłodniej':'Coldest',
   // ustawienia
-  'Jasny':'Light','Ciemny':'Dark','Automatyczny':'Automatic','Automatyczny motyw: jasny od wschodu słońca, ciemny po zachodzie.':'Automatic theme: light from sunrise, dark after sunset.','Ten ekran':'This screen','Te ustawienia zapamiętuje to urządzenie. Inne ekrany mają własny wybór.':'These settings are remembered on this device. Other screens keep their own choice.','Język':'Language','Jakość powietrza':'Air quality','jakość powietrza':'air quality','Bardzo dobra':'Very good','Dostateczna':'Sufficient','Zła':'Poor','Bardzo zła':'Very poor','Indeks':'Index','Menu':'Menu','Górne':'Top','Boczne':'Side','Dolne':'Bottom','Więcej':'More','Zwiń':'Close','Animacje':'Animations','Zawsze':'Always','Stop po {n} min bez dotyku':'Stop after {n} min without touch','Stop po {n} s bez dotyku':'Stop after {n} s without touch','Jak w Home Assistant':'Same as Home Assistant','Pulpit':'Dashboard',
+  'Jasny':'Light','Ciemny':'Dark','Automatyczny':'Automatic','Automatyczny motyw: jasny od wschodu słońca, ciemny po zachodzie.':'Automatic theme: light from sunrise, dark after sunset.','Ten ekran':'This screen','Menu i ekran Domu':'Menu and Home screen','Wygaszacz i animacje':'Screen saver and animations','Te ustawienia zapamiętuje to urządzenie. Inne ekrany mają własny wybór.':'These settings are remembered on this device. Other screens keep their own choice.','Język':'Language','Jakość powietrza':'Air quality','jakość powietrza':'air quality','Bardzo dobra':'Very good','Dostateczna':'Sufficient','Zła':'Poor','Bardzo zła':'Very poor','Indeks':'Index','Menu':'Menu','Wygląd menu':'Menu appearance','Standardowy':'Standard','Tylko ikony':'Icons only','Górne':'Top','Boczne':'Side','Dolne':'Bottom','Więcej':'More','Zwiń':'Close','Animacje':'Animations','Zawsze':'Always','Stop po {n} min bez dotyku':'Stop after {n} min without touch','Stop po {n} s bez dotyku':'Stop after {n} s without touch','Jak w Home Assistant':'Same as Home Assistant','Pulpit':'Dashboard',
   'Pokoje i urządzenia zmieniasz w konfiguracji karty (lista „rooms”).':'Rooms and devices are set in the card configuration (the “rooms” list).','Pulpit może zmieniać tylko administrator.':'Only an administrator can change the dashboard.','Edytuj pulpit':'Edit dashboard','Pokaż menu HA':'Show HA menu',
   'Konto':'Account','administrator':'administrator','użytkownik':'user','Połączenie':'Connection','Połączono':'Connected','Wersja HA':'HA version','Urządzenia, integracje, użytkownicy i pozostałe pulpity ustawia się w Home Assistant.':'Devices, integrations, users and other dashboards are managed in Home Assistant.',
   'Otwórz ustawienia Home Assistant':'Open Home Assistant settings','widoczna w menu':'shown in the menu','ukryta':'hidden','brak danych w Home Assistant':'no data in Home Assistant','Ukryj zakładkę {n}':'Hide the {n} tab','Pokaż zakładkę {n}':'Show the {n} tab','Zakładki w menu':'Menu tabs',
@@ -1721,6 +1870,7 @@ const EN = {
   'ukryte':'hidden','nazwa':'name','kategoria':'category','samochód':'car',
   'Nic tu jeszcze nie zmieniono.':'Nothing changed yet.','Brak ukrytych urządzeń.':'No hidden devices.','Nic do sprawdzenia.':'Nothing to check.','{n} więcej — zawęź wyszukiwanie':'{n} more — refine the search','Zapis':'Saved in','Twoje konto HA · wszystkie Twoje urządzenia':'Your HA account · all your devices','Tylko ta przeglądarka':'This browser only','Twoje zmiany':'Your changes','Domyślne dla domu':'Home defaults',
   'Ukryte, przemianowane i ręcznie wybrane urządzenia zapisują się na Twoim koncie Home Assistanta i działają na każdym Twoim urządzeniu. Kopia przenosi je na inne konto, np. tabletu na ścianie. Karta nie zmienia niczego w Home Assistant.':'Hidden, renamed and manually chosen devices are saved on your Home Assistant account and apply on all your devices. A backup copy moves them to another account, such as a wall tablet. The card never changes anything in Home Assistant.',
+  'Zapisuj i przywracaj też ustawienia tego ekranu. Nie są synchronizowane z kontem HA.':'Also back up and restore settings for this screen. They do not sync with your HA account.','Nie udało się zapisać ustawień tego ekranu.':'Could not save settings for this screen.',
   'Kopia ustawień':'Copy as text','Zapisz jako plik':'Save as file','Wczytaj z pliku':'Restore from file','Kopia zapasowa Home Assistanta (Ustawienia → System → Kopie zapasowe) zawiera też te ustawienia, więc automatyczne kopie HA chronią je bez dodatkowej konfiguracji.':'Home Assistant backups (Settings → System → Backups) include these settings too, so automatic HA backups protect them with no extra setup.','Kopie zapasowe HA':'HA backups','Zapisano plik z kopią ustawień.':'Settings backup file saved.','Nie udało się zapisać pliku. Użyj „Kopia ustawień”.':'Could not save the file. Use “Copy as text”.','Nie udało się odczytać pliku.':'Could not read the file.','Wczytaj kopię':'Restore from text','Wklej kopię ustawień':'Paste the settings backup','Wczytaj':'Restore','Skopiowano kopię ustawień do schowka':'Settings backup copied to the clipboard',
   'To nie jest kopia ustawień Aura domu.':'This is not an Aura domu settings backup.','Ustawienia wczytane.':'Settings restored.','Nie udało się zapisać ustawień w Home Assistant. Zostały w tej przeglądarce.':'Could not save settings to Home Assistant. They are kept in this browser.',
   'Przeglądarka nie pozwala na schowek. Zaznacz tekst poniżej i skopiuj ręcznie.':'The browser blocks the clipboard. Select the text below and copy it manually.',
@@ -1732,15 +1882,20 @@ const EN = {
   'Czujnik wykrył zdarzenie alarmowe':'A sensor detected an alarm event','Zarejestrowano naciśnięcie dzwonka':'The doorbell was pressed','Program dobiegł końca':'The program has finished',
   'Szybkie menu w pokojach':'Quick menu in rooms','Szybkie menu':'Quick menu','Włączone':'On','Dodaje ikony na kafelkach pokoi. Stuknij ikonę albo przytrzymaj żarówkę, aby otworzyć menu.':'Adds icons to room tiles. Tap an icon or hold the bulb to open the menu.','Słabo':'Dim','Średnio':'Medium','Jasno':'Bright','Do połowy':'Halfway','Cieplej':'Warmer','Chłodniej':'Cooler',
   'Odblokuj':'Unlock','Zablokuj':'Lock','Dodaj czujnik mocy sieci w panelu Energia w Home Assistant, aby zobaczyć bieżące zużycie domu.':'Add a grid power sensor in the Home Assistant Energy dashboard to see your home\'s current consumption.',
+  'Pilot':'Remote control','W górę':'Up','W dół':'Down','W lewo':'Left','W prawo':'Right','Wstecz':'Back','OK':'OK',
+  'Zewnętrzny głośnik':'External speaker','Odtwarzacz':'Player','Tryb dźwięku':'Sound mode',
   'Telewizor':'TV','Soundbar':'Soundbar','Głośnik':'Speaker','Radio':'Radio','Amplituner':'Receiver','Wybrano':'Chosen','Schowane':'Hidden','Rodzaj urządzenia':'Device type','Schowaj w Aura domu':'Hide in Aura domu','Przypnij do Domu':'Pin to Home','Przypięte':'Pinned','Przypięte do Domu: {n} z {m}':'Pinned to Home: {n} of {m}','Nie są pokazywane w Aura domu.':'They aren\'t shown in Aura domu.','schowane ręcznie':'hidden by you','aplikacja w telefonie, nie urządzenie':'a phone app, not a device','integracja, nie urządzenie':'an integration, not a device','niedostępne od ponad doby':'unavailable for more than a day','Nie znalazłem odtwarzaczy w Home Assistant.':'No media players found in Home Assistant.','Graj':'Play','Stop':'Stop','Włącz':'Turn on','Wyłącz':'Turn off','Stuknij':'Tap','Przytrzymaj: menu':'Hold: menu',
   'Otwarcie zaworu {v}%':'Valve {v}% open',
   'Zaryglowane':'Locked',
   'Alarm':'Alarm',
   'Pokaż wszystkie ({n})':'Show all ({n})',
+  'Wyczyść wszystkie':'Clear all',
+  'Wszystkie kafelki są ukryte. Stuknij trybik, aby je pokazać.':'All tiles are hidden. Tap the cog to show them.',
+  'Wyczyszczono komunikaty: {n}':'Notices cleared: {n}',
   'Pokaż tylko słabe':'Show only low',
   'Wszystkie baterie są naładowane.':'All batteries are fine.',
   'Sekcje ochrony':'Security sections',
-  'Kolejność sekcji':'Section order','Przywróć kolejność sekcji':'Reset section order','Kolejność jest zapisana na koncie HA, a widoczność sekcji na tym urządzeniu.':'Section order is saved to your HA account. Visibility is saved on this device.',
+  'Kolejność sekcji':'Section order','Przywróć kolejność sekcji':'Reset section order','Przywróć układ kafelków':'Reset tile layout','Kolejność jest zapisana na koncie HA, a widoczność sekcji na tym urządzeniu.':'Section order is saved to your HA account. Visibility is saved on this device.',
   'Kamery na żywo':'Live cameras',
   'Obraz na żywo zużywa więcej danych. Działa tylko, gdy ta zakładka jest otwarta.':'Live video uses more data. It only runs while this tab is open.',
   'Ukryj sekcję: {n}':'Hide section: {n}',
@@ -1761,7 +1916,8 @@ const EN = {
   'Kolejność pokoi':'Room order',
   'Ustaw kolejność pokoi na każdym piętrze. Zapis: Twoje konto HA.':'Set the order of rooms on each floor. Saved to your HA account.',
   'Otwórz drzwi':'Open door',
-  'Obrazek na górze':'Picture at the top',
+  'Obrazek na górze':'Picture at the top','Własny obrazek w ciemnym motywie':'Own picture in the dark theme','Wtopiony w tło':'Blended in','Bez zmian':'As it is',
+  'Tekst nagłówka':'Header text','Własny tekst':'Custom text','Bez tekstu':'No text','Wpisz tekst nagłówka':'Enter header text',
   'Duży':'Large',
   'Mały':'Small',
   'Ukryty':'Hidden',
@@ -1777,6 +1933,14 @@ const EN = {
   'Ukryj żarówki z grup świateł':'Hide bulbs that belong to light groups',
   'Grupa zostaje, znikają jej pojedyncze żarówki.':'The group stays, its single bulbs are hidden.',
   'Z panelu Energia HA':'From the HA Energy dashboard',
+  'Szczyt mocy':'Power peak','Bieżący okres':'Current interval','Prognoza na koniec okresu':'Forecast for the interval','Poprzedni okres':'Last interval','Najwyższy w miesiącu':'Highest this month',
+  'Limit mocy':'Power limit','Limit mocy (kW)':'Power limit (kW)','Do końca okresu':'Interval ends in','w normie':'below limit','blisko limitu':'close to limit','powyżej limitu':'over limit',
+  'Encja limitu mocy':'Power limit entity',
+  'Koniec okresu':'Interval end',
+  'Długość okresu (min)':'Interval length (min)',
+  'Próg ostrzeżenia (%)':'Warning threshold (%)',
+  'Nieprawidłowa wartość. Zachowano poprzednie ustawienie.':'Invalid value. Previous setting kept.',
+  'Wybierz średnią moc lub prognozę z HA (W, kW, MW). Dla przesuniętych okresów wybierz czujnik końca okresu.':'Select average power or a forecast from HA (W, kW, MW). For offset intervals, select an interval end sensor.',
   'Brak':'None',
   'Aktualizacja Aura domu zachowuje ustawienia z tej karty i konfigurację YAML pulpitu. Nadpisuje tylko plik aura-domu.js, więc nie zmieniaj go ręcznie.':'Updating Aura domu keeps the settings from this card and your dashboard YAML. It only replaces the aura-domu.js file, so don’t edit that file by hand.',
   'Piłka nożna':'Football',
@@ -1861,17 +2025,17 @@ const EN = {
   'Stuknij ponownie, aby wyzerować':'Tap again to reset',
   'Zeruj naliczanie':'Reset counting',
   'Przywróć pełne okresy':'Restore full periods',
-  'Zużycie na karcie Energia':'Usage on the Energy card','w tym tygodniu':'this week','w tym miesiącu':'this month','w tym okresie':'this period','w tym kwartale':'this quarter','w tym roku':'this year','od {d}':'since {d}','automatycznie':'automatic','Razem':'Total','pominięte (inny okres albo podwójne liczenie): {n}':'left out (other period or counted twice): {n}','Bez wyboru Aura szuka liczników miesięcznych (np. z taryfami) i je sumuje.':'With nothing chosen, Aura looks for monthly meters (for example with tariffs) and adds them up.','Gniazdka':'Sockets','Gniazdko':'Socket','Ceny prądu':'Electricity prices','Wykres cen prądu':'Electricity price chart','nie znaleziono':'not found','Ukryj wykres':'Hide the chart','Min.':'Min','Maks.':'Max','normalnie':'normal','Ceny na jutro jeszcze niedostępne.':'Prices for tomorrow are not available yet.','Ceny na dziś i jutro z Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber i podobnych integracji. Wykres pojawia się na zakładce Energia.':'Prices for today and tomorrow from Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber and similar integrations. The chart shows on the Energy tab.',
+  'Zużycie na karcie Energia':'Usage on the Energy card','Odbiorniki na diagramie':'Consumers in the diagram','Czujniki mocy urządzeń, np. grzałki PV, jako osobne gałęzie domu. Na diagramie mieszczą się 4, kolejne są tylko kafelkami.':'Power sensors of devices, for example a PV heating rod, as separate branches of the home. The diagram fits 4, more are shown as tiles only.','w tym tygodniu':'this week','w tym miesiącu':'this month','w tym okresie':'this period','w tym kwartale':'this quarter','w tym roku':'this year','od {d}':'since {d}','automatycznie':'automatic','Razem':'Total','pominięte (inny okres albo podwójne liczenie): {n}':'left out (other period or counted twice): {n}','Bez wyboru Aura szuka liczników miesięcznych (np. z taryfami) i je sumuje.':'With nothing chosen, Aura looks for monthly meters (for example with tariffs) and adds them up.','Gniazdka':'Sockets','Gniazdko':'Socket','Ceny prądu':'Electricity prices','Wykres cen prądu':'Electricity price chart','nie znaleziono':'not found','Ukryj wykres':'Hide the chart','Min.':'Min','Maks.':'Max','normalnie':'normal','Ceny na jutro jeszcze niedostępne.':'Prices for tomorrow are not available yet.','Ceny na dziś i jutro z Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber i podobnych integracji. Wykres pojawia się na zakładce Energia.':'Prices for today and tomorrow from Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber and similar integrations. The chart shows on the Energy tab.',
   'Przewiń zakładki w lewo':'Scroll tabs left','Przewiń zakładki w prawo':'Scroll tabs right',
-  'Kalendarz koszy':'Bin calendar','Dzisiejszy odbiór':'Today’s collection','Cały dzień':'All day','do {t}':'until {t}','Po tej godzinie Aura pokazuje następny odbiór zamiast dzisiejszego.':'After this time Aura shows the next collection instead of today’s.','Kalendarze koszy':'Bin calendars','Temperatura na zewnątrz':'Outdoor temperature','z prognozy pogody':'from the weather forecast','Dom i domownicy':'Home and household','Zamiast YAML. Zapis: Twoje konto HA, wszystkie urządzenia.':'Instead of YAML. Saved to your HA account, all devices.','Przyciski pod kulą na Domu: sceny, skrypty, światła, przełączniki. Nazwę zmienisz w oknie urządzenia.':'Buttons under the orb on Home: scenes, scripts, lights, switches. Change the name in the device window.','Teraz: wszystkie pokoje. Zakładka Pokoje zawsze pokazuje wszystkie.':'Now: all rooms. The Rooms tab always shows all of them.','Wybierz pokoje':'Choose rooms','Wybierz osoby':'Choose people','Wybierz kalendarze':'Choose calendars','To urządzenie jest w Aurze tylko do podglądu.':'This device is view-only in Aura.','Kalendarze':'Calendars','Szybkie akcje':'Quick actions','Pokoje na Domu':'Rooms on Home','Najwyżej {n} pozycji.':'At most {n} items.','Pozwól sterować':'Allow control','Tylko podgląd':'View only','Licz w ocenie Ochrony':'Count in Security status','Nie licz w ocenie Ochrony':'Don’t count in Security status','Wszystkie osoby z Home Assistant':'All people from Home Assistant','Wszystkie kalendarze':'All calendars','Zwykle wystarczy jeden. Kilka wybierz tylko, gdy gmina ma osobny kalendarz dla każdego kosza.':'One is usually enough. Pick several only if your council has a separate calendar for each bin.',
+  'Kalendarz koszy':'Bin calendar','Dzisiejszy odbiór':'Today’s collection','Cały dzień':'All day','do {t}':'until {t}','Po tej godzinie Aura pokazuje następny odbiór zamiast dzisiejszego.':'After this time Aura shows the next collection instead of today’s.','Kalendarze koszy':'Bin calendars','Temperatura na zewnątrz':'Outdoor temperature','Źródło pogody':'Weather source','Prognoza dla zakładki Pogoda, Domu i Ogrzewania, np. inna stacja albo inny dostawca. Automatycznie: pierwsza dostępna pogoda z HA.':'Forecast for the Weather tab, Home and Heating, for example another station or provider. Automatic: the first available weather in HA.','z prognozy pogody':'from the weather forecast','Dom i domownicy':'Home and household','Zamiast YAML. Zapis: Twoje konto HA, wszystkie urządzenia.':'Instead of YAML. Saved to your HA account, all devices.','Przyciski pod kulą na Domu: sceny, skrypty, światła, przełączniki. Nazwę zmienisz w oknie urządzenia.':'Buttons under the orb on Home: scenes, scripts, lights, switches. Change the name in the device window.','Teraz: wszystkie pokoje. Zakładka Pokoje zawsze pokazuje wszystkie.':'Now: all rooms. The Rooms tab always shows all of them.','Wybierz pokoje':'Choose rooms','Wybierz osoby':'Choose people','Wybierz kalendarze':'Choose calendars','To urządzenie jest w Aurze tylko do podglądu.':'This device is view-only in Aura.','Kalendarze':'Calendars','Szybkie akcje':'Quick actions','Pokoje na Domu':'Rooms on Home','Najwyżej {n} pozycji.':'At most {n} items.','Pozwól sterować':'Allow control','Tylko podgląd':'View only','Licz w ocenie Ochrony':'Count in Security status','Nie licz w ocenie Ochrony':'Don’t count in Security status','Wszystkie osoby z Home Assistant':'All people from Home Assistant','Wszystkie kalendarze':'All calendars','Zwykle wystarczy jeden. Kilka wybierz tylko, gdy gmina ma osobny kalendarz dla każdego kosza.':'One is usually enough. Pick several only if your council has a separate calendar for each bin.',
   'Ikona':'Icon','Np. urodziny, spotkanie. Oddziel przecinkami. Wydarzenie z którymkolwiek słowem w nazwie nie pokaże się w Aurze.':'For example birthday, meeting. Separate with commas. An event with any of these words in its name won’t show in Aura.','Ukryj wydarzenia ze słowami':'Hide events with these words','Zapisano':'Saved','Scena':'Scene','Relaks':'Relax','Film':'Movie','Dzień':'Day','Wyjście':'Leaving','Ciepło':'Warmth','Ogród':'Garden','Start':'Start',
   'Najprościej: wskaż czujniki kosztu z Home Assistant, np. koszt miesiąca z opustem albo prognozę rachunku. Zapis: Twoje konto HA.':'Easiest: choose cost sensors from Home Assistant, for example the month’s cost with a discount or a bill forecast. Saved to your HA account.','Bez czujników Aura liczy koszt sama: z ceny za kWh albo ze statystyk Home Assistant.':'Without sensors, Aura works out the cost itself: from the price per kWh or from Home Assistant statistics.','Prognoza rachunku':'Bill forecast','Liczone przez Aurę':'Worked out by Aura','Waluta (puste = z Home Assistant)':'Currency (empty = from Home Assistant)',
-  'Aktualna cena':'Current price','Najniższa cena':'Lowest price','Najwyższa cena':'Highest price',
+  'Aktualna cena':'Current price','Najniższa cena':'Lowest price','Najwyższa cena':'Highest price','Średnia cena':'Average price',
   'Czujnik mocy':'Power sensor',
   'Zegar':'Clock','24 h':'24 h','12 h (AM/PM)':'12 h (AM/PM)',
   'Czujnik':'Sensor','Zamek':'Lock','Ogień':'Fire','Gotowanie':'Cooking','Kąpiel':'Bath','Pranie':'Laundry',
   'Pełny ekran (bez paska i menu Home Assistanta)':'Full screen (no Home Assistant header or sidebar)','Menu Home Assistanta wraca przyciskiem „Pokaż menu HA” w kafelku Pulpit.':'The Home Assistant menu comes back with “Show HA menu” in the Dashboard tile.','Wygaszacz ekranu':'Screensaver','Wyłączony':'Off','{n} s':'{n} s','{n} min':'{n} min','Kula i orbita':'Orb and rings','Stacja i pogoda':'Station and weather','Horyzont':'Horizon','Minimalny':'Minimal','Czarny ekran':'Black screen','Po tym czasie bez dotyku pokazuje się zegar albo czarny ekran. Stuknij, aby wrócić. Dzwonek i alarm też go zamykają.':'After this time without touch, a clock or a black screen appears. Tap to return. The doorbell and alarms close it too.','Pokaż teraz':'Show now','Stuknij, aby wrócić':'Tap to return',
-  'Ukryj nazwy obszarów':'Hide area names','Pokaż nazwy obszarów':'Show area names','Ostatni ruch {t}':'Last motion {t}','Kontakt {t}':'Contact {t}','Wycisz syrenę':'Silence siren','Nie udało się wyciszyć syreny.':'Could not silence the siren.','Milczące czujniki':'Silent sensors','Czujnik na baterii nie zgłosił się ponad {n} godz.':'Battery sensor silent for over {n} h','Czas ciszy czujnika':'Sensor silence threshold','Po tylu godzinach bez kontaktu pojawia się komunikat na Domu.':'After this many hours without contact, a notice appears on Home.','milczący czujnik':'silent sensor','milczące czujniki':'silent sensors','milczących czujników':'silent sensors','ponad {n} godz.':'over {n} h','{n} godz.':'{n} h',
+  'Ukryj nazwy obszarów':'Hide area names','Pokaż nazwy obszarów':'Show area names','Ostatni ruch {t}':'Last motion {t}','Kontakt {t}':'Contact {t}','Wycisz syrenę':'Silence siren','Nie udało się wyciszyć syreny.':'Could not silence the siren.','Milczące czujniki':'Silent sensors','Urządzenie przestało pracować':'Device stopped','Np. pompa albo zamrażarka pobiera prawie 0 W dłużej niż wybrany czas':'E.g. a pump or freezer draws almost 0 W for longer than the chosen time','Nie pracuje':'Not running','Nie pracują':'Not running','Urządzenia, które mają stale pracować':'Devices that should always run','Czujnik mocy z gniazdka albo licznika. Komunikat „Ważne” pojawia się, gdy moc spadnie do około 0 W na dłużej niż czas obok nazwy. Stuknij czas, żeby go zmienić.':'A power sensor from a smart plug or meter. An “Important” notice appears when power drops to about 0 W for longer than the time next to the name. Tap the time to change it.','Czas postoju: {n}':'Stop time: {n}','Czujnik na baterii nie zgłosił się ponad {n} godz.':'Battery sensor silent for over {n} h','Czas ciszy czujnika':'Sensor silence threshold','Po tylu godzinach bez kontaktu pojawia się komunikat na Domu.':'After this many hours without contact, a notice appears on Home.','milczący czujnik':'silent sensor','milczące czujniki':'silent sensors','milczących czujników':'silent sensors','ponad {n} godz.':'over {n} h','{n} godz.':'{n} h',
   'Kolumny na Domu':'Home screen columns','Dotyczy kart „Teraz” i pokoi na szerokim ekranie. Na telefonie zawsze zostają 2 kolumny.':'Applies to “Now” cards and rooms on wide screens. Phones always keep 2 columns.',
   'Wybrane: {n}':'Chosen: {n}','Rodzaje odpadów':'Waste types','Rodzaje z kalendarza koszy pojawiają się same. Brakuje jakiegoś? Wpisz słowo z nazwy terminu i dodaj. Stuknij rodzaj, aby zmienić nazwę, kolor albo ikonę.':'Types from your bin calendar appear by themselves. One missing? Type a word from the event name and add it. Tap a type to change its name, colour or icon.','Dodaj rodzaj':'Add type','Słowo z nazwy terminu, np. Bio':'Word from the event name, e.g. Bio','Słowo kluczowe: {n}':'Keyword: {n}','W kalendarzu: {n}':'In the calendar: {n}','Kolor':'Colour','Nazwa':'Name','Przywróć: {n}':'Reset: {n}','oliwkowy':'olive','turkusowy':'teal','pomarańczowy':'orange','Kosz':'Bin','Worek':'Bag','Liść':'Leaf','Kartka':'Paper','Butelka':'Bottle','Choinka':'Christmas tree','Meble':'Furniture','Elektronika':'Electronics','Ostrzeżenie':'Warning','choinki':'Christmas trees','odpady wielkogabarytowe':'bulky waste','elektroodpady':'electronics','odpady niebezpieczne':'hazardous waste','w zakładce Kalendarz':'in the Calendar tab','Gdzie pokazać kosze':'Where to show bins','Bez osobnej zakładki menu jest krótsze. Karta na Domu zostaje.':'Without a tab of their own the menu is shorter. The Home card stays.','W zakładce Kalendarz':'In the Calendar tab','Osobna zakładka':'Own tab',
   'Komunikaty':'Notices','Komunikaty na Domu':'Notices on Home','Komunikaty Home Assistanta':'Home Assistant notifications','Komunikat Home Assistanta':'Home Assistant notification',
@@ -1891,6 +2055,9 @@ const EN = {
   'Najwięcej: {list}':'Most: {list}','jutro: {l}':'tomorrow: {l}','Dziś brak pylenia':'No pollen in the air today','Brak danych o pyłkach. Open-Meteo podaje je tylko dla Europy i w sezonie pylenia.':'No pollen data. Open-Meteo provides it only for Europe and during the pollen season.',
   'Pyłki z internetu':'Pollen from the internet','Dla zakładki Pogoda, gdy w Home Assistant nie ma integracji z pyłkami (np. DWD). Aura wysyła wtedy przybliżoną lokalizację domu z Home Assistant do Open-Meteo. Tylko Europa, w sezonie pylenia.':'For the Weather tab, when Home Assistant has no pollen integration (e.g. DWD). Aura then sends the approximate home location from Home Assistant to Open-Meteo. Europe only, during the pollen season.',
   'Sieć – pobór (moc)':'Grid – import power','Sieć – oddawanie (moc)':'Grid – export power','Magazyn – rozładowanie (moc)':'Battery – discharge power','Magazyn – ładowanie (moc)':'Battery – charge power','Osobne czujniki: pobór i oddawanie':'Separate sensors: import and export','Dla falowników, które podają pobór i oddawanie (albo ładowanie i rozładowanie) jako dwa dodatnie czujniki. Aura liczy różnicę sama, bez czujników pomocniczych.':'For inverters that report import and export (or charge and discharge) as two positive sensors. Aura works out the difference itself, no helper sensors needed.','Uzbrojone {n}/{m}':'Armed {n}/{m}',
+  'Centrala alarmowa':'Alarm panel','Rozbrój':'Disarm','Własny':'Custom','Zmienione przez: {n}':'Changed by: {n}','Kod wpiszesz w okienku. Aura go nie zapisuje.':'You enter the code in a small window. Aura does not save it.','Centrala alarmowa nie przyjęła polecenia.':'The alarm panel rejected the command.','Uzbrój: {n}':'Arm: {n}','Wpisz kod':'Enter the code','Wyczyść':'Clear','Usuń cyfrę':'Delete digit','Kod nie jest nigdzie zapisywany.':'The code is not saved anywhere.','Centrala alarmowa nie przyjęła polecenia. Sprawdź kod.':'The alarm panel rejected the command. Check the code.',
+  'Chipy':'Chips','Chipy: {n}':'Chips: {n}','Dodaj chip':'Add chip','Ukryj przy 0':'Hide at 0','Powyżej 0: „+” i kolor':'Above 0: “+” and colour','Chipy na kafelku (najwyżej 3)':'Chips on the tile (up to 3)','Chipy pokazują wartość innej encji pod wartością tego kafelka. Bez odczytu znikają.':'Chips show the value of another entity below the value of this tile. They disappear without a reading.',
+  'Odbiory odpadów wśród wydarzeń':'Waste collections in calendar events',
 };
 // języki spoza kodu (i18n/<kod>.json): przy budowaniu w to miejsce trafiają słowniki {nazwa, locale, and, wind, plural,
 // countries, strings}; w src zostaje pusty obiekt. Tekst bez tłumaczenia w danym języku pokazuje się po angielsku.
@@ -1920,13 +2087,15 @@ const alarmCombined = panels => {
   return states.size === 1 ? on[0].state : 'partial';
 };
 // jakość powietrza na zewnątrz: integracje stacji i czujników (nie oczyszczacze w domu)
-const AQ_PLATFORMS = /^(gios|airly|nam|sensor_community|luftdaten|waqi|airvisual|airvisual_pro|openweathermap|accuweather|syngeos|looko2|google_air_quality|airnow|purpleair|iqair|smogtok)$/;
+const AQ_PLATFORMS = /^(gios|airly|nam|sensor_community|luftdaten|waqi|airvisual|airvisual_pro|openweathermap|accuweather|syngeos|looko2|google_air_quality|airnow|purpleair|iqair|smogtok|inpost_air)$/;
 const AQ_KEYS = [['aqi','Indeks'],['pm25','PM2.5'],['pm10','PM10'],['pm1','PM1'],['nitrogen_dioxide','NO₂'],['ozone','O₃'],['sulphur_dioxide','SO₂'],['carbon_monoxide','CO']];
 // progi indeksu jakości powietrza GIOŚ (µg/m³): bardzo dobry | dobry | umiarkowany | dostateczny | zły | bardzo zły
 const AQ_SCALE = {pm25:[13,35,55,75,110],pm10:[20,50,80,110,150],nitrogen_dioxide:[40,100,150,230,400],ozone:[70,120,150,180,240],sulphur_dioxide:[50,100,200,350,500]};
 const AQ_LEVELS = ['Bardzo dobra','Dobra','Umiarkowana','Dostateczna','Zła','Bardzo zła'];
 const AQ_COLORS = ['#3fae7a','#86b84a','#d4a72c','#e0883a','#cf4a3c','#8d2c4f'];
 const AQ_ENUM = {very_good:0,good:1,moderate:2,sufficient:3,bad:4,very_bad:5};
+// europejski indeks jakości powietrza (EAQI, EEA): inna skala — tu „good” to najlepszy poziom
+const AQ_ENUM_EU = {good:0,fair:1,moderate:2,poor:3,very_poor:4,extremely_poor:5};
 // pyłki: poziomy 0–5 (brak … bardzo wysoki), rodzaje rozpoznawane po słowach w id, nazwie i kluczu tłumaczenia (po fold)
 const POLLEN_LEVELS = ['Brak','Bardzo niski','Niski','Średni','Wysoki','Bardzo wysoki'];
 const POLLEN_COLORS = ['#9aa3a8','#86b84a','#b3bf3a','#d4a72c','#e0883a','#cf4a3c'];
@@ -1965,6 +2134,8 @@ const acValueLabels = {auto:'Auto',low:'Niski',medium:'Średni',high:'Wysoki','m
   swing_upper:'Ruch: góra',swing_upper_middle:'Ruch: wyżej',swing_middle:'Ruch: środek',swing_lower_middle:'Ruch: niżej',swing_lower:'Ruch: dół',
   left:'Lewo',left_center:'Lewo-środek',center:'Środek',right_center:'Prawo-środek',right:'Prawo',
   boost:'Turbo',eco:'Eco',comfort:'Komfort',frost:'Przeciwmrozowy',away:'Poza domem',none:'Normalny',sleep:'Sen',home:'W domu',activity:'Aktywność'};
+// presety termostatu (#93, Versatile Thermostat): „boost” to Boost, a „none” wyłącza preset (tryb ręczny), więc nie „Turbo” / „Normalny” jak w klimatyzacji
+const thermoPresetLabels = {boost:'Boost',none:'Ręcznie'};
 const presetGlyph = {none:'clock',eco:'moon',comfort:'sun',boost:'fire',frost:'snow',away:'out',sleep:'moon',home:'home',activity:'spark'};
 const groups = {lights:{label:'Światła',glyph:'light'},covers:{label:'Rolety',glyph:'blinds'}, climate:{label:'Klimat',glyph:'thermo'}, energy:{label:'Energia',glyph:'bolt'}, security:{label:'Ochrona',glyph:'shield'}, bins:{label:'Kosze',glyph:'bin'}, football:{label:'Piłka nożna',glyph:'ball'}, shopping:{label:'Zakupy',glyph:'bullets'}, calendar:{label:'Kalendarz',glyph:'calendar'}};
 const securityClasses = new Set(['door','window','opening','garage_door','lock','moisture','smoke','gas','carbon_monoxide','safety','tamper','motion','occupancy']);
@@ -1991,6 +2162,8 @@ const NOTICE_OFF = ['updates','done_keep','battery','silent'];
 // stan urządzenia AGD w trakcie programu: kasuje zapamiętany koniec poprzedniego
 const NOTICE_RUNNING = /^(run|running|in_use|inuse|washing|drying|rinse|rinsing|spin|spinning|heating|delayedstart|delayed_start|delayed|pause|paused|program_running|active|busy|starting|on)$/;
 const NOTICE_MDI = /^[a-z]+:[a-z0-9-]+$/;
+// #189 „urządzenie przestało pracować”: do tylu W urządzenie uznajemy za stojące, czasy do wyboru (min)
+const STOP_WATTS = 2, STOP_MINUTES = [15,30,60,180,360];
 const NOTICE_ATTRS = ['notices','notifications','messages','warnings','alerts','items','list'];
 // krótki skrót tekstu: klucz ukrycia komunikatu z listy (wraca dopiero, gdy zmieni się jego treść)
 const hashText = s => { let h = 5381; for (const ch of String(s)) h = (h * 33 ^ ch.codePointAt(0)) >>> 0; return h.toString(36); };
@@ -2033,6 +2206,7 @@ const isSocketName = (row,device) => { const t = fold(`${row.name} ${oid(row)}`)
 // włącznik światła nazwany od pomieszczenia („Kuchnia”): rozpoznany po modelu / nazwie urządzenia w HA
 const LIGHT_DEVICE = /light[\s_-]?switch|wall[\s_-]?switch|lichtschalter|wandschalter|wlacznik[\s_-]?swiatla|lacznik[\s_-]?swiatla|lichtschakelaar|dimmer|sciemniacz|dimmschalter/;
 const isLightDevice = (row,device) => Boolean(device) && LIGHT_DEVICE.test(fold(`${device.model || ''} ${device.name || ''} ${device.name_by_user || ''}`)) && !notLight(row) && !SOCKET_NOT.test(fold(`${row.name} ${oid(row)}`));
+const fanDeviceType = row => /purif|oczysz|air|powietrz|core/.test(fold(`${row.name} ${row.id}`)) ? 'purifier' : 'fan';
 const isFanName = row => /(^|[\s_.])fan|wentyl/.test(fold(`${row.name} ${oid(row)}`));
 // ustawienia Aura w Home Assistant (dane użytkownika HA, wspólne dla jego urządzeń):
 // {v:1, entities:{<entity_id>:{…}}, rooms:{<id>:{…}}, cameras:{…}, energy:{…}}; nieznane pola zostają nietknięte
@@ -2056,10 +2230,14 @@ const sameMembers = (a,b) => {
 const ENTITY_REF = /^[a-z0-9_]+\.[a-z0-9_]+(#[a-z0-9_]+)?$/;
 const prim = v => typeof v === 'boolean' || typeof v === 'number' && Number.isFinite(v) || typeof v === 'string' && v.length <= 200;
 const PREF_FIELD = {
+  central_heat:v=>typeof v === 'boolean',
   hidden:v=>typeof v === 'boolean',vehicle:v=>typeof v === 'boolean',readonly:v=>typeof v === 'boolean',confirm:v=>typeof v === 'boolean',presets:v=>Array.isArray(v) && v.length <= 4 && v.every(n=>Number.isInteger(n) && n >= 0 && n <= 100),nosec:v=>typeof v === 'boolean',nolamp:v=>typeof v === 'boolean',batmute:v=>typeof v === 'boolean',power:v=>typeof v === 'string' && ENTITY_REF.test(v),icon:v=>typeof v === 'string' && DEVICE_ICONS.some(([g])=>g === v),name:v=>typeof v === 'string' && v.trim().length > 0 && v.length <= 60,
-  kind:v=>['shade','awning','window','gate','door','damper','other','light','fan','socket','tv','soundbar','speaker','radio','receiver'].includes(v),room:v=>typeof v === 'string' && v.length > 0 && v.length <= 64,
+  media_audio:v=>typeof v === 'string' && /^media_player\.[a-z0-9_]+$/.test(v),kind:v=>['shade','awning','window','gate','door','damper','other','light','fan','socket','tv','soundbar','speaker','radio','receiver'].includes(v),room:v=>typeof v === 'string' && v.length > 0 && v.length <= 64,
   temperature:v=>typeof v === 'string' && ENTITY_REF.test(v),humidity:v=>typeof v === 'string' && ENTITY_REF.test(v),
   pos:v=>Number.isInteger(v) && v >= 0 && v < 1000,
+  // #188: dodatkowe chipy na dodanym kafelku: najwyżej 3, {e: encja, zero: ukryj przy 0, warn: „+” i ciepły kolor powyżej 0}
+  chips:v=>Array.isArray(v) && v.length <= 3 && v.every(c=>isObj(c) && typeof c.e === 'string' && ENTITY_REF.test(c.e) && !c.e.includes('#')
+    && Object.entries(c).every(([k,x])=>k === 'e' || ['zero','warn'].includes(k) && typeof x === 'boolean')),
 };
 const cleanFields = (o,keys) => {
   if (!isObj(o)) return undefined;
@@ -2079,39 +2257,166 @@ const ownIcon = v => OWN_ICON_MDI.test(v || '') ? `<ha-icon icon="${escapeHTML(v
 // picture on top of an own tab: one of the Aura tab pictures, none, or an own picture from the HA `www` folder
 const OWN_HEROES = ['rooms','climate','heating','covers','media','calendar','energy','security','persons','bins','football','settings'];
 const ownHeroOk = v => v === 'none' || OWN_HEROES.includes(v) || typeof v === 'string' && v.length <= 140 && OWN_ICON_IMG.test(v) && !v.includes('..');
-const OWN_GROUPS = [['lights','Światła','light'],['switches','Przełączniki','power'],['covers','Rolety i bramy','blinds'],['climate','','thermo'],['media','Multimedia','film'],['scenes','Sceny i skrypty','play'],['sensors','Czujniki','sensor'],['cameras','Kamery','shield'],['other','Inne','device']];
+const OWN_HERO_TEXT_MODES = {auto:'Automatycznie',custom:'Własny tekst',none:'Bez tekstu'};
+const ownHeroTextModeOk = v => typeof v === 'string' && Object.hasOwn(OWN_HERO_TEXT_MODES,v);
+const OWN_HERO_TEXT_MAX = 80;
+const OWN_GROUPS = [['lights','Światła','light'],['switches','Przełączniki','power'],['fans','Wentylatory','fan'],['covers','Rolety i bramy','blinds'],['climate','','thermo'],['media','Multimedia','film'],['scenes','Sceny i skrypty','play'],['sensors','Czujniki','sensor'],['cameras','Kamery','shield'],['other','Inne','device']];
 const TAB_CUSTOM_KEYS = ['home','rooms','climate','covers','heating','media','weather','calendar','energy','security','persons','bins','f1','football',...OWN_TABS];
 const SECTION_TABS = ['rooms','climate','covers','media','security'];
+const MAX_SECTION_KEYS = 120;
 const tabKeyOk = k => TAB_CUSTOM_KEYS.includes(k) || /^room:[^\u0000-\u001f]{1,64}$/.test(k);
 // one own tab: name, icon, picture on top and its tiles. Fields this version does not know are kept (small values only),
 // so a newer Aura can add settings without an older one dropping them
 const cleanOwnTab = t => {
   if (!isObj(t)) return undefined;
   const e = {};
-  for (const [k,v] of Object.entries(t).slice(0,30)) if (!['name','icon','hero','tiles','__proto__','constructor','prototype'].includes(k) && JSON.stringify(v ?? null).length <= 2000) e[k] = v;
+  for (const [k,v] of Object.entries(t).slice(0,30)) if (!['name','icon','hero','hero_text_mode','hero_text','tiles','__proto__','constructor','prototype'].includes(k) && JSON.stringify(v ?? null).length <= 2000) e[k] = v;
   // an icon this version does not know (e.g. added by a newer Aura) is kept and drawn as the default icon
   e.icon = ownIconOk(t.icon) || typeof t.icon === 'string' && /^[a-z0-9_:-]{1,60}$/.test(t.icon) ? t.icon : 'spark';
   if (typeof t.name === 'string' && t.name.trim() && t.name.length <= 24 && !/[\u0000-\u001f]/.test(t.name)) e.name = t.name.trim();
   if (ownHeroOk(t.hero)) e.hero = t.hero;
-  const tiles = cleanTabTileEntry(t.tiles);
+  if (ownHeroTextModeOk(t.hero_text_mode)) e.hero_text_mode = t.hero_text_mode;
+  if (typeof t.hero_text === 'string') e.hero_text = t.hero_text.replace(/[\u0000-\u001f\u007f]+/g,' ').trim().slice(0,OWN_HERO_TEXT_MAX).replace(/[\uD800-\uDBFF]$/u,'').trimEnd();
+  const tiles = cleanTabTileEntry(t.tiles,false,true);
   if (tiles) e.tiles = tiles;
   return e;
 };
 // bundle45 test builds kept own tabs in ui.own_tabs / ui.tab_tiles: still readable, moved to `own` on load
 const cleanOwnTabs = v => isObj(v) ? Object.fromEntries(OWN_TABS.filter(k=>isObj(v[k])).map(k=>[k,v[k]])) : undefined;
-const cleanTabTileEntry = o => {
+const sepNameOk = v => typeof v === 'string' && v.trim().length > 0 && v.length <= 40 && !/[\u0000-\u001f]/.test(v);
+const securityActionId = id => typeof id === 'string' && /^(?:button|input_button)\.[a-z0-9_]+$/.test(id);
+const securityActionIcon = v => typeof v === 'string' && v.length <= 140 && (OWN_ICON_MDI.test(v) || DEVICE_ICONS.some(([g])=>g === v));
+// #217: a type ships with both its options cleaner and renderer. Until then its data is inert.
+const specialId = id => typeof id === 'string' && /^t[0-9a-f]{32}$/.test(id);
+// Only complete built-in types with an editor are offered by the Add tile picker.
+// Parcel detection, grouping and presentation adapted from deku-m/aura-domu (fcbce49, d3f2a29).
+const PARCEL_STATUS = ['problem','returning','out_for_delivery','at_pickup_point','in_transit','registered','unknown','delivered'];
+const PARCEL_LABEL = {problem:'Problem z przesyłką',returning:'Wraca do nadawcy',out_for_delivery:'W doręczeniu',at_pickup_point:'Do odbioru',in_transit:'W drodze',registered:'Nadana',unknown:'Status nieznany',delivered:'Doręczona'};
+const PARCEL_GROUPS = [['attention','Wymaga uwagi','bell',['problem','returning']],['today','Dziś w doręczeniu','parcel',['out_for_delivery']],['pickup','Do odbioru','pin',['at_pickup_point']],['way','W drodze','parcel',['in_transit','registered','unknown']]];
+// rola czujnika z rejestru: Parcel Aggregator `incoming`, przewoźnicy `incoming_parcels` (końcówka `_parcels` odcinana)
+const PARCEL_ROLE = {incoming:'in',awaiting_pickup:'in',en_route_to_pickup_point:'in',delivered:'done',outgoing:'out',outgoing_delivered:'outdone'};
+const PARCEL_ROLE_ID = /_(incoming|delivered|outgoing|outgoing_delivered|awaiting_pickup|en_route_to_pickup_point)(?:_parcels)?$/;
+// Departure readings and ordering adapted from Shaurya-XD's #195 (d263b0d).
+const TRANSPORT_FIELDS = {departure:'Najbliższe odjazdy',delay:'Opóźnienie',leave_at:'Wyjdź o',travel_time:'Czas podróży',changes:'Przesiadki',disruption:'Czujnik zakłóceń'};
+const DEPARTURE_LIMIT = 6;
+const transportDomain = key => key === 'disruption' ? 'binary_sensor' : 'sensor';
+function specialTileTypes() {
+  const title = T('Odjazdy');
+  const defaults = {name:'',departure:[],delay:'',leave_at:'',travel_time:'',changes:'',disruption:''};
+  return [{
+    type:'parcels',
+    clean(o) {
+      if (Object.keys(o).some(k=>k !== 'entities') || !Array.isArray(o.entities) || o.entities.length > 10 ||
+          !o.entities.every(id=>typeof id === 'string' && /^sensor\.[a-z0-9_]+$/.test(id))) return null;
+      return {entities:[...new Set(o.entities)]};
+    },
+    label:()=>T('Paczki'),
+    render({entities},ctx) { return {wide:true,html:this.parcelTile(entities,ctx.editing)}; },
+    editor:{
+      title:T('Paczki'),defaults:{entities:[]},
+      available:card=>card.getModel().rows.some(r=>card.parcelSource(r)),
+      render:(draft,pick)=>pick('entities'),
+      picker:(field,draft,card)=>field === 'entities' ? {title:T('Czujniki'),accept:row=>card.parcelSource(row),max:10,empty:T('Automatycznie')} : null
+    }
+  },{
+    type:'departures',
+    clean(o) {
+      if (Object.keys(o).some(k=>!Object.hasOwn(defaults,k)) || !Array.isArray(o.departure) ||
+          !o.departure.length || o.departure.length > DEPARTURE_LIMIT) return null;
+      const out = {...defaults,...o};
+      if (typeof out.name !== 'string' || out.name.length > 120) return null;
+      out.name = out.name.trim();
+      for (const key of Object.keys(TRANSPORT_FIELDS)) {
+        const ids = key === 'departure' ? out.departure : out[key] === '' ? [] : [out[key]];
+        if (ids.some(id=>typeof id !== 'string' || !ENTITY_REF.test(id) || id.includes('#') || !id.startsWith(transportDomain(key) + '.'))) return null;
+      }
+      out.departure = [...new Set(out.departure)];
+      return out;
+    },
+    label:o=>o.name || title,
+    render(o) { return {html:this.departureTile(o)}; },
+    editor:{
+      title,defaults,
+      available:card=>card.getModel().rows.some(r=>r.domain === 'sensor' && !r.hidden),
+      render:(draft,pick)=>`<label class="note-line">${escapeHTML(T('Nazwa połączenia'))}<input class="ed-input" name="name" maxlength="120" value="${escapeHTML(draft.name)}"></label>` +
+        Object.keys(TRANSPORT_FIELDS).map(pick).join(''),
+      picker:field=>Object.hasOwn(TRANSPORT_FIELDS,field) ? {
+        title:T(TRANSPORT_FIELDS[field]),max:DEPARTURE_LIMIT,accept:r=>r.domain === transportDomain(field)
+      } : null
+    }
+  }];
+}
+function specialTileType(type) {
+  return specialTileTypes().find(def=>def.type === type);
+}
+const cleanSpecialTile = raw => {
+  if (!isObj(raw) || typeof raw.type !== 'string' || !/^[a-z][a-z0-9_-]{0,47}$/.test(raw.type) ||
+      !isObj(raw.options) || Object.keys(raw).some(k=>k !== 'type' && k !== 'options')) return null;
+  const valid = (v,depth) => {
+    if (v === null || typeof v === 'boolean' || Number.isFinite(v)) return true;
+    if (typeof v === 'string') return v.length <= 4096;
+    if (depth >= 6 || typeof v !== 'object') return false;
+    return Object.entries(v).every(([k,x])=>!['__proto__','constructor','prototype'].includes(k) && valid(x,depth + 1));
+  };
+  if (!valid(raw.options,0)) return null;
+  const json = JSON.stringify(raw.options);
+  if (json.length > 4096) return null;
+  const def = specialTileType(raw.type), copy = JSON.parse(json);
+  const options = def ? def.clean(copy) : copy;
+  if (!isObj(options) || (def && (!valid(options,0) || JSON.stringify(options).length > 4096))) return null;
+  return {type:raw.type,options};
+};
+const newSpecialId = tiles => {
+  if (!globalThis.crypto?.getRandomValues) return null;
+  for (let n = 0; n < 8; n++) {
+    const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
+    const id = 't' + Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+    if (!Object.hasOwn(tiles,id)) return id;
+  }
+  return null;
+};
+const cleanTabTileEntry = (o,security = false,own = false) => {
   if (!isObj(o)) return undefined;
   const out = {};
   const strs = (list,max,ok) => Array.isArray(list) ? [...new Set(list.filter(ok))].slice(0,max) : [];
   const itemOk = x => typeof x === 'string' && x.length > 0 && x.length <= 120 && !/[\u0000-\u001f]/.test(x);
   const order = strs(o.order,80,itemOk), hide = strs(o.hide,80,itemOk), show = strs(o.show,40,itemOk);
   const add = strs(o.add,30,x=>typeof x === 'string' && /^[a-z0-9_]+\.[a-z0-9_]+$/.test(x));
+  if (own) {
+    const special = {};
+    let count = add.length;
+    if (isObj(o.special)) for (const [id,raw] of Object.entries(o.special)) {
+      if (count >= 30) break;
+      const item = specialId(id) && cleanSpecialTile(raw);
+      if (item) { special[id] = item; count++; }
+    }
+    if (count > add.length) out.special = special;
+    for (const list of [order,hide,show]) for (let i = list.length - 1; i >= 0; i--) {
+      if (list[i].startsWith('tile:') && !Object.hasOwn(special,list[i].slice(5))) list.splice(i,1);
+    }
+  }
   if (order.length) out.order = order;
   if (hide.length) out.hide = hide;
   if (show.length) out.show = show;
   if (add.length) out.add = add;
+  if (security && isObj(o.actions)) {
+    const actions = {};
+    for (const id of add) {
+      const item = o.actions[id];
+      if (!securityActionId(id) || !isObj(item)) continue;
+      const name = typeof item.name === 'string' ? item.name.trim().slice(0,60) : '';
+      actions[id] = {...(name ? {name} : {}),...(securityActionIcon(item.icon) ? {icon:item.icon} : {}),...(item.confirm === true ? {confirm:true} : {})};
+    }
+    if (Object.keys(actions).length) out.actions = actions;
+  }
   if (o.noarea === true) out.noarea = true;
   if (o.noforecast === true) out.noforecast = true;
+  // #191: own headers on a custom tab, {id:'s1',name}; their place is the `sep:s1` entry in order
+  if (Array.isArray(o.sep)) {
+    const sep = [];
+    for (const x of o.sep) if (isObj(x) && typeof x.id === 'string' && /^s\d{1,3}$/.test(x.id) && !sep.some(y=>y.id === x.id) && sepNameOk(x.name)) sep.push({id:x.id,name:x.name.trim()});
+    if (sep.length) out.sep = sep.slice(0,20);
+  }
   return Object.keys(out).length ? out : undefined;
 };
 const cleanTabTiles = v => {
@@ -2119,34 +2424,49 @@ const cleanTabTiles = v => {
   const out = {};
   for (const [k,val] of Object.entries(v)) {
     if (!tabKeyOk(k)) continue;
-    const c = cleanTabTileEntry(val);
+    const c = cleanTabTileEntry(val,k === 'security');
     if (c) { out[k] = c; if (Object.keys(out).length >= 60) break; }
   }
   return Object.keys(out).length ? out : undefined;
 };
+const personDevicePref = id => `person_device:${id}`;
+const personDeviceIdOk = v => typeof v === 'string' && /^(?:device:[a-zA-Z0-9_-]{1,128}|device_tracker\.[a-z0-9_]{1,255})$/.test(v);
+const personLocationAttrs = a => isObj(a) && ('Thoroughfare' in a || 'Locality' in a);
+const personTrackerBatteryValue = (a,strict = false) => {
+  const raw = a?.battery_level ?? a?.battery;
+  if (strict && typeof raw !== 'number' && !(typeof raw === 'string' && raw.trim())) return null;
+  const v = Number(raw);
+  return Number.isFinite(v) && raw !== '' ? Math.round(v) : null;
+};
 const PREF_CLEAN = {
-  entities:(id,v)=>/^[a-z0-9_]+\.[a-z0-9_]+$/.test(id) ? cleanFields(v,['hidden','vehicle','name','kind','room','readonly','confirm','presets','nosec','power','icon','batmute','nolamp']) : undefined,
+  entities:(id,v)=>/^[a-z0-9_]+\.[a-z0-9_]+$/.test(id) ? cleanFields(v,['hidden','vehicle','name','kind','room','readonly','confirm','presets','nosec','power','icon','batmute','nolamp','central_heat','chips','media_audio']) : undefined,
   rooms:(id,v)=>id.length <= 64 ? cleanFields(v,['temperature','humidity','pos','hidden']) : undefined,
   cameras:(id,v)=>id.length <= 300 && typeof v === 'string' && /^camera\.[a-z0-9_]+$/.test(v) ? v : undefined,
-  energy:(id,v)=>['grid_power','solar_power','battery_power','battery_soc','home_power','usage_energy','invert',...SPLIT_POWER_KEYS].includes(id) ? (refList(v) ? v : undefined)
+  energy:(id,v)=>['grid_power','solar_power','battery_power','battery_soc','home_power','usage_energy','flow_devices','invert',...SPLIT_POWER_KEYS].includes(id) ? (refList(v) ? v : undefined)
+    : id.startsWith('peak_') && Object.hasOwn(PEAK_KEYS,id.slice(5)) ? (peakRef(v,id.slice(5)) || undefined)
+    : id.startsWith('peak_') && Object.hasOwn(PEAK_FIELDS,id.slice(5)) ? (PEAK_FIELDS[id.slice(5)].valid(v) ? v : undefined)
     : id === 'ev' ? (v === false ? v : Array.isArray(v) && v.length <= 10 && v.every(x=>isObj(x) && ['soc','power','range','charging'].every(k=>x[k] == null || typeof x[k] === 'string' && ENTITY_REF.test(x[k])) && (x.name == null || typeof x.name === 'string' && x.name.length <= 60)) ? v : undefined)
     : prim(v) ? v : undefined,
   // ustawienia z menu zamiast YAML: domownicy, kalendarze, kosze, czujnik na zewnątrz, pokoje na Domu, szybkie akcje
-  ui:(id,v)=>['people','pets','calendars','quick','todo_lists','notice_entities'].includes(id) || id === 'bins_calendar' && Array.isArray(v) ? (Array.isArray(v) && v.length <= 30 && v.every(x=>typeof x === 'string' && ENTITY_REF.test(x)) ? v : undefined)
+  ui:(id,v)=>['people','pets','calendars','quick','todo_lists','notice_entities','stop_devices'].includes(id) || id === 'bins_calendar' && Array.isArray(v) ? (Array.isArray(v) && v.length <= 30 && v.every(x=>typeof x === 'string' && ENTITY_REF.test(x)) ? v : undefined)
     : id === 'home_rooms' ? (Array.isArray(v) && v.length <= 60 && v.every(x=>typeof x === 'string' && x.length <= 64) ? v : undefined)
-    : ['bins_calendar','outdoor_temp','energy_tile','greeting_entity'].includes(id) ? (typeof v === 'string' && ENTITY_REF.test(v) ? v : undefined)
+    : ['bins_calendar','outdoor_temp','energy_tile','greeting_entity','weather_entity'].includes(id) ? (typeof v === 'string' && ENTITY_REF.test(v) ? v : undefined)
     : id === 'quick_icons' ? (isObj(v) && Object.keys(v).length <= 30 && Object.entries(v).every(([k,g])=>ENTITY_REF.test(k) && QUICK_ICONS.some(([x])=>x === g)) ? v : undefined)
     : id === 'cal_hide' ? (typeof v === 'string' && v.length <= 200 ? v : undefined)
+    : id === 'bins_in_events' ? (typeof v === 'boolean' ? v : undefined)
     : id === 'heat_pump' ? (['on','off'].includes(v) ? v : undefined)
     : id.startsWith('heat_pump_') ? (HP_KEYS.includes(id.slice(10)) && typeof v === 'string' && (v === 'none' || ENTITY_REF.test(v) && !v.includes('#')) ? v : undefined)
+    : id.startsWith('person_device:') ? (/^person_device:person\.[a-z0-9_]{1,255}$/.test(id) && personDeviceIdOk(v) ? v : undefined)
     : id === 'notice_sev' ? (isObj(v) && Object.keys(v).length <= 30 && Object.entries(v).every(([k,x])=>ENTITY_REF.test(k) && ['info','warn','alert'].includes(x)) ? v : undefined)
     : id === 'notice_seen' ? (Array.isArray(v) && v.length <= 40 && v.every(x=>typeof x === 'string' && x.length <= 200) ? v : undefined)
     : id === 'silent_hours' ? ([12,24,48].includes(v) ? v : undefined)
+    : id === 'stopped_min' ? (isObj(v) && Object.keys(v).length <= 30 && Object.entries(v).every(([k,x])=>ENTITY_REF.test(k) && STOP_MINUTES.includes(x)) ? v : undefined)
     : id === 'notice_done_min' ? ([0,15,30,60].includes(v) ? v : undefined)
     : id === 'heat_hide' || id === 'heat_show' ? (Array.isArray(v) && v.every(x=>HEAT_TILES.includes(x)) ? [...new Set(v)] : undefined)
     : id === 'bins_today_until' ? (v === 'all' || typeof v === 'string' && /^([01]?\d|2[0-3]):[0-5]\d$/.test(v) ? v : undefined)
     : id === 'bin_kinds' ? cleanBinKinds(v)
-    : id.startsWith('sections_') && SECTION_TABS.includes(id.slice(9)) ? (Array.isArray(v) && v.length && v.length <= 120 && v.every(k=>typeof k === 'string' && k.length && k.length <= 160 && !/[\u0000-\u001f]/.test(k)) ? [...new Set(v)] : undefined)
+    : id === 'bin_hidden' ? (Array.isArray(v) && v.length ? [...new Set(v.filter(x=>typeof x === 'string' && x.trim() && x.length <= 512))].slice(0,120) : undefined)
+    : id.startsWith('sections_') && SECTION_TABS.includes(id.slice(9)) ? (Array.isArray(v) && v.length && v.length <= MAX_SECTION_KEYS && v.every(k=>typeof k === 'string' && k.length && k.length <= 160 && !/[\u0000-\u001f]/.test(k)) ? [...new Set(v)] : undefined)
     : id === 'tab_tiles' ? cleanTabTiles(v)
     : id === 'own_tabs' ? cleanOwnTabs(v)
     : id === 'tab_names' ? (isObj(v) && Object.entries(v).every(([k,n])=>Object.hasOwn(tabNames,k) && typeof n === 'string' && n.trim() && n.length <= 24) ? v : undefined)
@@ -2155,6 +2475,8 @@ const PREF_CLEAN = {
 };
 const normPrefs = value => {
   const out = isObj(value) ? {...value} : {};
+  delete out.screen; // lokalna część kopii nigdy nie trafia do konta HA
+  delete out.screenComplete;
   out.v = Number(out.v) > 1 ? Number(out.v) : 1;
   for (const k of PREF_SECTIONS) {
     const src = isObj(out[k]) ? out[k] : {}, sec = {};
@@ -2207,6 +2529,23 @@ const roomRange = (state,attrs) => {
 // adres obrazka z HA (entity_picture): tylko ścieżka względna HA albo http(s); inne schematy (javascript:, data:…) — bez obrazka
 const safePic = url => { const u = String(url || '').trim(); return /^\/(?!\/)/.test(u) || /^https?:\/\//i.test(u) ? u : ''; };
 // sekcje, których wpisy są obiektami: zmiany śledzone pole po polu (nazwa i ukrycie z dwóch urządzeń nie kolidują)
+const SPECIAL_TILE_CREATION_ENABLED = false;
+const samePref = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+const specialLayouts = prefs => OWN_TABS.map(tab=>{
+  const tiles = prefs?.own?.[tab]?.tiles;
+  return isObj(tiles?.special) && Object.keys(tiles.special).length ? tiles : null;
+});
+const ownTabChange = (current,before,after) => {
+  if (samePref(current,before) || samePref(current,after)) return {tab:after};
+  if (![current,before,after].every(isObj)) return {conflict:true};
+  const tab = {...current};
+  for (const key of new Set([...Object.keys(before),...Object.keys(after)])) {
+    if (samePref(before[key],after[key])) continue;
+    if (!samePref(current[key],before[key]) && !samePref(current[key],after[key])) return {conflict:true};
+    if (Object.hasOwn(after,key)) tab[key] = after[key]; else delete tab[key];
+  }
+  return {tab};
+};
 const FIELD_SECTIONS = ['entities','rooms'];
 const prefsCount = p => PREF_SECTIONS.reduce((n,k)=>n + Object.keys(p?.[k] || {}).length,0);
 // pojazdy: integracje samochodowe i producenci aut; encje auta nie trafiają do pokoi, rolet, ochrony ani temperatury domu
@@ -2268,33 +2607,84 @@ const ENERGY_SUFFIX = /[\s_·:\-–—]+(energy|energia|energie|energi|énergie|
 const energyLabel = text => { const t = String(text ?? '').replace(ENERGY_SUFFIX,'').trim(); return t || String(text ?? ''); };
 const GENERIC_NAME = /^(energy|energia|power|moc|consumption|zuzycie|motion|ruch|occupancy|obecnosc|presence|temperature|temperatura|humidity|wilgotnosc|battery|bateria|illuminance|voltage|napiecie|current|natezenie|signal|sygnal|contact|kontakt|door|drzwi|window|okno|switch|przelacznik|light|swiatlo|status|state|stan|sensor|czujnik)( \d+)?$/;
 const fold = value => String(value ?? '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l');
+const batteryLabels = new Set([EN,...Object.values(I18N).map(l=>l.strings)].flatMap(t=>{
+  const name = t?.Bateria, status = t?.Stan;
+  return name && status ? [fold(name),fold(name + status),fold(name + ' ' + status)] : name ? [fold(name)] : [];
+}));
 const available = row => row && !['unknown','unavailable'].includes(row.state);
 const securityReading = (row, closed, opened) => !row || row.state === 'unavailable' ? 'unavailable'
   : row.state === closed ? 'closed' : opened.includes(row.state) ? 'open' : 'unknown';
-const openingReading = row => securityReading(row,'off',['on']);
-const entranceReading = row => row?.domain === 'lock' ? securityReading(row,'locked',['unlocked','open','opening','jammed'])
+const openingReading = row => row?.domain === 'cover' ? securityReading(row,'closed',['open','opening']) : securityReading(row,'off',['on']);
+const entranceReading = row => row?.domain === 'lock' ? securityReading(row,'locked',['unlocked','open','opening'])
   : row?.domain === 'binary_sensor' ? openingReading(row) : securityReading(row,'closed',['open','opening']);
+const incompleteSecurityReading = reading => reading === 'unknown' || reading === 'unavailable';
+const securityLock = row => row?.domain === 'lock' || row?.domain === 'binary_sensor' && row.attrs.device_class === 'lock';
+const unlockedReading = row => securityLock(row) && (row.domain === 'binary_sensor' || row.state === 'unlocked');
+const entranceWarning = rows => rows.every(unlockedReading) ? 'Odryglowane' : 'Otwarte';
+const entranceClosed = rows => rows.every(securityLock) ? 'Zaryglowane' : 'Zamknięte';
+const openingGroup = rows => {
+  const classes = new Set(rows.filter(Boolean).map(row=>{
+    const kind = row.attrs.device_class;
+    return kind === 'garage_door' || row.domain === 'cover' && kind === 'garage' ? 'door' : kind;
+  }));
+  if (classes.size === 1 && classes.has('door')) return 'Czujniki drzwi';
+  if (classes.size === 1 && classes.has('window')) return 'Okna';
+  if (classes.size === 2 && classes.has('door') && classes.has('window')) return 'Drzwi i okna';
+  return 'Czujniki';
+};
+const openingSummary = (rows,missing,open = '') => {
+  const group = openingGroup(rows);
+  if (open) return `${T(group)} · ${T('Otwarte')}: ${open}`;
+  if (group === 'Okna') return T(missing ? 'Brak odczytu okien' : 'Okna zamknięte');
+  return `${T(group)} · ${T(missing ? 'Brak odczytu' : 'Zamknięte')}`;
+};
+const securityStatus = ({alert,open,unsecured,missing,guard,alarm,entrances,fallback}) => {
+  if (alert) return T('Alarm!');
+  if (open) return T('Otwarte');
+  if (unsecured.length) return T(entranceWarning(unsecured));
+  if (missing) return T('Niepełne dane');
+  return guard || alarm || (entrances.length ? T(entranceClosed(entrances)) : fallback);
+};
 // liczba z jednostką (zero bez minusa: „-0 kWh” przy zerowym poborze wygląda jak błąd); jednostka pochodzi z atrybutów HA, więc usuwamy z niej znaki HTML
 // (wynik i tak trafia do HTML przez escapeHTML — to dodatkowe zabezpieczenie)
 const format = (value, unit = '') => { const u = String(unit ?? '').replace(/[<>&"'`]/g,''); return value == null || value === '' || !Number.isFinite(Number(value)) ? '—' : `${number.format(Number(value)).replace(/^[-−‑](?=0(?:D0+)?$)/,'')}${u ? (u === '°' ? '' : ' ') + u : ''}`; };
 const PRINTER3D_RE = /drukark.*3d|druk[ _-]*3d|3d[ _-]+print|bambu|prusa|creality|voron|ender|anycubic|elegoo|klipper/;
 const ICON_ART = {light:'light',thermo:'climate',fire:'gas',water:'water',bolt:'energy',power:'plug',plug:'plug',battery:'battery',fan:'fan',wind:'fan',tv:'media',speaker:'media',film:'media',car:'car',lock:'shield',shield:'shield',door:'shield',blinds:'blinds',sun:'weather',rain:'weather',weather:'weather',bin:'bins'};
+// wzorce wspólne dla ikony (roomIcon) i tła kafelka pokoju (roomTileArtStyles) w obsługiwanych językach
+const ROOM_GARAGE_RE = /garaz|garag|garaj|carport|stellplatz|гараж|γκαραζ|โรงรถ/;
+const ROOM_WC_RE = /toalet|toilet|\bwc\b|\baseo\b|туалет|τουαλετα|สุขา/;
+const ROOM_DINING_RE = /jadal|dining|esszimmer|essbereich|essplatz|speisezimmer|eetkamer|eethoek|salle a manger|coin repas|comedor|sala da pranzo|tinello|sala de jantar|jidelna|jedalen|spisestue|spiseplads|matrum|matsal|matplats|etkezo|τραπεζαρια|столов|ห้องอาหาร|ห้องรับประทานอาหาร/;
+const ROOM_FRONT_RE = /front[ _-]+door|drzwi wejsci|wejscie|haustur|eingangstur|voordeur|porte d'entree/;
+const ROOM_KIDS_RE = /dziec|kid|child|nursery|kinder|bawialn|playroom|spielzimmer|speelkamer|babykamer|chambre d'enfants?|salle de jeux|cuarto de ninos|habitacion infantil|sala de juegos|cameretta|stanza dei bambini|quarto das? criancas|quarto infantil|camera copiilor|camera de joaca|detsk[ay]|herna\b|b[oø]rnev[aæ]relse|legerum|barnrum|lekrum|gyerekszoba|jatszoszoba|παιδικ|детск|игров|ห้องเด็ก/;
+const ROOM_BALCONY_RE = /balkon|balcon|taras|terras|terrace|terraz|terraco|patio|loggia|veranda|varanda|erkely|\baltan\b|балкон|террас|μπαλκονι|βεραντα|ระเบียง/;
+const ROOM_ENTRY_RE = /przedpok|korytar|korridor|\b(?:entry|entryway|hall|hallway|foyer|porch|vestibule|corridor)\b|\b(?:haus|vor)?flur\b|\bdiele\b|windfang|vorraum|eingang|\bhal\b|\bhol\b|\bgang\b|entree|\bentre\b|portaal|inkom|couloir|pasillo|recibidor|vestibulo|entrada|zaguan|ingresso|corridoio|entrata|disimpegno|corredor|coridor|intrare|antreu|predsin|chodba|\bvstup|zadver|indgang|forstue|forstuga|farstu|eloszoba|folyoso|bejarat|διαδρομος|εισοδος|χωλ|прихож|коридор|холл|тамбур|โถง|ทางเดิน/;
+const ROOM_YARD_RE = /ogrod|garden|backyard|outside|outdoor|garten|au(?:ss|ß)en|\btuin\b|achtertuin|voortuin|buiten|jardin|jardim|giardino|exterieur|exterior|gradina|\bcurte\b|zahrad|tradgard|uteplats|udend[oø]rs|baghave|forhave|\bkert\b|udvar|(?:^|[\s,._-])(?:сад|двор)(?:$|[\s,._-])|κηπος|αυλη|สวน/;
 const roomTileArtStyles = [
   [PRINTER3D_RE,'printer3d'],
   [/koci|kocia|kuwet|cat[ _-]+(?:corner|zone|room)|litter/,'catCorner'],
-  [/garaz|garage/,'garage'],
-  [/toalet|toilet|\bwc\b/,'wc'],
-  [/jadal|dining/,'dining'],
-  [/front[ _-]+door|drzwi wejsci|wejscie/,'front'],
+  [ROOM_GARAGE_RE,'garage'],
+  [ROOM_WC_RE,'wc'],
+  [ROOM_DINING_RE,'dining'],
+  [ROOM_FRONT_RE,'front'],
   [/biur|gabinet|office|study|arbeitszimmer|kantoor|ufficio|bureau/,'office'],
-  [/dziec|kid|child|nursery|kinder|bawialn|playroom/,'kids'],
-  [/balkon|balcon|taras|terrace|patio|loggia/,'balcony'],
+  [ROOM_KIDS_RE,'kids'],
+  [ROOM_BALCONY_RE,'balcony'],
   [/kotlown|boiler|heizungsraum|techniczn|maszynown/,'boiler'],
   [/strych|poddasz|attic|loft|dachboden|zolder/,'attic'],
   [/silown|gym|fitness/,'gym'],
-  [/przedpok|korytarz|\b(?:entry|hall|hallway)\b/,'entry'],
+  [ROOM_ENTRY_RE,'entry'],
   [/piwnic|basement|cellar/,'stairs'],
-  [/ogrod|garden|backyard|outside/,'yard'],
+  [ROOM_YARD_RE,'yard'],
+];
+const roomIconStyles = [
+  [[/salon|living|lounge|family|wohnzimmer|wohnstube|wohnraum|wohnbereich|woonkamer|huiskamer|zitkamer|leefruimte|sejour|salotto|soggiorno|sufragerie|obyvak|obyvac|dagligstue|opholdsstue|\bstuen?\b|vardagsrum|allrum|sallskapsrum|nappali|sala\s+(?:de\s+)?estar|sala\s+de\s+zi|camera\s+de\s+zi|\bsala\b(?!\s+(?:da\s+pranzo|de\s+(?:jantar|juegos|cine)|zabaw|gier|gimnast|kinow))|σαλονι|καθιστικο|гостин|(?:^|[\s,._-])зал(?:$|[\s,._-])|ห้องนั่งเล่น|ห้องรับแขก/],'sofa'],
+  [[/\b(?:wohn|einbau)?kuch|\b(?:wohn|einbau)?kuech|kitchen|\bkeuken|cuisine|cocina|cucina|cozinha|bucatarie|k[oø]kken|\bkok(?:et)?\b|\bkonyha|κουζινα|кухн|ห้องครัว|ครัว/,ROOM_DINING_RE],'kitchen'],
+  [[/sypial|bed|schlafzimmer|schlafraum|slaapkamer|ouderslaapkamer|chambre|dormitorio|alcoba|camera da letto|camera matrimoniale|quarto|dormitor|loznice|spalna|sovev[aæ]relse|sovekammer|sovrum|haloszoba|υπνοδωματιο|κρεβατοκαμαρα|спальн|ห้องนอน/,ROOM_KIDS_RE],'bed'],
+  [[/lazien|bath|badezimmer|(?:gaste|dusch|voll|haupt)bad\b|\bbad\b|badkamer|badrum|badev[aæ]relse|dusch|douche|doccia|ducha|salle de bains?|salle d'eau|\bbano\b|bagno|banho|banheiro|\bbaie\b|koupelna|kupelna|sprch|furdoszoba|μπανιο|ντους|ванн|санузел|душев|ห้องน้ำ|ห้องอาบน้ำ/,ROOM_WC_RE],'bath'],
+  [[/pral|laundry|utility|waschkuch|waschkuech|waschraum|hauswirtschaft|\bhwr\b|wasruimte|waskamer|washok|bijkeuken|buanderie|laverie|lavadero|lavanderia|lavandaria|spalatorie|pradelna|vaskerum|bryggers|tvattstuga|tvattrum|mosokonyha|mososzoba|πλυσταριο|прачечн|постирочн|ห้องซักรีด|ซักล้าง/],'wash'],
+  [[ROOM_FRONT_RE,ROOM_ENTRY_RE],'door'],
+  [[ROOM_BALCONY_RE,ROOM_YARD_RE],'tree'],
+  [[ROOM_GARAGE_RE],'home'],
 ];
 function roomTileArt(name,glyph) {
   const plain = fold(name);
@@ -2302,8 +2692,7 @@ function roomTileArt(name,glyph) {
 }
 function roomIcon(name) {
   const plain = fold(name);
-  const styles = [[/salon|living|lounge|family/,'sofa'],[/kuch|kitchen|dining|jadal/,'kitchen'],[/sypial|bed|dziec|kid|child/,'bed'],[/lazien|bath|toilet|(^| )wc( |$)/,'bath'],[/pral|laundry|utility/,'wash'],[/hall|korytar|przedpok/,'door'],[/ogrod|garden|outside/,'tree'],[/garaz|garage/,'home']];
-  return styles.find(([match]) => match.test(plain))?.[1] || 'rooms';
+  return roomIconStyles.find(([matches]) => matches.some(re => re.test(plain)))?.[1] || 'rooms';
 }
 function presetIcon(name) {
   const plain = fold(name);
@@ -2841,6 +3230,36 @@ const SCENE_IMG_DARK = {
   bins:'data:image/webp;base64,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',
   football:'data:image/webp;base64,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',
 };
+// zakładka Sport: rysunek kafelka meczu dla każdego sportu (piłka nożna używa SCENE_IMG.football); sport bez rysunku dostaje 'sport-generic'
+Object.assign(SCENE_IMG,{
+  'sport-football':'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4ODUgNTkwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9IjAuMzgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIxIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VmOGE2OCIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9Ii45NSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI4ODUiIGhlaWdodD0iNTkwIiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTI4MiA3MmgxMThhMjAgMjAgMCAwIDAtMTQtMzBhMjYgMjYgMCAwIDAtNDYtMTJhMjIgMjIgMCAwIDAtMzggMTJhMTYgMTYgMCAwIDAtMjAgMzB6IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTE5MCAxNjBWMjkyIiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik0xOTAgMTYwVjI5MiIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cGF0aCBkPSJNMTQ2IDg4bDk4IDh2NjZsLTk4LTh6IiBmaWxsPSIjZjJmNGY3IiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMi4yIi8+CiAgPGNpcmNsZSBjeD0iMTYwIiBjeT0iMTAzIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMDQuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTA1LjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEwNy4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMDguNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTIxIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMjIuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTIzLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEyNS4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMjYuNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTM5IiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxNDAuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTQxLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjE0My4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxNDQuNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTE4IDI0OEM3MCAyNDQgMTIwIDI0MiAxNzUgMjQyTTE4IDI2OEM3MCAyNjQgMTI1IDI2MiAxNzUgMjYyTTE4IDI4OEM3MCAyODQgMTI1IDI4MiAxNzggMjgyTTMwIDI0NFYzMDBNMTQwIDI0MlYyOTIiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNNzEwIDI0MkM3NjAgMjQyIDgxNSAyNDQgODY4IDI0OE03MTAgMjYyQzc2MCAyNjIgODE1IDI2NCA4NjggMjY4TTcwOCAyODJDNzYwIDI4MiA4MTUgMjg0IDg2OCAyODhNNzQ1IDI0MlYyOTJNODUwIDI0NlYzMDAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNMzggMTk4TDEzNSAyMTIiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNDAuMTI1IDE5OC43NUw2MC4xMjUgMjAwLjc1TDUwLjEyNSAyMTkuNzVaIiBmaWxsPSIjZmJkM2M0IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTY0LjM3NSAyMDIuMjVMODQuMzc1IDIwNC4yNUw3NC4zNzUgMjIzLjI1WiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04OC42MjUgMjA1Ljc1TDEwOC42MjUgMjA3Ljc1TDk4LjYyNSAyMjYuNzVaIiBmaWxsPSIjZmJkM2M0IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTExMi44NzUgMjA5LjI1TDEzMi44NzUgMjExLjI1TDEyMi44NzUgMjMwLjI1WiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik03NTAgMjEyTDg0NiAxOTgiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNzUyIDIwOS4yNUw3NzIgMjExLjI1TDc2MiAyMzAuMjVaIiBmaWxsPSIjZmJkM2M0IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTc3NiAyMDUuNzVMNzk2IDIwNy43NUw3ODYgMjI2Ljc1WiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04MDAgMjAyLjI1TDgyMCAyMDQuMjVMODEwIDIyMy4yNVoiIGZpbGw9IiNmYmQzYzQiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cGF0aCBkPSJNODI0IDE5OC43NUw4NDQgMjAwLjc1TDgzNCAyMTkuNzVaIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTEzNSAyMTJWMzAwTTc1MCAyMTJWMzAwIiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgPHBhdGggZD0iTTIwIDMzMEMyMDAgMzAwIDMzMCAyOTYgNDQwIDI5NlM3MDAgMzAwIDg2OCAzMzAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNNjAgNTIwQzIwMCA1MDAgMzAwIDU0MCA0NDAgNTI4UzcwMCA1MDAgODQwIDUyMCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik0xNDAgNTY1QzMwMCA1NDggNDIwIDU3NSA1NjAgNTYwUzc2MCA1NDggODIwIDU1NiIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iLjgiLz48Y2lyY2xlIGN4PSI3NjAiIGN5PSIxMjAiIHI9IjMwIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMi4yIi8+PGNpcmNsZSBjeD0iNzYwIiBjeT0iMTIwIiByPSIyNCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuNCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik03NTQgODBoMTJNNzYwIDgwdjEwTTc4MiA5MGw2LTYiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48cGF0aCBkPSJNNzYwIDEyMGwxMy0xMyIgc3Ryb2tlPSIjZWY4YTY4IiBzdHJva2Utd2lkdGg9IjIuNiIvPjxwYXRoIGQ9Ik03NjAgMTIwdi0xNyIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjIuMiIvPjxjaXJjbGUgY3g9Ijc2MCIgY3k9IjEyMCIgcj0iMyIgZmlsbD0iIzNkNDM0ZCIvPjxwYXRoIGQ9Ik0xNjAgNDAwbC0zLTlNMTY1IDQwMGwwLTExTTE3MCA0MDBsMy04IiBzdHJva2U9IiNhOWIwYjgiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTcwMCA0MzBsLTMtOU03MDUgNDMwbDAtMTFNNzEwIDQzMGwzLTgiIHN0cm9rZT0iI2E5YjBiOCIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cGF0aCBkPSJNNDMwIDQ3MGwtMy05TTQzNSA0NzBsMC0xMU00NDAgNDcwbDMtOCIgc3Ryb2tlPSIjYTliMGI4IiBzdHJva2Utd2lkdGg9IjEuNiIvPgogIDxwYXRoIGQ9Ik05MCA0NzBMMzAwIDMzMEg3NjBMODQwIDQ3MFoiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTMwMCAzMzBMOTAgNDcwIiBzdHJva2U9IiNiN2JjYzQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTM3Ni42NjY2NjY2NjY2NjY2MyAzMzBMMjE1IDQ3MCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik00NTMuMzMzMzMzMzMzMzMzMyAzMzBMMzQwIDQ3MCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik01MzAgMzMwTDQ2NSA0NzAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cGF0aCBkPSJNNjA2LjY2NjY2NjY2NjY2NjYgMzMwTDU5MCA0NzAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cGF0aCBkPSJNNjgzLjMzMzMzMzMzMzMzMzQgMzMwTDcxNSA0NzAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cGF0aCBkPSJNNzYwIDMzMEw4NDAgNDcwIiBzdHJva2U9IiNiN2JjYzQiIHN0cm9rZS13aWR0aD0iMS42Ii8+CiAgPHBhdGggZD0iTTY0MCAzODBWMjMwTTU5MCAyMzBINjkwTTU5MCAyMzBWMTUwTTY5MCAyMzBWMTUwIiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHBhdGggZD0iTTY0MCAzODBWMjMwTTU5MCAyMzBINjkwTTU5MCAyMzBWMTUwTTY5MCAyMzBWMTUwIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNMzMwIDQyMEMzNjAgMzAwIDQyMCAyMDAgNTAwIDE0MCIgc3Ryb2tlPSJ1cmwoI3N3KSIgc3Ryb2tlLXdpZHRoPSIxNCIgb3BhY2l0eT0iMC45IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTM2MCA0MTBDMzkwIDMwMCA0NDAgMjE1IDUwNSAxNjUiIHN0cm9rZT0idXJsKCNzdykiIHN0cm9rZS13aWR0aD0iOCIgb3BhY2l0eT0iMC41IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTMwMCA0MDBDMzMwIDMwMCAzOTAgMjEwIDQ3MCAxNTAiIHN0cm9rZT0idXJsKCNzdykiIHN0cm9rZS13aWR0aD0iNSIgb3BhY2l0eT0iMC4zNSIgZmlsbD0ibm9uZSIvPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU0MCAxMTApIHNjYWxlKDEuNCkgdHJhbnNsYXRlKC01NDAgLTExMCkiPjxjaXJjbGUgY3g9IjU0MCIgY3k9IjExMCIgcj0iNzUiIGZpbGw9InVybCgjZykiLz4KICA8ZyB0cmFuc2Zvcm09InJvdGF0ZSgtMjggNTQwIDExMCkiPjxlbGxpcHNlIGN4PSI1NDAiIGN5PSIxMTAiIHJ4PSI1MiIgcnk9IjMxIiBmaWxsPSIjZjJmNGY3IiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMyIvPgogIDxwYXRoIGQ9Ik01MDAgOTZjMTIgNiAxMiAyMiAwIDI4TTU4MCA5NmMtMTIgNi0xMiAyMiAwIDI4IiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMi4yIiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTUyMCAxMTBoNDBNNTI2IDEwM3YxNE01MzUgMTAzdjE0TTU0NSAxMDN2MTRNNTU0IDEwM3YxNCIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjIuMiIvPjwvZz48L2c+PC9zdmc+',
+  'sport-basketball':'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4ODUgNTkwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9IjAuMzgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIxIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VmOGE2OCIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9Ii45NSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI4ODUiIGhlaWdodD0iNTkwIiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTI4MiA3MmgxMThhMjAgMjAgMCAwIDAtMTQtMzBhMjYgMjYgMCAwIDAtNDYtMTJhMjIgMjIgMCAwIDAtMzggMTJhMTYgMTYgMCAwIDAtMjAgMzB6IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTE5MCAxNjBWMjkyIiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik0xOTAgMTYwVjI5MiIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cGF0aCBkPSJNMTQ2IDg4bDk4IDh2NjZsLTk4LTh6IiBmaWxsPSIjZjJmNGY3IiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMi4yIi8+CiAgPGNpcmNsZSBjeD0iMTYwIiBjeT0iMTAzIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMDQuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTA1LjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEwNy4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMDguNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTIxIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMjIuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTIzLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEyNS4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMjYuNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTM5IiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxNDAuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTQxLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjE0My4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxNDQuNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTE4IDI0OEM3MCAyNDQgMTIwIDI0MiAxNzUgMjQyTTE4IDI2OEM3MCAyNjQgMTI1IDI2MiAxNzUgMjYyTTE4IDI4OEM3MCAyODQgMTI1IDI4MiAxNzggMjgyTTMwIDI0NFYzMDBNMTQwIDI0MlYyOTIiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNNzEwIDI0MkM3NjAgMjQyIDgxNSAyNDQgODY4IDI0OE03MTAgMjYyQzc2MCAyNjIgODE1IDI2NCA4NjggMjY4TTcwOCAyODJDNzYwIDI4MiA4MTUgMjg0IDg2OCAyODhNNzQ1IDI0MlYyOTJNODUwIDI0NlYzMDAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICAKICA8cGF0aCBkPSJNMjAgMzMwQzIwMCAzMDAgMzMwIDI5NiA0NDAgMjk2UzcwMCAzMDAgODY4IDMzMCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik02MCA1MjBDMjAwIDUwMCAzMDAgNTQwIDQ0MCA1MjhTNzAwIDUwMCA4NDAgNTIwIiBzdHJva2U9IiNiN2JjYzQiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTE0MCA1NjVDMzAwIDU0OCA0MjAgNTc1IDU2MCA1NjBTNzYwIDU0OCA4MjAgNTU2IiBzdHJva2U9IiNiN2JjYzQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSJub25lIiBvcGFjaXR5PSIuOCIvPjxjaXJjbGUgY3g9IjEyMCIgY3k9IjE5MCIgcj0iMzAiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48Y2lyY2xlIGN4PSIxMjAiIGN5PSIxOTAiIHI9IjI0IiBzdHJva2U9IiNiN2JjYzQiIHN0cm9rZS13aWR0aD0iMS40IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTExNCAxNTBoMTJNMTIwIDE1MHYxME0xNDIgMTYwbDYtNiIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjIuMiIvPjxwYXRoIGQ9Ik0xMjAgMTkwbDEzLTEzIiBzdHJva2U9IiNlZjhhNjgiIHN0cm9rZS13aWR0aD0iMi42Ii8+PHBhdGggZD0iTTEyMCAxOTB2LTE3IiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMi4yIi8+PGNpcmNsZSBjeD0iMTIwIiBjeT0iMTkwIiByPSIzIiBmaWxsPSIjM2Q0MzRkIi8+CiAgPHBhdGggZD0iTTEyMCA0ODBMMzMwIDM0MEg3NjBMODQwIDQ4MFoiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTUyMCAzNDBMNDcwIDQyMEg2OTBMNjYwIDM0MCIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNMzAwIDQ4MEMzODAgMzgwIDcwMCAzODAgNzgwIDQ4MCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxlbGxpcHNlIGN4PSI1ODAiIGN5PSI0MjAiIHJ4PSI0MCIgcnk9IjEyIiBzdHJva2U9IiNiN2JjYzQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTc2MCA0NTBWMTYwSDcwMCIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik03NjAgNDUwVjE2MEg3MDAiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHBhdGggZD0iTTU5MCAxMTBoMTEwdjEwMEg1OTB6IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik02MjUgMTUwaDQwdjQwaC00MHoiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+CiAgPGVsbGlwc2UgY3g9IjY0NSIgY3k9IjIxNCIgcng9IjM0IiByeT0iOCIgc3Ryb2tlPSIjZWY4YTY4IiBzdHJva2Utd2lkdGg9IjMuNSIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik02MTMgMjE2bDEwIDQ2TTYyNyAyMjBsNiA0Mk02NDUgMjIydjQyTTY2MyAyMjBsLTYgNDJNNjc3IDIxNmwtMTAgNDZNNjIwIDIzOGg1ME02MjYgMjU2aDM4IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+CiAgPHBhdGggZD0iTTMwMCAzODBDMzMwIDI2MCA0MDAgMTYwIDQ4MCAxMTAiIHN0cm9rZT0idXJsKCNzdykiIHN0cm9rZS13aWR0aD0iMTQiIG9wYWNpdHk9IjAuOSIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0zMzAgMzgwQzM2MCAyNzAgNDIwIDE4MCA0OTAgMTM1IiBzdHJva2U9InVybCgjc3cpIiBzdHJva2Utd2lkdGg9IjgiIG9wYWNpdHk9IjAuNSIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0yNzUgMzYwQzMwNSAyNTUgMzcwIDE3MCA0NTAgMTIwIiBzdHJva2U9InVybCgjc3cpIiBzdHJva2Utd2lkdGg9IjUiIG9wYWNpdHk9IjAuMzUiIGZpbGw9Im5vbmUiLz4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MjAgMTAwKSBzY2FsZSgxLjQpIHRyYW5zbGF0ZSgtNTIwIC0xMDApIj48Y2lyY2xlIGN4PSI1MjAiIGN5PSIxMDAiIHI9IjcyIiBmaWxsPSJ1cmwoI2cpIi8+CiAgPGNpcmNsZSBjeD0iNTIwIiBjeT0iMTAwIiByPSI0MiIgZmlsbD0iI2YyZjRmNyIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8cGF0aCBkPSJNNDc4IDEwMGg4NE01MjAgNTh2ODRNNDkwIDcwYzE4IDE4IDE4IDQyIDAgNjBNNTUwIDcwYy0xOCAxOC0xOCA0MiAwIDYwIiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMi4yIiBmaWxsPSJub25lIi8+PC9nPjwvc3ZnPg==',
+  'sport-hockey':'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4ODUgNTkwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9IjAuMzgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIxIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VmOGE2OCIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9Ii45NSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI4ODUiIGhlaWdodD0iNTkwIiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTI4MiA3MmgxMThhMjAgMjAgMCAwIDAtMTQtMzBhMjYgMjYgMCAwIDAtNDYtMTJhMjIgMjIgMCAwIDAtMzggMTJhMTYgMTYgMCAwIDAtMjAgMzB6IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTE5MCAxNjBWMjkyIiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik0xOTAgMTYwVjI5MiIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cGF0aCBkPSJNMTQ2IDg4bDk4IDh2NjZsLTk4LTh6IiBmaWxsPSIjZjJmNGY3IiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMi4yIi8+CiAgPGNpcmNsZSBjeD0iMTYwIiBjeT0iMTAzIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMDQuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTA1LjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEwNy4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMDguNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTIxIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMjIuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTIzLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEyNS4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMjYuNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTM5IiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxNDAuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTQxLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjE0My4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxNDQuNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTE4IDI0OEM3MCAyNDQgMTIwIDI0MiAxNzUgMjQyTTE4IDI2OEM3MCAyNjQgMTI1IDI2MiAxNzUgMjYyTTE4IDI4OEM3MCAyODQgMTI1IDI4MiAxNzggMjgyTTMwIDI0NFYzMDBNMTQwIDI0MlYyOTIiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNNzEwIDI0MkM3NjAgMjQyIDgxNSAyNDQgODY4IDI0OE03MTAgMjYyQzc2MCAyNjIgODE1IDI2NCA4NjggMjY4TTcwOCAyODJDNzYwIDI4MiA4MTUgMjg0IDg2OCAyODhNNzQ1IDI0MlYyOTJNODUwIDI0NlYzMDAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICAKICA8cGF0aCBkPSJNMjAgMzMwQzIwMCAzMDAgMzMwIDI5NiA0NDAgMjk2UzcwMCAzMDAgODY4IDMzMCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik02MCA1MjBDMjAwIDUwMCAzMDAgNTQwIDQ0MCA1MjhTNzAwIDUwMCA4NDAgNTIwIiBzdHJva2U9IiNiN2JjYzQiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTE0MCA1NjVDMzAwIDU0OCA0MjAgNTc1IDU2MCA1NjBTNzYwIDU0OCA4MjAgNTU2IiBzdHJva2U9IiNiN2JjYzQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSJub25lIiBvcGFjaXR5PSIuOCIvPjxjaXJjbGUgY3g9IjEyMCIgY3k9IjE5MCIgcj0iMzAiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48Y2lyY2xlIGN4PSIxMjAiIGN5PSIxOTAiIHI9IjI0IiBzdHJva2U9IiNiN2JjYzQiIHN0cm9rZS13aWR0aD0iMS40IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTExNCAxNTBoMTJNMTIwIDE1MHYxME0xNDIgMTYwbDYtNiIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjIuMiIvPjxwYXRoIGQ9Ik0xMjAgMTkwbDEzLTEzIiBzdHJva2U9IiNlZjhhNjgiIHN0cm9rZS13aWR0aD0iMi42Ii8+PHBhdGggZD0iTTEyMCAxOTB2LTE3IiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMi4yIi8+PGNpcmNsZSBjeD0iMTIwIiBjeT0iMTkwIiByPSIzIiBmaWxsPSIjM2Q0MzRkIi8+CiAgPHBhdGggZD0iTTExMCA0ODBDMTEwIDM4MCAyMDAgMzMwIDMwMCAzMzBINzAwQzgwMCAzMzAgODYwIDQwMCA4NjAgNDgwIiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMi4yIiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTkwIDUwMEM5MCAzODAgMTkwIDMxNiAzMDAgMzE2SDcwMEM4MTAgMzE2IDg4MCAzOTAgODgwIDUwMCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik00ODAgMzMwTDQ3MCA0ODAiIHN0cm9rZT0iI2VmOGE2OCIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIuNyIvPjxlbGxpcHNlIGN4PSI0NzUiIGN5PSI0MDUiIHJ4PSI2MCIgcnk9IjIyIiBzdHJva2U9IiNiN2JjYzQiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTY0MCA0MjBWMzQwaDkwdjgwIiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iNCIvPjxwYXRoIGQ9Ik02NDAgMzQwbDE4LTIwaDU1bDE3IDIwTTY1OCAzMjB2ODBNNzEzIDMyMHY4MCIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjIuMiIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik02NTIgMzQ1VjQxOCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik02NjUgMzQ1VjQxOCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik02NzggMzQ1VjQxOCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik02OTEgMzQ1VjQxOCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik03MDQgMzQ1VjQxOCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik03MTcgMzQ1VjQxOCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik02NDIgMzUySDcyOCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik02NDIgMzY2SDcyOCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik02NDIgMzgwSDcyOCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik02NDIgMzk0SDcyOCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik02NDIgNDA4SDcyOCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuMiIvPgogIDxwYXRoIGQ9Ik0zMzAgNDcwTDQ3MCAyNTBNNDcwIDI1MGw0LTYiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMzMwIDQ3MGwtNDIgNmMtMTAgMi0xMCAxNCAwIDE0aDQ4eiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8cGF0aCBkPSJNMzgwIDQ0MEM0NDAgNDIwIDUyMCA0MTAgNjAwIDQwNCIgc3Ryb2tlPSJ1cmwoI3N3KSIgc3Ryb2tlLXdpZHRoPSIxNCIgb3BhY2l0eT0iMC45IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTM5MCA0NTZDNDUwIDQ0MCA1MjAgNDMyIDU5MCA0MjgiIHN0cm9rZT0idXJsKCNzdykiIHN0cm9rZS13aWR0aD0iOCIgb3BhY2l0eT0iMC41IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTQwMCA0MjBDNDUwIDQwNCA1MTAgMzk2IDU3MCAzOTIiIHN0cm9rZT0idXJsKCNzdykiIHN0cm9rZS13aWR0aD0iNSIgb3BhY2l0eT0iMC4zNSIgZmlsbD0ibm9uZSIvPgogIDxjaXJjbGUgY3g9IjYxMiIgY3k9IjQwNiIgcj0iNTAiIGZpbGw9InVybCgjZykiLz4KICA8ZWxsaXBzZSBjeD0iNjEyIiBjeT0iNDA2IiByeD0iMjQiIHJ5PSI5IiBmaWxsPSIjM2Q0MzRkIi8+PHBhdGggZD0iTTU4OCA0MDZ2OGMwIDUgNDggNSA0OCAwdi04IiBmaWxsPSIjM2Q0MzRkIi8+PC9zdmc+',
+  'sport-baseball':'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4ODUgNTkwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9IjAuMzgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIxIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VmOGE2OCIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9Ii45NSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI4ODUiIGhlaWdodD0iNTkwIiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTI4MiA3MmgxMThhMjAgMjAgMCAwIDAtMTQtMzBhMjYgMjYgMCAwIDAtNDYtMTJhMjIgMjIgMCAwIDAtMzggMTJhMTYgMTYgMCAwIDAtMjAgMzB6IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTE5MCAxNjBWMjkyIiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik0xOTAgMTYwVjI5MiIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cGF0aCBkPSJNMTQ2IDg4bDk4IDh2NjZsLTk4LTh6IiBmaWxsPSIjZjJmNGY3IiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMi4yIi8+CiAgPGNpcmNsZSBjeD0iMTYwIiBjeT0iMTAzIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMDQuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTA1LjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEwNy4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMDguNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTIxIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMjIuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTIzLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEyNS4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMjYuNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTM5IiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxNDAuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTQxLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjE0My4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxNDQuNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTE4IDI0OEM3MCAyNDQgMTIwIDI0MiAxNzUgMjQyTTE4IDI2OEM3MCAyNjQgMTI1IDI2MiAxNzUgMjYyTTE4IDI4OEM3MCAyODQgMTI1IDI4MiAxNzggMjgyTTMwIDI0NFYzMDBNMTQwIDI0MlYyOTIiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNNzEwIDI0MkM3NjAgMjQyIDgxNSAyNDQgODY4IDI0OE03MTAgMjYyQzc2MCAyNjIgODE1IDI2NCA4NjggMjY4TTcwOCAyODJDNzYwIDI4MiA4MTUgMjg0IDg2OCAyODhNNzQ1IDI0MlYyOTJNODUwIDI0NlYzMDAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNMzggMTk4TDEzNSAyMTIiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNDAuMTI1IDE5OC43NUw2MC4xMjUgMjAwLjc1TDUwLjEyNSAyMTkuNzVaIiBmaWxsPSIjZmJkM2M0IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTY0LjM3NSAyMDIuMjVMODQuMzc1IDIwNC4yNUw3NC4zNzUgMjIzLjI1WiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04OC42MjUgMjA1Ljc1TDEwOC42MjUgMjA3Ljc1TDk4LjYyNSAyMjYuNzVaIiBmaWxsPSIjZmJkM2M0IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTExMi44NzUgMjA5LjI1TDEzMi44NzUgMjExLjI1TDEyMi44NzUgMjMwLjI1WiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik03NTAgMjEyTDg0NiAxOTgiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNzUyIDIwOS4yNUw3NzIgMjExLjI1TDc2MiAyMzAuMjVaIiBmaWxsPSIjZmJkM2M0IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTc3NiAyMDUuNzVMNzk2IDIwNy43NUw3ODYgMjI2Ljc1WiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04MDAgMjAyLjI1TDgyMCAyMDQuMjVMODEwIDIyMy4yNVoiIGZpbGw9IiNmYmQzYzQiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cGF0aCBkPSJNODI0IDE5OC43NUw4NDQgMjAwLjc1TDgzNCAyMTkuNzVaIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTEzNSAyMTJWMzAwTTc1MCAyMTJWMzAwIiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgPHBhdGggZD0iTTIwIDMzMEMyMDAgMzAwIDMzMCAyOTYgNDQwIDI5NlM3MDAgMzAwIDg2OCAzMzAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNNjAgNTIwQzIwMCA1MDAgMzAwIDU0MCA0NDAgNTI4UzcwMCA1MDAgODQwIDUyMCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik0xNDAgNTY1QzMwMCA1NDggNDIwIDU3NSA1NjAgNTYwUzc2MCA1NDggODIwIDU1NiIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iLjgiLz48Y2lyY2xlIGN4PSI2OTQiIGN5PSIxNTIiIHI9IjMwIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMi4yIi8+PGNpcmNsZSBjeD0iNjk0IiBjeT0iMTUyIiByPSIyNCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuNCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik02ODggMTEyaDEyTTY5NCAxMTJ2MTBNNzE2IDEyMmw2LTYiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48cGF0aCBkPSJNNjk0IDE1MmwxMy0xMyIgc3Ryb2tlPSIjZWY4YTY4IiBzdHJva2Utd2lkdGg9IjIuNiIvPjxwYXRoIGQ9Ik02OTQgMTUydi0xNyIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjIuMiIvPjxjaXJjbGUgY3g9IjY5NCIgY3k9IjE1MiIgcj0iMyIgZmlsbD0iIzNkNDM0ZCIvPgogIDxwYXRoIGQ9Ik00NDAgNTAwTDI1MCA0MDBMNDQwIDMzMEw2MzAgNDAwWiIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjIuMiIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik00NDAgNTAwTDEyMCAzNDBNNDQwIDUwMEw3NjAgMzQwIiBzdHJva2U9IiNiN2JjYzQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTEyMCAzNDBDMjUwIDI5MCA2MzAgMjkwIDc2MCAzNDAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiIGZpbGw9Im5vbmUiLz4KICA8ZWxsaXBzZSBjeD0iNDQwIiBjeT0iNDEyIiByeD0iMzAiIHJ5PSIxMCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik0yMzggNDAwbDEyLTYgMTIgNi0xMiA2eiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNNDI4IDMzMGwxMi02IDEyIDYtMTIgNnoiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTYxOCA0MDBsMTItNiAxMiA2LTEyIDZ6IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxwYXRoIGQ9Ik00MjggNDk0aDI0bDYgOC0xOCA5LTE4LTl6IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxwYXRoIGQ9Ik01MjAgNDcwTDcyMCAyMzAiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIxNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTUyMCA0NzBMNzIwIDIzMCIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNNTE1IDQ3NmwtOCAxMCIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMDAgMzMwQzM0MCAyNDAgNDEwIDE3MCA0OTAgMTMwIiBzdHJva2U9InVybCgjc3cpIiBzdHJva2Utd2lkdGg9IjE0IiBvcGFjaXR5PSIwLjkiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNMzIwIDM0MEMzNjAgMjU1IDQyNSAxOTAgNDk1IDE1NSIgc3Ryb2tlPSJ1cmwoI3N3KSIgc3Ryb2tlLXdpZHRoPSI4IiBvcGFjaXR5PSIwLjUiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNMjgwIDMxNUMzMjAgMjMwIDM5MCAxNjUgNDY1IDEyOCIgc3Ryb2tlPSJ1cmwoI3N3KSIgc3Ryb2tlLXdpZHRoPSI1IiBvcGFjaXR5PSIwLjM1IiBmaWxsPSJub25lIi8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTI1IDExMCkgc2NhbGUoMS40KSB0cmFuc2xhdGUoLTUyNSAtMTEwKSI+PGNpcmNsZSBjeD0iNTI1IiBjeT0iMTEwIiByPSI2MiIgZmlsbD0idXJsKCNnKSIvPgogIDxjaXJjbGUgY3g9IjUyNSIgY3k9IjExMCIgcj0iMzYiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPHBhdGggZD0iTTUwMCA4NGMxNCAxNCAxNCAzOCAwIDUyTTU1MCA4NGMtMTQgMTQtMTQgMzggMCA1MiIgc3Ryb2tlPSIjZWY4YTY4IiBzdHJva2Utd2lkdGg9IjIuNCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik01MDQgOTJsNyAyTTU0NiA5MmwtNyAyIiBzdHJva2U9IiNlZjhhNjgiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik01MDYgMTAxbDcgMk01NDQgMTAxbC03IDIiIHN0cm9rZT0iI2VmOGE2OCIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTUwNCAxMTBsNyAyTTU0NiAxMTBsLTcgMiIgc3Ryb2tlPSIjZWY4YTY4IiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNNTA2IDExOWw3IDJNNTQ0IDExOWwtNyAyIiBzdHJva2U9IiNlZjhhNjgiIHN0cm9rZS13aWR0aD0iMiIvPjwvZz48L3N2Zz4=',
+  'sport-volleyball':'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4ODUgNTkwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9IjAuMzgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIxIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VmOGE2OCIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9Ii45NSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI4ODUiIGhlaWdodD0iNTkwIiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTI4MiA3MmgxMThhMjAgMjAgMCAwIDAtMTQtMzBhMjYgMjYgMCAwIDAtNDYtMTJhMjIgMjIgMCAwIDAtMzggMTJhMTYgMTYgMCAwIDAtMjAgMzB6IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTE5MCAxNjBWMjkyIiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik0xOTAgMTYwVjI5MiIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cGF0aCBkPSJNMTQ2IDg4bDk4IDh2NjZsLTk4LTh6IiBmaWxsPSIjZjJmNGY3IiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMi4yIi8+CiAgPGNpcmNsZSBjeD0iMTYwIiBjeT0iMTAzIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMDQuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTA1LjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEwNy4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMDguNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTIxIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMjIuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTIzLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEyNS4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMjYuNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTM5IiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxNDAuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTQxLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjE0My4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxNDQuNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTE4IDI0OEM3MCAyNDQgMTIwIDI0MiAxNzUgMjQyTTE4IDI2OEM3MCAyNjQgMTI1IDI2MiAxNzUgMjYyTTE4IDI4OEM3MCAyODQgMTI1IDI4MiAxNzggMjgyTTMwIDI0NFYzMDBNMTQwIDI0MlYyOTIiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNNzEwIDI0MkM3NjAgMjQyIDgxNSAyNDQgODY4IDI0OE03MTAgMjYyQzc2MCAyNjIgODE1IDI2NCA4NjggMjY4TTcwOCAyODJDNzYwIDI4MiA4MTUgMjg0IDg2OCAyODhNNzQ1IDI0MlYyOTJNODUwIDI0NlYzMDAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNMzggMTk4TDEzNSAyMTIiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNDAuMTI1IDE5OC43NUw2MC4xMjUgMjAwLjc1TDUwLjEyNSAyMTkuNzVaIiBmaWxsPSIjZmJkM2M0IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTY0LjM3NSAyMDIuMjVMODQuMzc1IDIwNC4yNUw3NC4zNzUgMjIzLjI1WiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04OC42MjUgMjA1Ljc1TDEwOC42MjUgMjA3Ljc1TDk4LjYyNSAyMjYuNzVaIiBmaWxsPSIjZmJkM2M0IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTExMi44NzUgMjA5LjI1TDEzMi44NzUgMjExLjI1TDEyMi44NzUgMjMwLjI1WiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik03NTAgMjEyTDg0NiAxOTgiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNzUyIDIwOS4yNUw3NzIgMjExLjI1TDc2MiAyMzAuMjVaIiBmaWxsPSIjZmJkM2M0IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTc3NiAyMDUuNzVMNzk2IDIwNy43NUw3ODYgMjI2Ljc1WiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04MDAgMjAyLjI1TDgyMCAyMDQuMjVMODEwIDIyMy4yNVoiIGZpbGw9IiNmYmQzYzQiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cGF0aCBkPSJNODI0IDE5OC43NUw4NDQgMjAwLjc1TDgzNCAyMTkuNzVaIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTEzNSAyMTJWMzAwTTc1MCAyMTJWMzAwIiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgPHBhdGggZD0iTTIwIDMzMEMyMDAgMzAwIDMzMCAyOTYgNDQwIDI5NlM3MDAgMzAwIDg2OCAzMzAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNNjAgNTIwQzIwMCA1MDAgMzAwIDU0MCA0NDAgNTI4UzcwMCA1MDAgODQwIDUyMCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik0xNDAgNTY1QzMwMCA1NDggNDIwIDU3NSA1NjAgNTYwUzc2MCA1NDggODIwIDU1NiIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iLjgiLz48Y2lyY2xlIGN4PSI2OTQiIGN5PSIxNTIiIHI9IjMwIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMi4yIi8+PGNpcmNsZSBjeD0iNjk0IiBjeT0iMTUyIiByPSIyNCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuNCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik02ODggMTEyaDEyTTY5NCAxMTJ2MTBNNzE2IDEyMmw2LTYiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48cGF0aCBkPSJNNjk0IDE1MmwxMy0xMyIgc3Ryb2tlPSIjZWY4YTY4IiBzdHJva2Utd2lkdGg9IjIuNiIvPjxwYXRoIGQ9Ik02OTQgMTUydi0xNyIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjIuMiIvPjxjaXJjbGUgY3g9IjY5NCIgY3k9IjE1MiIgcj0iMyIgZmlsbD0iIzNkNDM0ZCIvPgogIDxwYXRoIGQ9Ik0xMTAgNDkwTDI5MCAzNDBINzAwTDgzMCA0OTBaIiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMiIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0yMDAgNDE1SDc2MCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuNiIvPgogIDxwYXRoIGQ9Ik0yNTAgNDIwVjI1ME03MjAgNDIwVjI1MCIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0yNTAgMjYySDcyME0yNTAgMzIwSDcyMCIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8cGF0aCBkPSJNMjcwIDI2MlYzMjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNMjg5IDI2MlYzMjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNMzA4IDI2MlYzMjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNMzI3IDI2MlYzMjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNMzQ2IDI2MlYzMjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNMzY1IDI2MlYzMjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNMzg0IDI2MlYzMjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNDAzIDI2MlYzMjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNDIyIDI2MlYzMjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNDQxIDI2MlYzMjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNDYwIDI2MlYzMjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNDc5IDI2MlYzMjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNDk4IDI2MlYzMjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNTE3IDI2MlYzMjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNTM2IDI2MlYzMjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNTU1IDI2MlYzMjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNTc0IDI2MlYzMjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNTkzIDI2MlYzMjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNjEyIDI2MlYzMjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNjMxIDI2MlYzMjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNjUwIDI2MlYzMjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNjY5IDI2MlYzMjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNjg4IDI2MlYzMjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNzA3IDI2MlYzMjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KICA8cGF0aCBkPSJNMjUwIDI3OUg3MjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNMjUwIDI5M0g3MjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNMjUwIDMwN0g3MjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KICA8cGF0aCBkPSJNMzAwIDQ3MEMzMzAgMzMwIDQwMCAyMjAgNDgwIDE1MCIgc3Ryb2tlPSJ1cmwoI3N3KSIgc3Ryb2tlLXdpZHRoPSIxNCIgb3BhY2l0eT0iMC45IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTMzMCA0NzBDMzYwIDM0MCA0MjAgMjM1IDQ4OCAxNzUiIHN0cm9rZT0idXJsKCNzdykiIHN0cm9rZS13aWR0aD0iOCIgb3BhY2l0eT0iMC41IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTI3NSA0NTBDMzA1IDMzMCAzNzAgMjMwIDQ1MCAxNjAiIHN0cm9rZT0idXJsKCNzdykiIHN0cm9rZS13aWR0aD0iNSIgb3BhY2l0eT0iMC4zNSIgZmlsbD0ibm9uZSIvPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUyMCAxMzApIHNjYWxlKDEuNCkgdHJhbnNsYXRlKC01MjAgLTEzMCkiPjxjaXJjbGUgY3g9IjUyMCIgY3k9IjEzMCIgcj0iNzAiIGZpbGw9InVybCgjZykiLz4KICA8Y2lyY2xlIGN4PSI1MjAiIGN5PSIxMzAiIHI9IjQwIiBmaWxsPSIjZjJmNGY3IiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMyIvPgogIDxwYXRoIGQ9Ik01MjAgOTBjLTEwIDI2LTQgNTIgMjAgNzJNNDgwIDEyOGMyNi02IDUyIDIgNzIgMjRNNTUyIDEwNmMtMjQgNi00NiAyNi01OCA1NiIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjIuMiIgZmlsbD0ibm9uZSIvPjwvZz48L3N2Zz4=',
+  'sport-australian-football':'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4ODUgNTkwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9IjAuMzgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIxIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VmOGE2OCIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9Ii45NSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI4ODUiIGhlaWdodD0iNTkwIiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTI4MiA3MmgxMThhMjAgMjAgMCAwIDAtMTQtMzBhMjYgMjYgMCAwIDAtNDYtMTJhMjIgMjIgMCAwIDAtMzggMTJhMTYgMTYgMCAwIDAtMjAgMzB6IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTE5MCAxNjBWMjkyIiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik0xOTAgMTYwVjI5MiIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cGF0aCBkPSJNMTQ2IDg4bDk4IDh2NjZsLTk4LTh6IiBmaWxsPSIjZjJmNGY3IiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMi4yIi8+CiAgPGNpcmNsZSBjeD0iMTYwIiBjeT0iMTAzIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMDQuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTA1LjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEwNy4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMDguNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTIxIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMjIuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTIzLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEyNS4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMjYuNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTM5IiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxNDAuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTQxLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjE0My4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxNDQuNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTE4IDI0OEM3MCAyNDQgMTIwIDI0MiAxNzUgMjQyTTE4IDI2OEM3MCAyNjQgMTI1IDI2MiAxNzUgMjYyTTE4IDI4OEM3MCAyODQgMTI1IDI4MiAxNzggMjgyTTMwIDI0NFYzMDBNMTQwIDI0MlYyOTIiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNNzEwIDI0MkM3NjAgMjQyIDgxNSAyNDQgODY4IDI0OE03MTAgMjYyQzc2MCAyNjIgODE1IDI2NCA4NjggMjY4TTcwOCAyODJDNzYwIDI4MiA4MTUgMjg0IDg2OCAyODhNNzQ1IDI0MlYyOTJNODUwIDI0NlYzMDAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNMzggMTk4TDEzNSAyMTIiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNDAuMTI1IDE5OC43NUw2MC4xMjUgMjAwLjc1TDUwLjEyNSAyMTkuNzVaIiBmaWxsPSIjZmJkM2M0IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTY0LjM3NSAyMDIuMjVMODQuMzc1IDIwNC4yNUw3NC4zNzUgMjIzLjI1WiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04OC42MjUgMjA1Ljc1TDEwOC42MjUgMjA3Ljc1TDk4LjYyNSAyMjYuNzVaIiBmaWxsPSIjZmJkM2M0IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTExMi44NzUgMjA5LjI1TDEzMi44NzUgMjExLjI1TDEyMi44NzUgMjMwLjI1WiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik03NTAgMjEyTDg0NiAxOTgiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNzUyIDIwOS4yNUw3NzIgMjExLjI1TDc2MiAyMzAuMjVaIiBmaWxsPSIjZmJkM2M0IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTc3NiAyMDUuNzVMNzk2IDIwNy43NUw3ODYgMjI2Ljc1WiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04MDAgMjAyLjI1TDgyMCAyMDQuMjVMODEwIDIyMy4yNVoiIGZpbGw9IiNmYmQzYzQiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cGF0aCBkPSJNODI0IDE5OC43NUw4NDQgMjAwLjc1TDgzNCAyMTkuNzVaIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTEzNSAyMTJWMzAwTTc1MCAyMTJWMzAwIiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgPHBhdGggZD0iTTIwIDMzMEMyMDAgMzAwIDMzMCAyOTYgNDQwIDI5NlM3MDAgMzAwIDg2OCAzMzAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNNjAgNTIwQzIwMCA1MDAgMzAwIDU0MCA0NDAgNTI4UzcwMCA1MDAgODQwIDUyMCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik0xNDAgNTY1QzMwMCA1NDggNDIwIDU3NSA1NjAgNTYwUzc2MCA1NDggODIwIDU1NiIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iLjgiLz48Y2lyY2xlIGN4PSI2OTQiIGN5PSIxNTIiIHI9IjMwIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMi4yIi8+PGNpcmNsZSBjeD0iNjk0IiBjeT0iMTUyIiByPSIyNCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuNCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik02ODggMTEyaDEyTTY5NCAxMTJ2MTBNNzE2IDEyMmw2LTYiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48cGF0aCBkPSJNNjk0IDE1MmwxMy0xMyIgc3Ryb2tlPSIjZWY4YTY4IiBzdHJva2Utd2lkdGg9IjIuNiIvPjxwYXRoIGQ9Ik02OTQgMTUydi0xNyIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjIuMiIvPjxjaXJjbGUgY3g9IjY5NCIgY3k9IjE1MiIgcj0iMyIgZmlsbD0iIzNkNDM0ZCIvPgogIDxlbGxpcHNlIGN4PSI0NDAiIGN5PSI0MjAiIHJ4PSIzNzAiIHJ5PSI5MCIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48ZWxsaXBzZSBjeD0iNDQwIiBjeT0iNDIwIiByeD0iNzAiIHJ5PSIxOCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik00NDAgMzMwVjUxMCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuNiIvPgogIDxwYXRoIGQ9Ik01OTAgNDAwVjI2MCIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik01OTAgNDAwVjI2MCIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik02MzAgNDAwVjE4MCIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik02MzAgNDAwVjE4MCIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik02OTAgNDAwVjE4MCIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik02OTAgNDAwVjE4MCIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik03MzAgNDAwVjI2MCIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik03MzAgNDAwVjI2MCIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjEuNiIvPgogIDxwYXRoIGQ9Ik0zMzAgNDQwQzM2MCAzMjAgNDIwIDIxMCA1MDAgMTUwIiBzdHJva2U9InVybCgjc3cpIiBzdHJva2Utd2lkdGg9IjE0IiBvcGFjaXR5PSIwLjkiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNMzYwIDQ0MEMzOTAgMzMwIDQ0NSAyMjUgNTA4IDE3NSIgc3Ryb2tlPSJ1cmwoI3N3KSIgc3Ryb2tlLXdpZHRoPSI4IiBvcGFjaXR5PSIwLjUiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNMzAwIDQyMEMzMzAgMzEwIDM5MCAyMTUgNDcwIDE2MCIgc3Ryb2tlPSJ1cmwoI3N3KSIgc3Ryb2tlLXdpZHRoPSI1IiBvcGFjaXR5PSIwLjM1IiBmaWxsPSJub25lIi8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTQwIDEyMCkgc2NhbGUoMS40KSB0cmFuc2xhdGUoLTU0MCAtMTIwKSI+PGNpcmNsZSBjeD0iNTQwIiBjeT0iMTIwIiByPSI3MiIgZmlsbD0idXJsKCNnKSIvPgogIDxnIHRyYW5zZm9ybT0icm90YXRlKC0zNSA1NDAgMTIwKSI+PGVsbGlwc2UgY3g9IjU0MCIgY3k9IjEyMCIgcng9IjUwIiByeT0iMzIiIGZpbGw9IiNmMmY0ZjciIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPHBhdGggZD0iTTQ5OCAxMjBjMjAtMTAgNjQtMTAgODQgMCIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNNTI4IDExMGw0IDhNNTM4IDEwOWwyIDhNNTQ4IDEwOWwtMiA4TTU1NiAxMTBsLTQgOCIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjIiLz48L2c+PC9nPjwvc3ZnPg==',
+  'sport-cricket':'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4ODUgNTkwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9IjAuMzgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIxIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VmOGE2OCIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9Ii45NSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI4ODUiIGhlaWdodD0iNTkwIiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTI4MiA3MmgxMThhMjAgMjAgMCAwIDAtMTQtMzBhMjYgMjYgMCAwIDAtNDYtMTJhMjIgMjIgMCAwIDAtMzggMTJhMTYgMTYgMCAwIDAtMjAgMzB6IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTE5MCAxNjBWMjkyIiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik0xOTAgMTYwVjI5MiIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cGF0aCBkPSJNMTQ2IDg4bDk4IDh2NjZsLTk4LTh6IiBmaWxsPSIjZjJmNGY3IiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMi4yIi8+CiAgPGNpcmNsZSBjeD0iMTYwIiBjeT0iMTAzIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMDQuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTA1LjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEwNy4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMDguNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTIxIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMjIuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTIzLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEyNS4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMjYuNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTM5IiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxNDAuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTQxLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjE0My4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxNDQuNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTE4IDI0OEM3MCAyNDQgMTIwIDI0MiAxNzUgMjQyTTE4IDI2OEM3MCAyNjQgMTI1IDI2MiAxNzUgMjYyTTE4IDI4OEM3MCAyODQgMTI1IDI4MiAxNzggMjgyTTMwIDI0NFYzMDBNMTQwIDI0MlYyOTIiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNNzEwIDI0MkM3NjAgMjQyIDgxNSAyNDQgODY4IDI0OE03MTAgMjYyQzc2MCAyNjIgODE1IDI2NCA4NjggMjY4TTcwOCAyODJDNzYwIDI4MiA4MTUgMjg0IDg2OCAyODhNNzQ1IDI0MlYyOTJNODUwIDI0NlYzMDAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNMzggMTk4TDEzNSAyMTIiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNDAuMTI1IDE5OC43NUw2MC4xMjUgMjAwLjc1TDUwLjEyNSAyMTkuNzVaIiBmaWxsPSIjZmJkM2M0IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTY0LjM3NSAyMDIuMjVMODQuMzc1IDIwNC4yNUw3NC4zNzUgMjIzLjI1WiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04OC42MjUgMjA1Ljc1TDEwOC42MjUgMjA3Ljc1TDk4LjYyNSAyMjYuNzVaIiBmaWxsPSIjZmJkM2M0IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTExMi44NzUgMjA5LjI1TDEzMi44NzUgMjExLjI1TDEyMi44NzUgMjMwLjI1WiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik03NTAgMjEyTDg0NiAxOTgiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNzUyIDIwOS4yNUw3NzIgMjExLjI1TDc2MiAyMzAuMjVaIiBmaWxsPSIjZmJkM2M0IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTc3NiAyMDUuNzVMNzk2IDIwNy43NUw3ODYgMjI2Ljc1WiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04MDAgMjAyLjI1TDgyMCAyMDQuMjVMODEwIDIyMy4yNVoiIGZpbGw9IiNmYmQzYzQiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cGF0aCBkPSJNODI0IDE5OC43NUw4NDQgMjAwLjc1TDgzNCAyMTkuNzVaIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTEzNSAyMTJWMzAwTTc1MCAyMTJWMzAwIiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgPHBhdGggZD0iTTIwIDMzMEMyMDAgMzAwIDMzMCAyOTYgNDQwIDI5NlM3MDAgMzAwIDg2OCAzMzAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNNjAgNTIwQzIwMCA1MDAgMzAwIDU0MCA0NDAgNTI4UzcwMCA1MDAgODQwIDUyMCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik0xNDAgNTY1QzMwMCA1NDggNDIwIDU3NSA1NjAgNTYwUzc2MCA1NDggODIwIDU1NiIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iLjgiLz48Y2lyY2xlIGN4PSI2OTQiIGN5PSIxNTIiIHI9IjMwIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMi4yIi8+PGNpcmNsZSBjeD0iNjk0IiBjeT0iMTUyIiByPSIyNCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuNCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik02ODggMTEyaDEyTTY5NCAxMTJ2MTBNNzE2IDEyMmw2LTYiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48cGF0aCBkPSJNNjk0IDE1MmwxMy0xMyIgc3Ryb2tlPSIjZWY4YTY4IiBzdHJva2Utd2lkdGg9IjIuNiIvPjxwYXRoIGQ9Ik02OTQgMTUydi0xNyIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjIuMiIvPjxjaXJjbGUgY3g9IjY5NCIgY3k9IjE1MiIgcj0iMyIgZmlsbD0iIzNkNDM0ZCIvPgogIDxlbGxpcHNlIGN4PSI0NDAiIGN5PSI0MzAiIHJ4PSI0MDAiIHJ5PSIxMDAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNMzgwIDUwMEw0MjAgMzMwSDUwMEw1NjAgNTAwWiIgZmlsbD0iI2YyZjRmNyIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNNDA1IDQ2MEg1MzVNNDMwIDM1MEg0OTAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjYiLz4KICA8cGF0aCBkPSJNNDUyIDM1MFYzMDAiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik00NjIgMzUwVjMwMCIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTQ3MiAzNTBWMzAwIiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNNDUwIDMwMGgxMk00NjIgMzAwaDEyIiBzdHJva2U9IiNlZjhhNjgiIHN0cm9rZS13aWR0aD0iMyIvPgogIDxwYXRoIGQ9Ik00NDggNDcwVjM4MCIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik00NjggNDcwVjM4MCIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik00ODggNDcwVjM4MCIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik00NDQgMzgwaDIyTTQ2OCAzODBoMjIiIHN0cm9rZT0iI2VmOGE2OCIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgPHBhdGggZD0iTTYwMCA0NzBMNzAwIDI1MCIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik02NDAgMzkwbC0yMCA1MGMtNCAxMCAxNCAxOCAxOCA4bDI2LTU2eiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjMiIHRyYW5zZm9ybT0icm90YXRlKDApIi8+CiAgPHBhdGggZD0iTTMwMCAzODBDMzQwIDI4MCA0MTAgMTkwIDQ5MCAxNDAiIHN0cm9rZT0idXJsKCNzdykiIHN0cm9rZS13aWR0aD0iMTQiIG9wYWNpdHk9IjAuOSIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0zMjUgMzg1QzM2MCAyOTAgNDI1IDIwNSA0OTUgMTY1IiBzdHJva2U9InVybCgjc3cpIiBzdHJva2Utd2lkdGg9IjgiIG9wYWNpdHk9IjAuNSIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0yODAgMzY1QzMyMCAyNzAgMzg1IDE5MCA0NjUgMTQwIiBzdHJva2U9InVybCgjc3cpIiBzdHJva2Utd2lkdGg9IjUiIG9wYWNpdHk9IjAuMzUiIGZpbGw9Im5vbmUiLz4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MjUgMTIwKSBzY2FsZSgxLjQpIHRyYW5zbGF0ZSgtNTI1IC0xMjApIj48Y2lyY2xlIGN4PSI1MjUiIGN5PSIxMjAiIHI9IjU2IiBmaWxsPSJ1cmwoI2cpIi8+CiAgPGNpcmNsZSBjeD0iNTI1IiBjeT0iMTIwIiByPSIzMCIgZmlsbD0iI2VmOGE2OCIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNNTA1IDk4YzE0IDE0IDE0IDMwIDAgNDRNNTEyIDk2YzE0IDE0IDE0IDM0IDAgNDgiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+PC9nPjwvc3ZnPg==',
+  'sport-tennis':'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4ODUgNTkwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9IjAuMzgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIxIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VmOGE2OCIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9Ii45NSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI4ODUiIGhlaWdodD0iNTkwIiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTI4MiA3MmgxMThhMjAgMjAgMCAwIDAtMTQtMzBhMjYgMjYgMCAwIDAtNDYtMTJhMjIgMjIgMCAwIDAtMzggMTJhMTYgMTYgMCAwIDAtMjAgMzB6IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSIjZmZmZmZmIi8+CiAgCiAgPHBhdGggZD0iTTE4IDI0OEM3MCAyNDQgMTIwIDI0MiAxNzUgMjQyTTE4IDI2OEM3MCAyNjQgMTI1IDI2MiAxNzUgMjYyTTE4IDI4OEM3MCAyODQgMTI1IDI4MiAxNzggMjgyTTMwIDI0NFYzMDBNMTQwIDI0MlYyOTIiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNNzEwIDI0MkM3NjAgMjQyIDgxNSAyNDQgODY4IDI0OE03MTAgMjYyQzc2MCAyNjIgODE1IDI2NCA4NjggMjY4TTcwOCAyODJDNzYwIDI4MiA4MTUgMjg0IDg2OCAyODhNNzQ1IDI0MlYyOTJNODUwIDI0NlYzMDAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNMzggMTk4TDEzNSAyMTIiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNDAuMTI1IDE5OC43NUw2MC4xMjUgMjAwLjc1TDUwLjEyNSAyMTkuNzVaIiBmaWxsPSIjZmJkM2M0IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTY0LjM3NSAyMDIuMjVMODQuMzc1IDIwNC4yNUw3NC4zNzUgMjIzLjI1WiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04OC42MjUgMjA1Ljc1TDEwOC42MjUgMjA3Ljc1TDk4LjYyNSAyMjYuNzVaIiBmaWxsPSIjZmJkM2M0IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTExMi44NzUgMjA5LjI1TDEzMi44NzUgMjExLjI1TDEyMi44NzUgMjMwLjI1WiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik03NTAgMjEyTDg0NiAxOTgiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNzUyIDIwOS4yNUw3NzIgMjExLjI1TDc2MiAyMzAuMjVaIiBmaWxsPSIjZmJkM2M0IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTc3NiAyMDUuNzVMNzk2IDIwNy43NUw3ODYgMjI2Ljc1WiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04MDAgMjAyLjI1TDgyMCAyMDQuMjVMODEwIDIyMy4yNVoiIGZpbGw9IiNmYmQzYzQiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cGF0aCBkPSJNODI0IDE5OC43NUw4NDQgMjAwLjc1TDgzNCAyMTkuNzVaIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTEzNSAyMTJWMzAwTTc1MCAyMTJWMzAwIiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgPHBhdGggZD0iTTIwIDMzMEMyMDAgMzAwIDMzMCAyOTYgNDQwIDI5NlM3MDAgMzAwIDg2OCAzMzAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNNjAgNTIwQzIwMCA1MDAgMzAwIDU0MCA0NDAgNTI4UzcwMCA1MDAgODQwIDUyMCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik0xNDAgNTY1QzMwMCA1NDggNDIwIDU3NSA1NjAgNTYwUzc2MCA1NDggODIwIDU1NiIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iLjgiLz48Y2lyY2xlIGN4PSIxOTAiIGN5PSIxNTAiIHI9IjMwIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMi4yIi8+PGNpcmNsZSBjeD0iMTkwIiBjeT0iMTUwIiByPSIyNCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuNCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik0xODQgMTEwaDEyTTE5MCAxMTB2MTBNMjEyIDEyMGw2LTYiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48cGF0aCBkPSJNMTkwIDE1MGwxMy0xMyIgc3Ryb2tlPSIjZWY4YTY4IiBzdHJva2Utd2lkdGg9IjIuNiIvPjxwYXRoIGQ9Ik0xOTAgMTUwdi0xNyIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjIuMiIvPjxjaXJjbGUgY3g9IjE5MCIgY3k9IjE1MCIgcj0iMyIgZmlsbD0iIzNkNDM0ZCIvPgogIDxwYXRoIGQ9Ik0xMTAgNTAwTDMwMCAzMzBINjgwTDgwMCA1MDBaIiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMi4yIiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTE1MCA0NjRMMzIwIDMzME03NjAgNDY0TDY2MCAzMzBNMjQwIDQyMEg3MDBNMzkwIDMzMEwzNjAgNTAwTTQ5MCAzMzBMNDcwIDQyMCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuNiIvPgogIDxwYXRoIGQ9Ik0yMjAgNDIwVjM3ME03MjAgNDIwVjM3MCIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yMjAgMzc0SDcyMCIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8cGF0aCBkPSJNMjM2IDM3NFY0MTgiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNMjU0IDM3NFY0MTgiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNMjcyIDM3NFY0MTgiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNMjkwIDM3NFY0MTgiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNMzA4IDM3NFY0MTgiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNMzI2IDM3NFY0MTgiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNMzQ0IDM3NFY0MTgiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNMzYyIDM3NFY0MTgiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNMzgwIDM3NFY0MTgiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNMzk4IDM3NFY0MTgiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNDE2IDM3NFY0MTgiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNDM0IDM3NFY0MTgiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNDUyIDM3NFY0MTgiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNDcwIDM3NFY0MTgiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNDg4IDM3NFY0MTgiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNTA2IDM3NFY0MTgiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNTI0IDM3NFY0MTgiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNTQyIDM3NFY0MTgiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNTYwIDM3NFY0MTgiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNTc4IDM3NFY0MTgiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNTk2IDM3NFY0MTgiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNjE0IDM3NFY0MTgiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNjMyIDM3NFY0MTgiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNjUwIDM3NFY0MTgiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNjY4IDM3NFY0MTgiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNjg2IDM3NFY0MTgiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNMjIwIDM5Nkg3MjAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjEiLz4KICA8ZyB0cmFuc2Zvcm09InJvdGF0ZSgzMCA2OTAgMTgwKSI+PGVsbGlwc2UgY3g9IjY5MCIgY3k9IjE1MCIgcng9IjQ2IiByeT0iNjAiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgPHBhdGggZD0iTTY2MCAxMTRWMTg2IiBzdHJva2U9IiNiN2JjYzQiIHN0cm9rZS13aWR0aD0iMS4zIi8+PHBhdGggZD0iTTY3NSAxMDVWMTk1IiBzdHJva2U9IiNiN2JjYzQiIHN0cm9rZS13aWR0aD0iMS4zIi8+PHBhdGggZD0iTTY5MCA5NlYyMDQiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48cGF0aCBkPSJNNzA1IDEwNVYxOTUiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48cGF0aCBkPSJNNzIwIDExNFYxODYiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48cGF0aCBkPSJNNjY0IDExMEg3MTYiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48cGF0aCBkPSJNNjU2IDEzMEg3MjQiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48cGF0aCBkPSJNNjQ4IDE1MEg3MzIiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48cGF0aCBkPSJNNjU2IDE3MEg3MjQiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48cGF0aCBkPSJNNjY0IDE5MEg3MTYiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjMiLz4KICA8cGF0aCBkPSJNNjkwIDIxMFYyOTAiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTY5MCAyMzZWMjkwIiBzdHJva2U9IiNlZjhhNjgiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9nPgogIDxwYXRoIGQ9Ik0zMDAgMzMwQzM1MCAyNTAgNDIwIDE5MCA1MDAgMTYwIiBzdHJva2U9InVybCgjc3cpIiBzdHJva2Utd2lkdGg9IjE0IiBvcGFjaXR5PSIwLjkiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNMzIwIDM0NUMzNzAgMjY1IDQzMCAyMTAgNTAyIDE4NSIgc3Ryb2tlPSJ1cmwoI3N3KSIgc3Ryb2tlLXdpZHRoPSI4IiBvcGFjaXR5PSIwLjUiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNMjg1IDMxMkMzMzAgMjM1IDQwMCAxODAgNDc2IDE1OCIgc3Ryb2tlPSJ1cmwoI3N3KSIgc3Ryb2tlLXdpZHRoPSI1IiBvcGFjaXR5PSIwLjM1IiBmaWxsPSJub25lIi8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTMwIDE1MCkgc2NhbGUoMS40KSB0cmFuc2xhdGUoLTUzMCAtMTUwKSI+PGNpcmNsZSBjeD0iNTMwIiBjeT0iMTUwIiByPSI1NiIgZmlsbD0idXJsKCNnKSIvPgogIDxjaXJjbGUgY3g9IjUzMCIgY3k9IjE1MCIgcj0iMjgiIGZpbGw9IiNmMmY0ZjciIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTUwNiAxMzZjMTQgNCAyMiAxOCAyMCAzOE01NTQgMTY0Yy0xNC00LTIyLTE4LTIwLTM4IiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMi4yIiBmaWxsPSJub25lIi8+PC9nPjwvc3ZnPg==',
+  'sport-golf':'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4ODUgNTkwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9IjAuMzgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIxIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VmOGE2OCIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9Ii45NSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI4ODUiIGhlaWdodD0iNTkwIiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTI4MiA3MmgxMThhMjAgMjAgMCAwIDAtMTQtMzBhMjYgMjYgMCAwIDAtNDYtMTJhMjIgMjIgMCAwIDAtMzggMTJhMTYgMTYgMCAwIDAtMjAgMzB6IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSIjZmZmZmZmIi8+CiAgCiAgCiAgCiAgPHBhdGggZD0iTTIwIDMzMEMyMDAgMzAwIDMzMCAyOTYgNDQwIDI5NlM3MDAgMzAwIDg2OCAzMzAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNNjAgNTIwQzIwMCA1MDAgMzAwIDU0MCA0NDAgNTI4UzcwMCA1MDAgODQwIDUyMCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik0xNDAgNTY1QzMwMCA1NDggNDIwIDU3NSA1NjAgNTYwUzc2MCA1NDggODIwIDU1NiIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iLjgiLz4KICA8cGF0aCBkPSJNMjAgMzYwQzE2MCAzMjAgMzAwIDM0MCA0NDAgMzMwUzcyMCAzMDAgODY4IDM0MCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxlbGxpcHNlIGN4PSI2MDAiIGN5PSI0MjAiIHJ4PSIyMzAiIHJ5PSI2MiIgZmlsbD0iI2YyZjRmNyIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8ZWxsaXBzZSBjeD0iNjQwIiBjeT0iNDIwIiByeD0iMTYiIHJ5PSI1IiBmaWxsPSIjM2Q0MzRkIi8+PHBhdGggZD0iTTY0MCA0MjBWMjAwIiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNNjQxIDIwMmw4MCAyNC04MCAyNnoiIGZpbGw9IiNlZjhhNjgiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNMTIwIDMwMGMzMC00MCA3MC01MCAxMDAtMjBNNzYwIDI4MGMyMC0zMCA2MC0zNiA5MC0xMCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxjaXJjbGUgY3g9IjE1MCIgY3k9IjI1MCIgcj0iMzQiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjgiIGZpbGw9IiNmZmZmZmYiLz48cGF0aCBkPSJNMTUwIDI4NFYzMjAiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHBhdGggZD0iTTMzMCA0NzBsLTYgMjJoMTJ6IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxwYXRoIGQ9Ik0zMzAgNDUwQzM4MCAzMzAgNDcwIDI1MCA1NjAgMjMwIiBzdHJva2U9InVybCgjc3cpIiBzdHJva2Utd2lkdGg9IjE0IiBvcGFjaXR5PSIwLjkiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNMzQ1IDQ1NUMzOTUgMzQ1IDQ4MCAyNzAgNTU2IDI1NSIgc3Ryb2tlPSJ1cmwoI3N3KSIgc3Ryb2tlLXdpZHRoPSI4IiBvcGFjaXR5PSIwLjUiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNMzE4IDQzOEMzNjUgMzIwIDQ0NSAyNDUgNTMwIDIyMiIgc3Ryb2tlPSJ1cmwoI3N3KSIgc3Ryb2tlLXdpZHRoPSI1IiBvcGFjaXR5PSIwLjM1IiBmaWxsPSJub25lIi8+CiAgPGNpcmNsZSBjeD0iMzMwIiBjeT0iNDUwIiByPSI0MiIgZmlsbD0idXJsKCNnKSIvPgogIDxjaXJjbGUgY3g9IjMzMCIgY3k9IjQ1MiIgcj0iMTciIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIyLjYiLz48Y2lyY2xlIGN4PSIzMjQiIGN5PSI0NDYiIHI9IjEuOCIgZmlsbD0iIzhlOTVhMCIvPjxjaXJjbGUgY3g9IjMzNCIgY3k9IjQ0NCIgcj0iMS44IiBmaWxsPSIjOGU5NWEwIi8+PGNpcmNsZSBjeD0iMzI4IiBjeT0iNDU2IiByPSIxLjgiIGZpbGw9IiM4ZTk1YTAiLz48Y2lyY2xlIGN4PSIzMzgiIGN5PSI0NTQiIHI9IjEuOCIgZmlsbD0iIzhlOTVhMCIvPgogIDxwYXRoIGQ9Ik0yNTAgMjYwTDMwMCA0NDgiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjk2IDQ0MGM0IDE0IDIgMjIgMTQgMjJoMjZjNiAwIDYtMTAgMC0xMnoiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIyLjYiLz4KICA8cGF0aCBkPSJNMTAwIDQyMGwtMy05TTEwNSA0MjBsMC0xMU0xMTAgNDIwbDMtOCIgc3Ryb2tlPSIjYTliMGI4IiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik03NjAgNDcwbC0zLTlNNzY1IDQ3MGwwLTExTTc3MCA0NzBsMy04IiBzdHJva2U9IiNhOWIwYjgiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTUwMCA1MDBsLTMtOU01MDUgNTAwbDAtMTFNNTEwIDUwMGwzLTgiIHN0cm9rZT0iI2E5YjBiOCIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48L3N2Zz4=',
+  'sport-mma':'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4ODUgNTkwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9IjAuMzgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIxIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VmOGE2OCIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9Ii45NSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI4ODUiIGhlaWdodD0iNTkwIiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTI4MiA3MmgxMThhMjAgMjAgMCAwIDAtMTQtMzBhMjYgMjYgMCAwIDAtNDYtMTJhMjIgMjIgMCAwIDAtMzggMTJhMTYgMTYgMCAwIDAtMjAgMzB6IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTE5MCAxNjBWMjkyIiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik0xOTAgMTYwVjI5MiIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cGF0aCBkPSJNMTQ2IDg4bDk4IDh2NjZsLTk4LTh6IiBmaWxsPSIjZjJmNGY3IiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMi4yIi8+CiAgPGNpcmNsZSBjeD0iMTYwIiBjeT0iMTAzIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMDQuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTA1LjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEwNy4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMDguNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTIxIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMjIuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTIzLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEyNS4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMjYuNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTM5IiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxNDAuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTQxLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjE0My4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxNDQuNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTE4IDI0OEM3MCAyNDQgMTIwIDI0MiAxNzUgMjQyTTE4IDI2OEM3MCAyNjQgMTI1IDI2MiAxNzUgMjYyTTE4IDI4OEM3MCAyODQgMTI1IDI4MiAxNzggMjgyTTMwIDI0NFYzMDBNMTQwIDI0MlYyOTIiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNNzEwIDI0MkM3NjAgMjQyIDgxNSAyNDQgODY4IDI0OE03MTAgMjYyQzc2MCAyNjIgODE1IDI2NCA4NjggMjY4TTcwOCAyODJDNzYwIDI4MiA4MTUgMjg0IDg2OCAyODhNNzQ1IDI0MlYyOTJNODUwIDI0NlYzMDAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICAKICA8cGF0aCBkPSJNMjAgMzMwQzIwMCAzMDAgMzMwIDI5NiA0NDAgMjk2UzcwMCAzMDAgODY4IDMzMCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik02MCA1MjBDMjAwIDUwMCAzMDAgNTQwIDQ0MCA1MjhTNzAwIDUwMCA4NDAgNTIwIiBzdHJva2U9IiNiN2JjYzQiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTE0MCA1NjVDMzAwIDU0OCA0MjAgNTc1IDU2MCA1NjBTNzYwIDU0OCA4MjAgNTU2IiBzdHJva2U9IiNiN2JjYzQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSJub25lIiBvcGFjaXR5PSIuOCIvPjxjaXJjbGUgY3g9IjY5NCIgY3k9IjE1MiIgcj0iMzAiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48Y2lyY2xlIGN4PSI2OTQiIGN5PSIxNTIiIHI9IjI0IiBzdHJva2U9IiNiN2JjYzQiIHN0cm9rZS13aWR0aD0iMS40IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTY4OCAxMTJoMTJNNjk0IDExMnYxME03MTYgMTIybDYtNiIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjIuMiIvPjxwYXRoIGQ9Ik02OTQgMTUybDEzLTEzIiBzdHJva2U9IiNlZjhhNjgiIHN0cm9rZS13aWR0aD0iMi42Ii8+PHBhdGggZD0iTTY5NCAxNTJ2LTE3IiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMi4yIi8+PGNpcmNsZSBjeD0iNjk0IiBjeT0iMTUyIiByPSIzIiBmaWxsPSIjM2Q0MzRkIi8+CiAgPHBhdGggZD0iTTI0MCA0NzBMMTgwIDQwMEwyNDAgMzMwSDY0MEw3MDAgNDAwTDY0MCA0NzBaIiBmaWxsPSIjZjJmNGY3IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMi4yIi8+CiAgPHBhdGggZD0iTTI0MCAzMzBWMjMwTTY0MCAzMzBWMjMwTTE4MCA0MDBWMzAwTTcwMCA0MDBWMzAwTTI0MCA0NzBWMzcwTTY0MCA0NzBWMzcwIiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMyIvPgogIDxwYXRoIGQ9Ik0yNDAgMjMwTDE4MCAzMDBNNjQwIDIzMEw3MDAgMzAwTTI0MCAyMzBINjQwIiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMi4yIi8+CiAgPHBhdGggZD0iTTI1MCAyMzZsMzAgOTBNMjgwIDIzNmwtMzAgOTAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTI4MyAyMzZsMzAgOTBNMzEzIDIzNmwtMzAgOTAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTMxNiAyMzZsMzAgOTBNMzQ2IDIzNmwtMzAgOTAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTM0OSAyMzZsMzAgOTBNMzc5IDIzNmwtMzAgOTAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTM4MiAyMzZsMzAgOTBNNDEyIDIzNmwtMzAgOTAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTQxNSAyMzZsMzAgOTBNNDQ1IDIzNmwtMzAgOTAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTQ0OCAyMzZsMzAgOTBNNDc4IDIzNmwtMzAgOTAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTQ4MSAyMzZsMzAgOTBNNTExIDIzNmwtMzAgOTAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTUxNCAyMzZsMzAgOTBNNTQ0IDIzNmwtMzAgOTAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTU0NyAyMzZsMzAgOTBNNTc3IDIzNmwtMzAgOTAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTU4MCAyMzZsMzAgOTBNNjEwIDIzNmwtMzAgOTAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTYxMyAyMzZsMzAgOTBNNjQzIDIzNmwtMzAgOTAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgPGNpcmNsZSBjeD0iNDQwIiBjeT0iMTcwIiByPSI5MCIgZmlsbD0idXJsKCNnKSIvPgogIDxnIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSIjZmZmZmZmIj48cGF0aCBkPSJNMzgwIDE2MGMtMjAtMzAgMTAtNzAgNTAtNjBjMzAgOCA0MCA0MCAzMCA3MGwtMTAgMjBoLTYweiIvPjxwYXRoIGQ9Ik0zOTAgMTkwaDYwdjM0aC02MHoiIGZpbGw9IiNlZjhhNjgiLz4KICA8cGF0aCBkPSJNNTAwIDE2MGMyMC0zMC0xMC03MC01MC02MCIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik00NzAgMTIwYzM0LTI0IDgwIDAgNzYgNDBsLTYgMzBoLTYweiIvPjxwYXRoIGQ9Ik00ODAgMTkwaDYwdjM0aC02MHoiIGZpbGw9IiNlZjhhNjgiLz48L2c+CiAgPHBhdGggZD0iTTMzMCAxMjBDMzUwIDgwIDM4MCA2MCA0MTAgNTIiIHN0cm9rZT0idXJsKCNzdykiIHN0cm9rZS13aWR0aD0iMTQiIG9wYWNpdHk9IjAuNiIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik01NjAgMTIwQzU0MCA4MCA1MTAgNjAgNDgwIDUyIiBzdHJva2U9InVybCgjc3cpIiBzdHJva2Utd2lkdGg9IjgiIG9wYWNpdHk9IjAuNiIgZmlsbD0ibm9uZSIvPjwvc3ZnPg==',
+  'sport-racing':'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4ODUgNTkwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9IjAuMzgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIxIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VmOGE2OCIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9Ii45NSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI4ODUiIGhlaWdodD0iNTkwIiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTI4MiA3MmgxMThhMjAgMjAgMCAwIDAtMTQtMzBhMjYgMjYgMCAwIDAtNDYtMTJhMjIgMjIgMCAwIDAtMzggMTJhMTYgMTYgMCAwIDAtMjAgMzB6IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSIjZmZmZmZmIi8+CiAgCiAgPHBhdGggZD0iTTE4IDI0OEM3MCAyNDQgMTIwIDI0MiAxNzUgMjQyTTE4IDI2OEM3MCAyNjQgMTI1IDI2MiAxNzUgMjYyTTE4IDI4OEM3MCAyODQgMTI1IDI4MiAxNzggMjgyTTMwIDI0NFYzMDBNMTQwIDI0MlYyOTIiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNNzEwIDI0MkM3NjAgMjQyIDgxNSAyNDQgODY4IDI0OE03MTAgMjYyQzc2MCAyNjIgODE1IDI2NCA4NjggMjY4TTcwOCAyODJDNzYwIDI4MiA4MTUgMjg0IDg2OCAyODhNNzQ1IDI0MlYyOTJNODUwIDI0NlYzMDAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICAKICA8cGF0aCBkPSJNMjAgMzMwQzIwMCAzMDAgMzMwIDI5NiA0NDAgMjk2UzcwMCAzMDAgODY4IDMzMCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik02MCA1MjBDMjAwIDUwMCAzMDAgNTQwIDQ0MCA1MjhTNzAwIDUwMCA4NDAgNTIwIiBzdHJva2U9IiNiN2JjYzQiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTE0MCA1NjVDMzAwIDU0OCA0MjAgNTc1IDU2MCA1NjBTNzYwIDU0OCA4MjAgNTU2IiBzdHJva2U9IiNiN2JjYzQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSJub25lIiBvcGFjaXR5PSIuOCIvPgogIDxwYXRoIGQ9Ik02MCA1MjBDMjAwIDQ3MCAzMDAgNDQwIDQyMCA0MzBDNTYwIDQxOCA2NDAgMzgwIDY2MCAzMjBDNjc2IDI3MCA3MjAgMjUwIDgwMCAyNDgiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTE5MCA1NjBDMzAwIDUyMCA0MDAgNTAwIDUwMCA0OTJDNjUwIDQ4MCA3NDAgNDMwIDc2MCAzNjBDNzcyIDMyMCA4MDAgMzEwIDg2MCAzMTAiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTEyMCA1NDBDMjQwIDQ5NCAzMzAgNDcwIDQ1MCA0NjJDNjAwIDQ1MCA2OTAgNDA2IDcwOCAzNDBDNzIwIDMwMCA3NjAgMjgyIDgzMCAyODAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtZGFzaGFycmF5PSIxOCAxNCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik02MjUgNDAwbDE0IDYiIHN0cm9rZT0iI2VmOGE2OCIgc3Ryb2tlLXdpZHRoPSI5Ii8+PHBhdGggZD0iTTYzMSAzODZsMTQgNiIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjkiLz48cGF0aCBkPSJNNjM3IDM3MmwxNCA2IiBzdHJva2U9IiNlZjhhNjgiIHN0cm9rZS13aWR0aD0iOSIvPjxwYXRoIGQ9Ik02NDMgMzU4bDE0IDYiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSI5Ii8+PHBhdGggZD0iTTY0OSAzNDRsMTQgNiIgc3Ryb2tlPSIjZWY4YTY4IiBzdHJva2Utd2lkdGg9IjkiLz48cGF0aCBkPSJNNjU1IDMzMGwxNCA2IiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iOSIvPjxwYXRoIGQ9Ik02NjEgMzE2bDE0IDYiIHN0cm9rZT0iI2VmOGE2OCIgc3Ryb2tlLXdpZHRoPSI5Ii8+CiAgPHBhdGggZD0iTTU2MCAzODBWMTAwIiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHBhdGggZD0iTTU2MiAxMDRjNDAtMTQgODAgMTQgMTIwIDB2OTZjLTQwIDE0LTgwLTE0LTEyMCAweiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjIuNiIvPgogIDxyZWN0IHg9IjU2MiIgeT0iMTEwIiB3aWR0aD0iMzAiIGhlaWdodD0iMjIiIGZpbGw9IiMzZDQzNGQiIHRyYW5zZm9ybT0ic2tld1koMCkiLz48cmVjdCB4PSI2MjIiIHk9IjExMCIgd2lkdGg9IjMwIiBoZWlnaHQ9IjIyIiBmaWxsPSIjM2Q0MzRkIiB0cmFuc2Zvcm09InNrZXdZKDApIi8+PHJlY3QgeD0iNTkyIiB5PSIxMzIiIHdpZHRoPSIzMCIgaGVpZ2h0PSIyMiIgZmlsbD0iIzNkNDM0ZCIgdHJhbnNmb3JtPSJza2V3WSgwKSIvPjxyZWN0IHg9IjY1MiIgeT0iMTMyIiB3aWR0aD0iMzAiIGhlaWdodD0iMjIiIGZpbGw9IiMzZDQzNGQiIHRyYW5zZm9ybT0ic2tld1koMCkiLz48cmVjdCB4PSI1NjIiIHk9IjE1NCIgd2lkdGg9IjMwIiBoZWlnaHQ9IjIyIiBmaWxsPSIjM2Q0MzRkIiB0cmFuc2Zvcm09InNrZXdZKDApIi8+PHJlY3QgeD0iNjIyIiB5PSIxNTQiIHdpZHRoPSIzMCIgaGVpZ2h0PSIyMiIgZmlsbD0iIzNkNDM0ZCIgdHJhbnNmb3JtPSJza2V3WSgwKSIvPjxyZWN0IHg9IjU5MiIgeT0iMTc2IiB3aWR0aD0iMzAiIGhlaWdodD0iMjIiIGZpbGw9IiMzZDQzNGQiIHRyYW5zZm9ybT0ic2tld1koMCkiLz48cmVjdCB4PSI2NTIiIHk9IjE3NiIgd2lkdGg9IjMwIiBoZWlnaHQ9IjIyIiBmaWxsPSIjM2Q0MzRkIiB0cmFuc2Zvcm09InNrZXdZKDApIi8+CiAgPGNpcmNsZSBjeD0iMzAwIiBjeT0iMTUwIiByPSI3MCIgZmlsbD0idXJsKCNnKSIvPgogIDxyZWN0IHg9IjIzMCIgeT0iMTEwIiB3aWR0aD0iMTQwIiBoZWlnaHQ9IjUwIiByeD0iMTIiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIzIi8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMTM1IiByPSIxMCIgZmlsbD0iI2VmOGE2OCIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGN4PSIyODYiIGN5PSIxMzUiIHI9IjEwIiBmaWxsPSIjZWY4YTY4IiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjMxNiIgY3k9IjEzNSIgcj0iMTAiIGZpbGw9IiNlZjhhNjgiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iMzQ2IiBjeT0iMTM1IiByPSIxMCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMzAwIDE2MFYyMzAiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPHBhdGggZD0iTTI1MCA0NzBDMzIwIDQ0MCAzOTAgNDI1IDQ3MCA0MTgiIHN0cm9rZT0idXJsKCNzdykiIHN0cm9rZS13aWR0aD0iMTQiIG9wYWNpdHk9IjAuOCIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0yNjAgNDkwQzMzMCA0NjAgNDAwIDQ0NiA0ODAgNDQwIiBzdHJva2U9InVybCgjc3cpIiBzdHJva2Utd2lkdGg9IjgiIG9wYWNpdHk9IjAuNDUiIGZpbGw9Im5vbmUiLz48L3N2Zz4=',
+  'sport-generic':'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4ODUgNTkwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9IjAuMzgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIxIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VmOGE2OCIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9Ii45NSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI4ODUiIGhlaWdodD0iNTkwIiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTI4MiA3MmgxMThhMjAgMjAgMCAwIDAtMTQtMzBhMjYgMjYgMCAwIDAtNDYtMTJhMjIgMjIgMCAwIDAtMzggMTJhMTYgMTYgMCAwIDAtMjAgMzB6IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTE5MCAxNjBWMjkyIiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik0xOTAgMTYwVjI5MiIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cGF0aCBkPSJNMTQ2IDg4bDk4IDh2NjZsLTk4LTh6IiBmaWxsPSIjZjJmNGY3IiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMi4yIi8+CiAgPGNpcmNsZSBjeD0iMTYwIiBjeT0iMTAzIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMDQuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTA1LjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEwNy4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMDguNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTIxIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMjIuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTIzLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEyNS4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMjYuNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTM5IiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxNDAuNCIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTQxLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjE0My4yIiByPSI1LjUiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiNmZmZmZmYiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxNDQuNiIgcj0iNS41IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTE4IDI0OEM3MCAyNDQgMTIwIDI0MiAxNzUgMjQyTTE4IDI2OEM3MCAyNjQgMTI1IDI2MiAxNzUgMjYyTTE4IDI4OEM3MCAyODQgMTI1IDI4MiAxNzggMjgyTTMwIDI0NFYzMDBNMTQwIDI0MlYyOTIiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNNzEwIDI0MkM3NjAgMjQyIDgxNSAyNDQgODY4IDI0OE03MTAgMjYyQzc2MCAyNjIgODE1IDI2NCA4NjggMjY4TTcwOCAyODJDNzYwIDI4MiA4MTUgMjg0IDg2OCAyODhNNzQ1IDI0MlYyOTJNODUwIDI0NlYzMDAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNMzggMTk4TDEzNSAyMTIiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNDAuMTI1IDE5OC43NUw2MC4xMjUgMjAwLjc1TDUwLjEyNSAyMTkuNzVaIiBmaWxsPSIjZmJkM2M0IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTY0LjM3NSAyMDIuMjVMODQuMzc1IDIwNC4yNUw3NC4zNzUgMjIzLjI1WiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04OC42MjUgMjA1Ljc1TDEwOC42MjUgMjA3Ljc1TDk4LjYyNSAyMjYuNzVaIiBmaWxsPSIjZmJkM2M0IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTExMi44NzUgMjA5LjI1TDEzMi44NzUgMjExLjI1TDEyMi44NzUgMjMwLjI1WiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik03NTAgMjEyTDg0NiAxOTgiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNzUyIDIwOS4yNUw3NzIgMjExLjI1TDc2MiAyMzAuMjVaIiBmaWxsPSIjZmJkM2M0IiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTc3NiAyMDUuNzVMNzk2IDIwNy43NUw3ODYgMjI2Ljc1WiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04MDAgMjAyLjI1TDgyMCAyMDQuMjVMODEwIDIyMy4yNVoiIGZpbGw9IiNmYmQzYzQiIHN0cm9rZT0iIzhlOTVhMCIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cGF0aCBkPSJNODI0IDE5OC43NUw4NDQgMjAwLjc1TDgzNCAyMTkuNzVaIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTEzNSAyMTJWMzAwTTc1MCAyMTJWMzAwIiBzdHJva2U9IiM4ZTk1YTAiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgPHBhdGggZD0iTTIwIDMzMEMyMDAgMzAwIDMzMCAyOTYgNDQwIDI5NlM3MDAgMzAwIDg2OCAzMzAiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjgiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNNjAgNTIwQzIwMCA1MDAgMzAwIDU0MCA0NDAgNTI4UzcwMCA1MDAgODQwIDUyMCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik0xNDAgNTY1QzMwMCA1NDggNDIwIDU3NSA1NjAgNTYwUzc2MCA1NDggODIwIDU1NiIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iLjgiLz48Y2lyY2xlIGN4PSI2OTQiIGN5PSIxNTIiIHI9IjMwIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMzZDQzNGQiIHN0cm9rZS13aWR0aD0iMi4yIi8+PGNpcmNsZSBjeD0iNjk0IiBjeT0iMTUyIiByPSIyNCIgc3Ryb2tlPSIjYjdiY2M0IiBzdHJva2Utd2lkdGg9IjEuNCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik02ODggMTEyaDEyTTY5NCAxMTJ2MTBNNzE2IDEyMmw2LTYiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48cGF0aCBkPSJNNjk0IDE1MmwxMy0xMyIgc3Ryb2tlPSIjZWY4YTY4IiBzdHJva2Utd2lkdGg9IjIuNiIvPjxwYXRoIGQ9Ik02OTQgMTUydi0xNyIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjIuMiIvPjxjaXJjbGUgY3g9IjY5NCIgY3k9IjE1MiIgcj0iMyIgZmlsbD0iIzNkNDM0ZCIvPgogIDxlbGxpcHNlIGN4PSI0NDAiIGN5PSI0MzAiIHJ4PSIzNDAiIHJ5PSI4MCIgc3Ryb2tlPSIjOGU5NWEwIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48ZWxsaXBzZSBjeD0iNDQwIiBjeT0iNDMwIiByeD0iMjIwIiByeT0iNDYiIHN0cm9rZT0iI2I3YmNjNCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9Im5vbmUiLz4KICA8Y2lyY2xlIGN4PSI0NDAiIGN5PSIxOTAiIHI9IjEwMCIgZmlsbD0idXJsKCNnKSIvPgogIDxwYXRoIGQ9Ik0zOTAgMTIwaDEwMHY0MGMwIDQwLTIyIDcwLTUwIDcwcy01MC0zMC01MC03MHoiIGZpbGw9IiNmMmY0ZjciIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPHBhdGggZD0iTTM5MCAxMzZjLTM0IDAtNDAgNTAgNCA1Nk00OTAgMTM2YzM0IDAgNDAgNTAtNCA1NiIgc3Ryb2tlPSIjM2Q0MzRkIiBzdHJva2Utd2lkdGg9IjMiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNNDQwIDIzMHY0ME00MTAgMjcwaDYwdjIyaC02MHoiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSIjZmZmZmZmIi8+PHBhdGggZD0iTTQyMCAzMDBoNDAiIHN0cm9rZT0iIzNkNDM0ZCIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPHBhdGggZD0iTTQ0MCAxNDZsNyAxNCAxNSAyLTExIDEwIDMgMTUtMTQtOC0xNCA4IDMtMTUtMTEtMTAgMTUtMnoiIGZpbGw9IiNlZjhhNjgiLz48L3N2Zz4=',
+});
+Object.assign(SCENE_IMG_DARK,{
+  'sport-football':'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4ODUgNTkwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9IjAuNTUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIxIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VmOGE2OCIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9Ii45NSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI4ODUiIGhlaWdodD0iNTkwIiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTI4MiA3MmgxMThhMjAgMjAgMCAwIDAtMTQtMzBhMjYgMjYgMCAwIDAtNDYtMTJhMjIgMjIgMCAwIDAtMzggMTJhMTYgMTYgMCAwIDAtMjAgMzB6IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTE5MCAxNjBWMjkyIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik0xOTAgMTYwVjI5MiIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cGF0aCBkPSJNMTQ2IDg4bDk4IDh2NjZsLTk4LTh6IiBmaWxsPSIjMTUxODFkIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMi4yIi8+CiAgPGNpcmNsZSBjeD0iMTYwIiBjeT0iMTAzIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMDQuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTA1LjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEwNy4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMDguNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTIxIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMjIuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTIzLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEyNS4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMjYuNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTM5IiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxNDAuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTQxLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjE0My4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxNDQuNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTE4IDI0OEM3MCAyNDQgMTIwIDI0MiAxNzUgMjQyTTE4IDI2OEM3MCAyNjQgMTI1IDI2MiAxNzUgMjYyTTE4IDI4OEM3MCAyODQgMTI1IDI4MiAxNzggMjgyTTMwIDI0NFYzMDBNMTQwIDI0MlYyOTIiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNNzEwIDI0MkM3NjAgMjQyIDgxNSAyNDQgODY4IDI0OE03MTAgMjYyQzc2MCAyNjIgODE1IDI2NCA4NjggMjY4TTcwOCAyODJDNzYwIDI4MiA4MTUgMjg0IDg2OCAyODhNNzQ1IDI0MlYyOTJNODUwIDI0NlYzMDAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNMzggMTk4TDEzNSAyMTIiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNDAuMTI1IDE5OC43NUw2MC4xMjUgMjAwLjc1TDUwLjEyNSAyMTkuNzVaIiBmaWxsPSIjNWEyYTFlIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTY0LjM3NSAyMDIuMjVMODQuMzc1IDIwNC4yNUw3NC4zNzUgMjIzLjI1WiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04OC42MjUgMjA1Ljc1TDEwOC42MjUgMjA3Ljc1TDk4LjYyNSAyMjYuNzVaIiBmaWxsPSIjNWEyYTFlIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTExMi44NzUgMjA5LjI1TDEzMi44NzUgMjExLjI1TDEyMi44NzUgMjMwLjI1WiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik03NTAgMjEyTDg0NiAxOTgiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNzUyIDIwOS4yNUw3NzIgMjExLjI1TDc2MiAyMzAuMjVaIiBmaWxsPSIjNWEyYTFlIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTc3NiAyMDUuNzVMNzk2IDIwNy43NUw3ODYgMjI2Ljc1WiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04MDAgMjAyLjI1TDgyMCAyMDQuMjVMODEwIDIyMy4yNVoiIGZpbGw9IiM1YTJhMWUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cGF0aCBkPSJNODI0IDE5OC43NUw4NDQgMjAwLjc1TDgzNCAyMTkuNzVaIiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTEzNSAyMTJWMzAwTTc1MCAyMTJWMzAwIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgPHBhdGggZD0iTTIwIDMzMEMyMDAgMzAwIDMzMCAyOTYgNDQwIDI5NlM3MDAgMzAwIDg2OCAzMzAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNNjAgNTIwQzIwMCA1MDAgMzAwIDU0MCA0NDAgNTI4UzcwMCA1MDAgODQwIDUyMCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik0xNDAgNTY1QzMwMCA1NDggNDIwIDU3NSA1NjAgNTYwUzc2MCA1NDggODIwIDU1NiIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iLjgiLz48Y2lyY2xlIGN4PSI3NjAiIGN5PSIxMjAiIHI9IjMwIiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMi4yIi8+PGNpcmNsZSBjeD0iNzYwIiBjeT0iMTIwIiByPSIyNCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuNCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik03NTQgODBoMTJNNzYwIDgwdjEwTTc4MiA5MGw2LTYiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48cGF0aCBkPSJNNzYwIDEyMGwxMy0xMyIgc3Ryb2tlPSIjZWY4YTY4IiBzdHJva2Utd2lkdGg9IjIuNiIvPjxwYXRoIGQ9Ik03NjAgMTIwdi0xNyIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjIuMiIvPjxjaXJjbGUgY3g9Ijc2MCIgY3k9IjEyMCIgcj0iMyIgZmlsbD0iI2U0ZThlZSIvPjxwYXRoIGQ9Ik0xNjAgNDAwbC0zLTlNMTY1IDQwMGwwLTExTTE3MCA0MDBsMy04IiBzdHJva2U9IiM2YzcyN2IiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTcwMCA0MzBsLTMtOU03MDUgNDMwbDAtMTFNNzEwIDQzMGwzLTgiIHN0cm9rZT0iIzZjNzI3YiIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cGF0aCBkPSJNNDMwIDQ3MGwtMy05TTQzNSA0NzBsMC0xMU00NDAgNDcwbDMtOCIgc3Ryb2tlPSIjNmM3MjdiIiBzdHJva2Utd2lkdGg9IjEuNiIvPgogIDxwYXRoIGQ9Ik05MCA0NzBMMzAwIDMzMEg3NjBMODQwIDQ3MFoiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTMwMCAzMzBMOTAgNDcwIiBzdHJva2U9IiM1ZDYzNmMiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTM3Ni42NjY2NjY2NjY2NjY2MyAzMzBMMjE1IDQ3MCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik00NTMuMzMzMzMzMzMzMzMzMyAzMzBMMzQwIDQ3MCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik01MzAgMzMwTDQ2NSA0NzAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cGF0aCBkPSJNNjA2LjY2NjY2NjY2NjY2NjYgMzMwTDU5MCA0NzAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cGF0aCBkPSJNNjgzLjMzMzMzMzMzMzMzMzQgMzMwTDcxNSA0NzAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cGF0aCBkPSJNNzYwIDMzMEw4NDAgNDcwIiBzdHJva2U9IiM1ZDYzNmMiIHN0cm9rZS13aWR0aD0iMS42Ii8+CiAgPHBhdGggZD0iTTY0MCAzODBWMjMwTTU5MCAyMzBINjkwTTU5MCAyMzBWMTUwTTY5MCAyMzBWMTUwIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHBhdGggZD0iTTY0MCAzODBWMjMwTTU5MCAyMzBINjkwTTU5MCAyMzBWMTUwTTY5MCAyMzBWMTUwIiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNMzMwIDQyMEMzNjAgMzAwIDQyMCAyMDAgNTAwIDE0MCIgc3Ryb2tlPSJ1cmwoI3N3KSIgc3Ryb2tlLXdpZHRoPSIxNCIgb3BhY2l0eT0iMC45IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTM2MCA0MTBDMzkwIDMwMCA0NDAgMjE1IDUwNSAxNjUiIHN0cm9rZT0idXJsKCNzdykiIHN0cm9rZS13aWR0aD0iOCIgb3BhY2l0eT0iMC41IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTMwMCA0MDBDMzMwIDMwMCAzOTAgMjEwIDQ3MCAxNTAiIHN0cm9rZT0idXJsKCNzdykiIHN0cm9rZS13aWR0aD0iNSIgb3BhY2l0eT0iMC4zNSIgZmlsbD0ibm9uZSIvPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDU0MCAxMTApIHNjYWxlKDEuNCkgdHJhbnNsYXRlKC01NDAgLTExMCkiPjxjaXJjbGUgY3g9IjU0MCIgY3k9IjExMCIgcj0iNzUiIGZpbGw9InVybCgjZykiLz4KICA8ZyB0cmFuc2Zvcm09InJvdGF0ZSgtMjggNTQwIDExMCkiPjxlbGxpcHNlIGN4PSI1NDAiIGN5PSIxMTAiIHJ4PSI1MiIgcnk9IjMxIiBmaWxsPSIjMTUxODFkIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMyIvPgogIDxwYXRoIGQ9Ik01MDAgOTZjMTIgNiAxMiAyMiAwIDI4TTU4MCA5NmMtMTIgNi0xMiAyMiAwIDI4IiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMi4yIiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTUyMCAxMTBoNDBNNTI2IDEwM3YxNE01MzUgMTAzdjE0TTU0NSAxMDN2MTRNNTU0IDEwM3YxNCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjIuMiIvPjwvZz48L2c+PC9zdmc+',
+  'sport-basketball':'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4ODUgNTkwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9IjAuNTUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIxIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VmOGE2OCIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9Ii45NSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI4ODUiIGhlaWdodD0iNTkwIiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTI4MiA3MmgxMThhMjAgMjAgMCAwIDAtMTQtMzBhMjYgMjYgMCAwIDAtNDYtMTJhMjIgMjIgMCAwIDAtMzggMTJhMTYgMTYgMCAwIDAtMjAgMzB6IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTE5MCAxNjBWMjkyIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik0xOTAgMTYwVjI5MiIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cGF0aCBkPSJNMTQ2IDg4bDk4IDh2NjZsLTk4LTh6IiBmaWxsPSIjMTUxODFkIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMi4yIi8+CiAgPGNpcmNsZSBjeD0iMTYwIiBjeT0iMTAzIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMDQuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTA1LjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEwNy4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMDguNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTIxIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMjIuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTIzLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEyNS4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMjYuNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTM5IiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxNDAuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTQxLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjE0My4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxNDQuNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTE4IDI0OEM3MCAyNDQgMTIwIDI0MiAxNzUgMjQyTTE4IDI2OEM3MCAyNjQgMTI1IDI2MiAxNzUgMjYyTTE4IDI4OEM3MCAyODQgMTI1IDI4MiAxNzggMjgyTTMwIDI0NFYzMDBNMTQwIDI0MlYyOTIiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNNzEwIDI0MkM3NjAgMjQyIDgxNSAyNDQgODY4IDI0OE03MTAgMjYyQzc2MCAyNjIgODE1IDI2NCA4NjggMjY4TTcwOCAyODJDNzYwIDI4MiA4MTUgMjg0IDg2OCAyODhNNzQ1IDI0MlYyOTJNODUwIDI0NlYzMDAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICAKICA8cGF0aCBkPSJNMjAgMzMwQzIwMCAzMDAgMzMwIDI5NiA0NDAgMjk2UzcwMCAzMDAgODY4IDMzMCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik02MCA1MjBDMjAwIDUwMCAzMDAgNTQwIDQ0MCA1MjhTNzAwIDUwMCA4NDAgNTIwIiBzdHJva2U9IiM1ZDYzNmMiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTE0MCA1NjVDMzAwIDU0OCA0MjAgNTc1IDU2MCA1NjBTNzYwIDU0OCA4MjAgNTU2IiBzdHJva2U9IiM1ZDYzNmMiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSJub25lIiBvcGFjaXR5PSIuOCIvPjxjaXJjbGUgY3g9IjEyMCIgY3k9IjE5MCIgcj0iMzAiIGZpbGw9IiMwMDAwMDAiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48Y2lyY2xlIGN4PSIxMjAiIGN5PSIxOTAiIHI9IjI0IiBzdHJva2U9IiM1ZDYzNmMiIHN0cm9rZS13aWR0aD0iMS40IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTExNCAxNTBoMTJNMTIwIDE1MHYxME0xNDIgMTYwbDYtNiIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjIuMiIvPjxwYXRoIGQ9Ik0xMjAgMTkwbDEzLTEzIiBzdHJva2U9IiNlZjhhNjgiIHN0cm9rZS13aWR0aD0iMi42Ii8+PHBhdGggZD0iTTEyMCAxOTB2LTE3IiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMi4yIi8+PGNpcmNsZSBjeD0iMTIwIiBjeT0iMTkwIiByPSIzIiBmaWxsPSIjZTRlOGVlIi8+CiAgPHBhdGggZD0iTTEyMCA0ODBMMzMwIDM0MEg3NjBMODQwIDQ4MFoiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTUyMCAzNDBMNDcwIDQyMEg2OTBMNjYwIDM0MCIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNMzAwIDQ4MEMzODAgMzgwIDcwMCAzODAgNzgwIDQ4MCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxlbGxpcHNlIGN4PSI1ODAiIGN5PSI0MjAiIHJ4PSI0MCIgcnk9IjEyIiBzdHJva2U9IiM1ZDYzNmMiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTc2MCA0NTBWMTYwSDcwMCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik03NjAgNDUwVjE2MEg3MDAiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHBhdGggZD0iTTU5MCAxMTBoMTEwdjEwMEg1OTB6IiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik02MjUgMTUwaDQwdjQwaC00MHoiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+CiAgPGVsbGlwc2UgY3g9IjY0NSIgY3k9IjIxNCIgcng9IjM0IiByeT0iOCIgc3Ryb2tlPSIjZWY4YTY4IiBzdHJva2Utd2lkdGg9IjMuNSIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik02MTMgMjE2bDEwIDQ2TTYyNyAyMjBsNiA0Mk02NDUgMjIydjQyTTY2MyAyMjBsLTYgNDJNNjc3IDIxNmwtMTAgNDZNNjIwIDIzOGg1ME02MjYgMjU2aDM4IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+CiAgPHBhdGggZD0iTTMwMCAzODBDMzMwIDI2MCA0MDAgMTYwIDQ4MCAxMTAiIHN0cm9rZT0idXJsKCNzdykiIHN0cm9rZS13aWR0aD0iMTQiIG9wYWNpdHk9IjAuOSIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0zMzAgMzgwQzM2MCAyNzAgNDIwIDE4MCA0OTAgMTM1IiBzdHJva2U9InVybCgjc3cpIiBzdHJva2Utd2lkdGg9IjgiIG9wYWNpdHk9IjAuNSIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0yNzUgMzYwQzMwNSAyNTUgMzcwIDE3MCA0NTAgMTIwIiBzdHJva2U9InVybCgjc3cpIiBzdHJva2Utd2lkdGg9IjUiIG9wYWNpdHk9IjAuMzUiIGZpbGw9Im5vbmUiLz4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MjAgMTAwKSBzY2FsZSgxLjQpIHRyYW5zbGF0ZSgtNTIwIC0xMDApIj48Y2lyY2xlIGN4PSI1MjAiIGN5PSIxMDAiIHI9IjcyIiBmaWxsPSJ1cmwoI2cpIi8+CiAgPGNpcmNsZSBjeD0iNTIwIiBjeT0iMTAwIiByPSI0MiIgZmlsbD0iIzE1MTgxZCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8cGF0aCBkPSJNNDc4IDEwMGg4NE01MjAgNTh2ODRNNDkwIDcwYzE4IDE4IDE4IDQyIDAgNjBNNTUwIDcwYy0xOCAxOC0xOCA0MiAwIDYwIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMi4yIiBmaWxsPSJub25lIi8+PC9nPjwvc3ZnPg==',
+  'sport-hockey':'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4ODUgNTkwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9IjAuNTUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIxIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VmOGE2OCIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9Ii45NSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI4ODUiIGhlaWdodD0iNTkwIiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTI4MiA3MmgxMThhMjAgMjAgMCAwIDAtMTQtMzBhMjYgMjYgMCAwIDAtNDYtMTJhMjIgMjIgMCAwIDAtMzggMTJhMTYgMTYgMCAwIDAtMjAgMzB6IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTE5MCAxNjBWMjkyIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik0xOTAgMTYwVjI5MiIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cGF0aCBkPSJNMTQ2IDg4bDk4IDh2NjZsLTk4LTh6IiBmaWxsPSIjMTUxODFkIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMi4yIi8+CiAgPGNpcmNsZSBjeD0iMTYwIiBjeT0iMTAzIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMDQuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTA1LjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEwNy4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMDguNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTIxIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMjIuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTIzLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEyNS4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMjYuNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTM5IiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxNDAuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTQxLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjE0My4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxNDQuNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTE4IDI0OEM3MCAyNDQgMTIwIDI0MiAxNzUgMjQyTTE4IDI2OEM3MCAyNjQgMTI1IDI2MiAxNzUgMjYyTTE4IDI4OEM3MCAyODQgMTI1IDI4MiAxNzggMjgyTTMwIDI0NFYzMDBNMTQwIDI0MlYyOTIiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNNzEwIDI0MkM3NjAgMjQyIDgxNSAyNDQgODY4IDI0OE03MTAgMjYyQzc2MCAyNjIgODE1IDI2NCA4NjggMjY4TTcwOCAyODJDNzYwIDI4MiA4MTUgMjg0IDg2OCAyODhNNzQ1IDI0MlYyOTJNODUwIDI0NlYzMDAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICAKICA8cGF0aCBkPSJNMjAgMzMwQzIwMCAzMDAgMzMwIDI5NiA0NDAgMjk2UzcwMCAzMDAgODY4IDMzMCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik02MCA1MjBDMjAwIDUwMCAzMDAgNTQwIDQ0MCA1MjhTNzAwIDUwMCA4NDAgNTIwIiBzdHJva2U9IiM1ZDYzNmMiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTE0MCA1NjVDMzAwIDU0OCA0MjAgNTc1IDU2MCA1NjBTNzYwIDU0OCA4MjAgNTU2IiBzdHJva2U9IiM1ZDYzNmMiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSJub25lIiBvcGFjaXR5PSIuOCIvPjxjaXJjbGUgY3g9IjEyMCIgY3k9IjE5MCIgcj0iMzAiIGZpbGw9IiMwMDAwMDAiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48Y2lyY2xlIGN4PSIxMjAiIGN5PSIxOTAiIHI9IjI0IiBzdHJva2U9IiM1ZDYzNmMiIHN0cm9rZS13aWR0aD0iMS40IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTExNCAxNTBoMTJNMTIwIDE1MHYxME0xNDIgMTYwbDYtNiIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjIuMiIvPjxwYXRoIGQ9Ik0xMjAgMTkwbDEzLTEzIiBzdHJva2U9IiNlZjhhNjgiIHN0cm9rZS13aWR0aD0iMi42Ii8+PHBhdGggZD0iTTEyMCAxOTB2LTE3IiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMi4yIi8+PGNpcmNsZSBjeD0iMTIwIiBjeT0iMTkwIiByPSIzIiBmaWxsPSIjZTRlOGVlIi8+CiAgPHBhdGggZD0iTTExMCA0ODBDMTEwIDM4MCAyMDAgMzMwIDMwMCAzMzBINzAwQzgwMCAzMzAgODYwIDQwMCA4NjAgNDgwIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMi4yIiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTkwIDUwMEM5MCAzODAgMTkwIDMxNiAzMDAgMzE2SDcwMEM4MTAgMzE2IDg4MCAzOTAgODgwIDUwMCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik00ODAgMzMwTDQ3MCA0ODAiIHN0cm9rZT0iI2VmOGE2OCIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIuNyIvPjxlbGxpcHNlIGN4PSI0NzUiIGN5PSI0MDUiIHJ4PSI2MCIgcnk9IjIyIiBzdHJva2U9IiM1ZDYzNmMiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTY0MCA0MjBWMzQwaDkwdjgwIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iNCIvPjxwYXRoIGQ9Ik02NDAgMzQwbDE4LTIwaDU1bDE3IDIwTTY1OCAzMjB2ODBNNzEzIDMyMHY4MCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjIuMiIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik02NTIgMzQ1VjQxOCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik02NjUgMzQ1VjQxOCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik02NzggMzQ1VjQxOCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik02OTEgMzQ1VjQxOCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik03MDQgMzQ1VjQxOCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik03MTcgMzQ1VjQxOCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik02NDIgMzUySDcyOCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik02NDIgMzY2SDcyOCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik02NDIgMzgwSDcyOCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik02NDIgMzk0SDcyOCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik02NDIgNDA4SDcyOCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuMiIvPgogIDxwYXRoIGQ9Ik0zMzAgNDcwTDQ3MCAyNTBNNDcwIDI1MGw0LTYiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMzMwIDQ3MGwtNDIgNmMtMTAgMi0xMCAxNCAwIDE0aDQ4eiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8cGF0aCBkPSJNMzgwIDQ0MEM0NDAgNDIwIDUyMCA0MTAgNjAwIDQwNCIgc3Ryb2tlPSJ1cmwoI3N3KSIgc3Ryb2tlLXdpZHRoPSIxNCIgb3BhY2l0eT0iMC45IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTM5MCA0NTZDNDUwIDQ0MCA1MjAgNDMyIDU5MCA0MjgiIHN0cm9rZT0idXJsKCNzdykiIHN0cm9rZS13aWR0aD0iOCIgb3BhY2l0eT0iMC41IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTQwMCA0MjBDNDUwIDQwNCA1MTAgMzk2IDU3MCAzOTIiIHN0cm9rZT0idXJsKCNzdykiIHN0cm9rZS13aWR0aD0iNSIgb3BhY2l0eT0iMC4zNSIgZmlsbD0ibm9uZSIvPgogIDxjaXJjbGUgY3g9IjYxMiIgY3k9IjQwNiIgcj0iNTAiIGZpbGw9InVybCgjZykiLz4KICA8ZWxsaXBzZSBjeD0iNjEyIiBjeT0iNDA2IiByeD0iMjQiIHJ5PSI5IiBmaWxsPSIjZTRlOGVlIi8+PHBhdGggZD0iTTU4OCA0MDZ2OGMwIDUgNDggNSA0OCAwdi04IiBmaWxsPSIjZTRlOGVlIi8+PC9zdmc+',
+  'sport-baseball':'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4ODUgNTkwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9IjAuNTUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIxIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VmOGE2OCIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9Ii45NSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI4ODUiIGhlaWdodD0iNTkwIiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTI4MiA3MmgxMThhMjAgMjAgMCAwIDAtMTQtMzBhMjYgMjYgMCAwIDAtNDYtMTJhMjIgMjIgMCAwIDAtMzggMTJhMTYgMTYgMCAwIDAtMjAgMzB6IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTE5MCAxNjBWMjkyIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik0xOTAgMTYwVjI5MiIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cGF0aCBkPSJNMTQ2IDg4bDk4IDh2NjZsLTk4LTh6IiBmaWxsPSIjMTUxODFkIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMi4yIi8+CiAgPGNpcmNsZSBjeD0iMTYwIiBjeT0iMTAzIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMDQuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTA1LjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEwNy4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMDguNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTIxIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMjIuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTIzLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEyNS4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMjYuNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTM5IiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxNDAuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTQxLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjE0My4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxNDQuNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTE4IDI0OEM3MCAyNDQgMTIwIDI0MiAxNzUgMjQyTTE4IDI2OEM3MCAyNjQgMTI1IDI2MiAxNzUgMjYyTTE4IDI4OEM3MCAyODQgMTI1IDI4MiAxNzggMjgyTTMwIDI0NFYzMDBNMTQwIDI0MlYyOTIiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNNzEwIDI0MkM3NjAgMjQyIDgxNSAyNDQgODY4IDI0OE03MTAgMjYyQzc2MCAyNjIgODE1IDI2NCA4NjggMjY4TTcwOCAyODJDNzYwIDI4MiA4MTUgMjg0IDg2OCAyODhNNzQ1IDI0MlYyOTJNODUwIDI0NlYzMDAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNMzggMTk4TDEzNSAyMTIiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNDAuMTI1IDE5OC43NUw2MC4xMjUgMjAwLjc1TDUwLjEyNSAyMTkuNzVaIiBmaWxsPSIjNWEyYTFlIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTY0LjM3NSAyMDIuMjVMODQuMzc1IDIwNC4yNUw3NC4zNzUgMjIzLjI1WiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04OC42MjUgMjA1Ljc1TDEwOC42MjUgMjA3Ljc1TDk4LjYyNSAyMjYuNzVaIiBmaWxsPSIjNWEyYTFlIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTExMi44NzUgMjA5LjI1TDEzMi44NzUgMjExLjI1TDEyMi44NzUgMjMwLjI1WiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik03NTAgMjEyTDg0NiAxOTgiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNzUyIDIwOS4yNUw3NzIgMjExLjI1TDc2MiAyMzAuMjVaIiBmaWxsPSIjNWEyYTFlIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTc3NiAyMDUuNzVMNzk2IDIwNy43NUw3ODYgMjI2Ljc1WiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04MDAgMjAyLjI1TDgyMCAyMDQuMjVMODEwIDIyMy4yNVoiIGZpbGw9IiM1YTJhMWUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cGF0aCBkPSJNODI0IDE5OC43NUw4NDQgMjAwLjc1TDgzNCAyMTkuNzVaIiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTEzNSAyMTJWMzAwTTc1MCAyMTJWMzAwIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgPHBhdGggZD0iTTIwIDMzMEMyMDAgMzAwIDMzMCAyOTYgNDQwIDI5NlM3MDAgMzAwIDg2OCAzMzAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNNjAgNTIwQzIwMCA1MDAgMzAwIDU0MCA0NDAgNTI4UzcwMCA1MDAgODQwIDUyMCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik0xNDAgNTY1QzMwMCA1NDggNDIwIDU3NSA1NjAgNTYwUzc2MCA1NDggODIwIDU1NiIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iLjgiLz48Y2lyY2xlIGN4PSI2OTQiIGN5PSIxNTIiIHI9IjMwIiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMi4yIi8+PGNpcmNsZSBjeD0iNjk0IiBjeT0iMTUyIiByPSIyNCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuNCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik02ODggMTEyaDEyTTY5NCAxMTJ2MTBNNzE2IDEyMmw2LTYiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48cGF0aCBkPSJNNjk0IDE1MmwxMy0xMyIgc3Ryb2tlPSIjZWY4YTY4IiBzdHJva2Utd2lkdGg9IjIuNiIvPjxwYXRoIGQ9Ik02OTQgMTUydi0xNyIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjIuMiIvPjxjaXJjbGUgY3g9IjY5NCIgY3k9IjE1MiIgcj0iMyIgZmlsbD0iI2U0ZThlZSIvPgogIDxwYXRoIGQ9Ik00NDAgNTAwTDI1MCA0MDBMNDQwIDMzMEw2MzAgNDAwWiIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjIuMiIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik00NDAgNTAwTDEyMCAzNDBNNDQwIDUwMEw3NjAgMzQwIiBzdHJva2U9IiM1ZDYzNmMiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTEyMCAzNDBDMjUwIDI5MCA2MzAgMjkwIDc2MCAzNDAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiIGZpbGw9Im5vbmUiLz4KICA8ZWxsaXBzZSBjeD0iNDQwIiBjeT0iNDEyIiByeD0iMzAiIHJ5PSIxMCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik0yMzggNDAwbDEyLTYgMTIgNi0xMiA2eiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNNDI4IDMzMGwxMi02IDEyIDYtMTIgNnoiIGZpbGw9IiMwMDAwMDAiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTYxOCA0MDBsMTItNiAxMiA2LTEyIDZ6IiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxwYXRoIGQ9Ik00MjggNDk0aDI0bDYgOC0xOCA5LTE4LTl6IiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxwYXRoIGQ9Ik01MjAgNDcwTDcyMCAyMzAiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIxNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTUyMCA0NzBMNzIwIDIzMCIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNNTE1IDQ3NmwtOCAxMCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0zMDAgMzMwQzM0MCAyNDAgNDEwIDE3MCA0OTAgMTMwIiBzdHJva2U9InVybCgjc3cpIiBzdHJva2Utd2lkdGg9IjE0IiBvcGFjaXR5PSIwLjkiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNMzIwIDM0MEMzNjAgMjU1IDQyNSAxOTAgNDk1IDE1NSIgc3Ryb2tlPSJ1cmwoI3N3KSIgc3Ryb2tlLXdpZHRoPSI4IiBvcGFjaXR5PSIwLjUiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNMjgwIDMxNUMzMjAgMjMwIDM5MCAxNjUgNDY1IDEyOCIgc3Ryb2tlPSJ1cmwoI3N3KSIgc3Ryb2tlLXdpZHRoPSI1IiBvcGFjaXR5PSIwLjM1IiBmaWxsPSJub25lIi8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTI1IDExMCkgc2NhbGUoMS40KSB0cmFuc2xhdGUoLTUyNSAtMTEwKSI+PGNpcmNsZSBjeD0iNTI1IiBjeT0iMTEwIiByPSI2MiIgZmlsbD0idXJsKCNnKSIvPgogIDxjaXJjbGUgY3g9IjUyNSIgY3k9IjExMCIgcj0iMzYiIGZpbGw9IiMwMDAwMDAiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPHBhdGggZD0iTTUwMCA4NGMxNCAxNCAxNCAzOCAwIDUyTTU1MCA4NGMtMTQgMTQtMTQgMzggMCA1MiIgc3Ryb2tlPSIjZWY4YTY4IiBzdHJva2Utd2lkdGg9IjIuNCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik01MDQgOTJsNyAyTTU0NiA5MmwtNyAyIiBzdHJva2U9IiNlZjhhNjgiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik01MDYgMTAxbDcgMk01NDQgMTAxbC03IDIiIHN0cm9rZT0iI2VmOGE2OCIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTUwNCAxMTBsNyAyTTU0NiAxMTBsLTcgMiIgc3Ryb2tlPSIjZWY4YTY4IiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNNTA2IDExOWw3IDJNNTQ0IDExOWwtNyAyIiBzdHJva2U9IiNlZjhhNjgiIHN0cm9rZS13aWR0aD0iMiIvPjwvZz48L3N2Zz4=',
+  'sport-volleyball':'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4ODUgNTkwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9IjAuNTUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIxIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VmOGE2OCIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9Ii45NSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI4ODUiIGhlaWdodD0iNTkwIiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTI4MiA3MmgxMThhMjAgMjAgMCAwIDAtMTQtMzBhMjYgMjYgMCAwIDAtNDYtMTJhMjIgMjIgMCAwIDAtMzggMTJhMTYgMTYgMCAwIDAtMjAgMzB6IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTE5MCAxNjBWMjkyIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik0xOTAgMTYwVjI5MiIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cGF0aCBkPSJNMTQ2IDg4bDk4IDh2NjZsLTk4LTh6IiBmaWxsPSIjMTUxODFkIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMi4yIi8+CiAgPGNpcmNsZSBjeD0iMTYwIiBjeT0iMTAzIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMDQuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTA1LjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEwNy4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMDguNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTIxIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMjIuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTIzLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEyNS4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMjYuNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTM5IiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxNDAuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTQxLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjE0My4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxNDQuNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTE4IDI0OEM3MCAyNDQgMTIwIDI0MiAxNzUgMjQyTTE4IDI2OEM3MCAyNjQgMTI1IDI2MiAxNzUgMjYyTTE4IDI4OEM3MCAyODQgMTI1IDI4MiAxNzggMjgyTTMwIDI0NFYzMDBNMTQwIDI0MlYyOTIiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNNzEwIDI0MkM3NjAgMjQyIDgxNSAyNDQgODY4IDI0OE03MTAgMjYyQzc2MCAyNjIgODE1IDI2NCA4NjggMjY4TTcwOCAyODJDNzYwIDI4MiA4MTUgMjg0IDg2OCAyODhNNzQ1IDI0MlYyOTJNODUwIDI0NlYzMDAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNMzggMTk4TDEzNSAyMTIiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNDAuMTI1IDE5OC43NUw2MC4xMjUgMjAwLjc1TDUwLjEyNSAyMTkuNzVaIiBmaWxsPSIjNWEyYTFlIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTY0LjM3NSAyMDIuMjVMODQuMzc1IDIwNC4yNUw3NC4zNzUgMjIzLjI1WiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04OC42MjUgMjA1Ljc1TDEwOC42MjUgMjA3Ljc1TDk4LjYyNSAyMjYuNzVaIiBmaWxsPSIjNWEyYTFlIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTExMi44NzUgMjA5LjI1TDEzMi44NzUgMjExLjI1TDEyMi44NzUgMjMwLjI1WiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik03NTAgMjEyTDg0NiAxOTgiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNzUyIDIwOS4yNUw3NzIgMjExLjI1TDc2MiAyMzAuMjVaIiBmaWxsPSIjNWEyYTFlIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTc3NiAyMDUuNzVMNzk2IDIwNy43NUw3ODYgMjI2Ljc1WiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04MDAgMjAyLjI1TDgyMCAyMDQuMjVMODEwIDIyMy4yNVoiIGZpbGw9IiM1YTJhMWUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cGF0aCBkPSJNODI0IDE5OC43NUw4NDQgMjAwLjc1TDgzNCAyMTkuNzVaIiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTEzNSAyMTJWMzAwTTc1MCAyMTJWMzAwIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgPHBhdGggZD0iTTIwIDMzMEMyMDAgMzAwIDMzMCAyOTYgNDQwIDI5NlM3MDAgMzAwIDg2OCAzMzAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNNjAgNTIwQzIwMCA1MDAgMzAwIDU0MCA0NDAgNTI4UzcwMCA1MDAgODQwIDUyMCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik0xNDAgNTY1QzMwMCA1NDggNDIwIDU3NSA1NjAgNTYwUzc2MCA1NDggODIwIDU1NiIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iLjgiLz48Y2lyY2xlIGN4PSI2OTQiIGN5PSIxNTIiIHI9IjMwIiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMi4yIi8+PGNpcmNsZSBjeD0iNjk0IiBjeT0iMTUyIiByPSIyNCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuNCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik02ODggMTEyaDEyTTY5NCAxMTJ2MTBNNzE2IDEyMmw2LTYiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48cGF0aCBkPSJNNjk0IDE1MmwxMy0xMyIgc3Ryb2tlPSIjZWY4YTY4IiBzdHJva2Utd2lkdGg9IjIuNiIvPjxwYXRoIGQ9Ik02OTQgMTUydi0xNyIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjIuMiIvPjxjaXJjbGUgY3g9IjY5NCIgY3k9IjE1MiIgcj0iMyIgZmlsbD0iI2U0ZThlZSIvPgogIDxwYXRoIGQ9Ik0xMTAgNDkwTDI5MCAzNDBINzAwTDgzMCA0OTBaIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMiIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0yMDAgNDE1SDc2MCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuNiIvPgogIDxwYXRoIGQ9Ik0yNTAgNDIwVjI1ME03MjAgNDIwVjI1MCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0yNTAgMjYySDcyME0yNTAgMzIwSDcyMCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8cGF0aCBkPSJNMjcwIDI2MlYzMjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNMjg5IDI2MlYzMjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNMzA4IDI2MlYzMjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNMzI3IDI2MlYzMjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNMzQ2IDI2MlYzMjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNMzY1IDI2MlYzMjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNMzg0IDI2MlYzMjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNDAzIDI2MlYzMjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNDIyIDI2MlYzMjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNDQxIDI2MlYzMjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNDYwIDI2MlYzMjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNDc5IDI2MlYzMjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNDk4IDI2MlYzMjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNTE3IDI2MlYzMjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNTM2IDI2MlYzMjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNTU1IDI2MlYzMjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNTc0IDI2MlYzMjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNTkzIDI2MlYzMjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNjEyIDI2MlYzMjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNjMxIDI2MlYzMjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNjUwIDI2MlYzMjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNjY5IDI2MlYzMjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNjg4IDI2MlYzMjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNzA3IDI2MlYzMjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KICA8cGF0aCBkPSJNMjUwIDI3OUg3MjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNMjUwIDI5M0g3MjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNMjUwIDMwN0g3MjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KICA8cGF0aCBkPSJNMzAwIDQ3MEMzMzAgMzMwIDQwMCAyMjAgNDgwIDE1MCIgc3Ryb2tlPSJ1cmwoI3N3KSIgc3Ryb2tlLXdpZHRoPSIxNCIgb3BhY2l0eT0iMC45IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTMzMCA0NzBDMzYwIDM0MCA0MjAgMjM1IDQ4OCAxNzUiIHN0cm9rZT0idXJsKCNzdykiIHN0cm9rZS13aWR0aD0iOCIgb3BhY2l0eT0iMC41IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTI3NSA0NTBDMzA1IDMzMCAzNzAgMjMwIDQ1MCAxNjAiIHN0cm9rZT0idXJsKCNzdykiIHN0cm9rZS13aWR0aD0iNSIgb3BhY2l0eT0iMC4zNSIgZmlsbD0ibm9uZSIvPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUyMCAxMzApIHNjYWxlKDEuNCkgdHJhbnNsYXRlKC01MjAgLTEzMCkiPjxjaXJjbGUgY3g9IjUyMCIgY3k9IjEzMCIgcj0iNzAiIGZpbGw9InVybCgjZykiLz4KICA8Y2lyY2xlIGN4PSI1MjAiIGN5PSIxMzAiIHI9IjQwIiBmaWxsPSIjMTUxODFkIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMyIvPgogIDxwYXRoIGQ9Ik01MjAgOTBjLTEwIDI2LTQgNTIgMjAgNzJNNDgwIDEyOGMyNi02IDUyIDIgNzIgMjRNNTUyIDEwNmMtMjQgNi00NiAyNi01OCA1NiIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjIuMiIgZmlsbD0ibm9uZSIvPjwvZz48L3N2Zz4=',
+  'sport-australian-football':'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4ODUgNTkwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9IjAuNTUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIxIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VmOGE2OCIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9Ii45NSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI4ODUiIGhlaWdodD0iNTkwIiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTI4MiA3MmgxMThhMjAgMjAgMCAwIDAtMTQtMzBhMjYgMjYgMCAwIDAtNDYtMTJhMjIgMjIgMCAwIDAtMzggMTJhMTYgMTYgMCAwIDAtMjAgMzB6IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTE5MCAxNjBWMjkyIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik0xOTAgMTYwVjI5MiIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cGF0aCBkPSJNMTQ2IDg4bDk4IDh2NjZsLTk4LTh6IiBmaWxsPSIjMTUxODFkIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMi4yIi8+CiAgPGNpcmNsZSBjeD0iMTYwIiBjeT0iMTAzIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMDQuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTA1LjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEwNy4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMDguNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTIxIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMjIuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTIzLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEyNS4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMjYuNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTM5IiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxNDAuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTQxLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjE0My4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxNDQuNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTE4IDI0OEM3MCAyNDQgMTIwIDI0MiAxNzUgMjQyTTE4IDI2OEM3MCAyNjQgMTI1IDI2MiAxNzUgMjYyTTE4IDI4OEM3MCAyODQgMTI1IDI4MiAxNzggMjgyTTMwIDI0NFYzMDBNMTQwIDI0MlYyOTIiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNNzEwIDI0MkM3NjAgMjQyIDgxNSAyNDQgODY4IDI0OE03MTAgMjYyQzc2MCAyNjIgODE1IDI2NCA4NjggMjY4TTcwOCAyODJDNzYwIDI4MiA4MTUgMjg0IDg2OCAyODhNNzQ1IDI0MlYyOTJNODUwIDI0NlYzMDAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNMzggMTk4TDEzNSAyMTIiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNDAuMTI1IDE5OC43NUw2MC4xMjUgMjAwLjc1TDUwLjEyNSAyMTkuNzVaIiBmaWxsPSIjNWEyYTFlIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTY0LjM3NSAyMDIuMjVMODQuMzc1IDIwNC4yNUw3NC4zNzUgMjIzLjI1WiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04OC42MjUgMjA1Ljc1TDEwOC42MjUgMjA3Ljc1TDk4LjYyNSAyMjYuNzVaIiBmaWxsPSIjNWEyYTFlIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTExMi44NzUgMjA5LjI1TDEzMi44NzUgMjExLjI1TDEyMi44NzUgMjMwLjI1WiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik03NTAgMjEyTDg0NiAxOTgiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNzUyIDIwOS4yNUw3NzIgMjExLjI1TDc2MiAyMzAuMjVaIiBmaWxsPSIjNWEyYTFlIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTc3NiAyMDUuNzVMNzk2IDIwNy43NUw3ODYgMjI2Ljc1WiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04MDAgMjAyLjI1TDgyMCAyMDQuMjVMODEwIDIyMy4yNVoiIGZpbGw9IiM1YTJhMWUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cGF0aCBkPSJNODI0IDE5OC43NUw4NDQgMjAwLjc1TDgzNCAyMTkuNzVaIiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTEzNSAyMTJWMzAwTTc1MCAyMTJWMzAwIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgPHBhdGggZD0iTTIwIDMzMEMyMDAgMzAwIDMzMCAyOTYgNDQwIDI5NlM3MDAgMzAwIDg2OCAzMzAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNNjAgNTIwQzIwMCA1MDAgMzAwIDU0MCA0NDAgNTI4UzcwMCA1MDAgODQwIDUyMCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik0xNDAgNTY1QzMwMCA1NDggNDIwIDU3NSA1NjAgNTYwUzc2MCA1NDggODIwIDU1NiIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iLjgiLz48Y2lyY2xlIGN4PSI2OTQiIGN5PSIxNTIiIHI9IjMwIiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMi4yIi8+PGNpcmNsZSBjeD0iNjk0IiBjeT0iMTUyIiByPSIyNCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuNCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik02ODggMTEyaDEyTTY5NCAxMTJ2MTBNNzE2IDEyMmw2LTYiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48cGF0aCBkPSJNNjk0IDE1MmwxMy0xMyIgc3Ryb2tlPSIjZWY4YTY4IiBzdHJva2Utd2lkdGg9IjIuNiIvPjxwYXRoIGQ9Ik02OTQgMTUydi0xNyIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjIuMiIvPjxjaXJjbGUgY3g9IjY5NCIgY3k9IjE1MiIgcj0iMyIgZmlsbD0iI2U0ZThlZSIvPgogIDxlbGxpcHNlIGN4PSI0NDAiIGN5PSI0MjAiIHJ4PSIzNzAiIHJ5PSI5MCIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48ZWxsaXBzZSBjeD0iNDQwIiBjeT0iNDIwIiByeD0iNzAiIHJ5PSIxOCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik00NDAgMzMwVjUxMCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuNiIvPgogIDxwYXRoIGQ9Ik01OTAgNDAwVjI2MCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik01OTAgNDAwVjI2MCIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik02MzAgNDAwVjE4MCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik02MzAgNDAwVjE4MCIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik02OTAgNDAwVjE4MCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik02OTAgNDAwVjE4MCIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik03MzAgNDAwVjI2MCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik03MzAgNDAwVjI2MCIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjEuNiIvPgogIDxwYXRoIGQ9Ik0zMzAgNDQwQzM2MCAzMjAgNDIwIDIxMCA1MDAgMTUwIiBzdHJva2U9InVybCgjc3cpIiBzdHJva2Utd2lkdGg9IjE0IiBvcGFjaXR5PSIwLjkiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNMzYwIDQ0MEMzOTAgMzMwIDQ0NSAyMjUgNTA4IDE3NSIgc3Ryb2tlPSJ1cmwoI3N3KSIgc3Ryb2tlLXdpZHRoPSI4IiBvcGFjaXR5PSIwLjUiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNMzAwIDQyMEMzMzAgMzEwIDM5MCAyMTUgNDcwIDE2MCIgc3Ryb2tlPSJ1cmwoI3N3KSIgc3Ryb2tlLXdpZHRoPSI1IiBvcGFjaXR5PSIwLjM1IiBmaWxsPSJub25lIi8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTQwIDEyMCkgc2NhbGUoMS40KSB0cmFuc2xhdGUoLTU0MCAtMTIwKSI+PGNpcmNsZSBjeD0iNTQwIiBjeT0iMTIwIiByPSI3MiIgZmlsbD0idXJsKCNnKSIvPgogIDxnIHRyYW5zZm9ybT0icm90YXRlKC0zNSA1NDAgMTIwKSI+PGVsbGlwc2UgY3g9IjU0MCIgY3k9IjEyMCIgcng9IjUwIiByeT0iMzIiIGZpbGw9IiMxNTE4MWQiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPHBhdGggZD0iTTQ5OCAxMjBjMjAtMTAgNjQtMTAgODQgMCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNNTI4IDExMGw0IDhNNTM4IDEwOWwyIDhNNTQ4IDEwOWwtMiA4TTU1NiAxMTBsLTQgOCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjIiLz48L2c+PC9nPjwvc3ZnPg==',
+  'sport-cricket':'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4ODUgNTkwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9IjAuNTUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIxIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VmOGE2OCIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9Ii45NSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI4ODUiIGhlaWdodD0iNTkwIiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTI4MiA3MmgxMThhMjAgMjAgMCAwIDAtMTQtMzBhMjYgMjYgMCAwIDAtNDYtMTJhMjIgMjIgMCAwIDAtMzggMTJhMTYgMTYgMCAwIDAtMjAgMzB6IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTE5MCAxNjBWMjkyIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik0xOTAgMTYwVjI5MiIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cGF0aCBkPSJNMTQ2IDg4bDk4IDh2NjZsLTk4LTh6IiBmaWxsPSIjMTUxODFkIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMi4yIi8+CiAgPGNpcmNsZSBjeD0iMTYwIiBjeT0iMTAzIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMDQuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTA1LjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEwNy4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMDguNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTIxIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMjIuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTIzLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEyNS4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMjYuNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTM5IiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxNDAuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTQxLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjE0My4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxNDQuNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTE4IDI0OEM3MCAyNDQgMTIwIDI0MiAxNzUgMjQyTTE4IDI2OEM3MCAyNjQgMTI1IDI2MiAxNzUgMjYyTTE4IDI4OEM3MCAyODQgMTI1IDI4MiAxNzggMjgyTTMwIDI0NFYzMDBNMTQwIDI0MlYyOTIiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNNzEwIDI0MkM3NjAgMjQyIDgxNSAyNDQgODY4IDI0OE03MTAgMjYyQzc2MCAyNjIgODE1IDI2NCA4NjggMjY4TTcwOCAyODJDNzYwIDI4MiA4MTUgMjg0IDg2OCAyODhNNzQ1IDI0MlYyOTJNODUwIDI0NlYzMDAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNMzggMTk4TDEzNSAyMTIiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNDAuMTI1IDE5OC43NUw2MC4xMjUgMjAwLjc1TDUwLjEyNSAyMTkuNzVaIiBmaWxsPSIjNWEyYTFlIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTY0LjM3NSAyMDIuMjVMODQuMzc1IDIwNC4yNUw3NC4zNzUgMjIzLjI1WiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04OC42MjUgMjA1Ljc1TDEwOC42MjUgMjA3Ljc1TDk4LjYyNSAyMjYuNzVaIiBmaWxsPSIjNWEyYTFlIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTExMi44NzUgMjA5LjI1TDEzMi44NzUgMjExLjI1TDEyMi44NzUgMjMwLjI1WiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik03NTAgMjEyTDg0NiAxOTgiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNzUyIDIwOS4yNUw3NzIgMjExLjI1TDc2MiAyMzAuMjVaIiBmaWxsPSIjNWEyYTFlIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTc3NiAyMDUuNzVMNzk2IDIwNy43NUw3ODYgMjI2Ljc1WiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04MDAgMjAyLjI1TDgyMCAyMDQuMjVMODEwIDIyMy4yNVoiIGZpbGw9IiM1YTJhMWUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cGF0aCBkPSJNODI0IDE5OC43NUw4NDQgMjAwLjc1TDgzNCAyMTkuNzVaIiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTEzNSAyMTJWMzAwTTc1MCAyMTJWMzAwIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgPHBhdGggZD0iTTIwIDMzMEMyMDAgMzAwIDMzMCAyOTYgNDQwIDI5NlM3MDAgMzAwIDg2OCAzMzAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNNjAgNTIwQzIwMCA1MDAgMzAwIDU0MCA0NDAgNTI4UzcwMCA1MDAgODQwIDUyMCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik0xNDAgNTY1QzMwMCA1NDggNDIwIDU3NSA1NjAgNTYwUzc2MCA1NDggODIwIDU1NiIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iLjgiLz48Y2lyY2xlIGN4PSI2OTQiIGN5PSIxNTIiIHI9IjMwIiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMi4yIi8+PGNpcmNsZSBjeD0iNjk0IiBjeT0iMTUyIiByPSIyNCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuNCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik02ODggMTEyaDEyTTY5NCAxMTJ2MTBNNzE2IDEyMmw2LTYiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48cGF0aCBkPSJNNjk0IDE1MmwxMy0xMyIgc3Ryb2tlPSIjZWY4YTY4IiBzdHJva2Utd2lkdGg9IjIuNiIvPjxwYXRoIGQ9Ik02OTQgMTUydi0xNyIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjIuMiIvPjxjaXJjbGUgY3g9IjY5NCIgY3k9IjE1MiIgcj0iMyIgZmlsbD0iI2U0ZThlZSIvPgogIDxlbGxpcHNlIGN4PSI0NDAiIGN5PSI0MzAiIHJ4PSI0MDAiIHJ5PSIxMDAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNMzgwIDUwMEw0MjAgMzMwSDUwMEw1NjAgNTAwWiIgZmlsbD0iIzE1MTgxZCIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNNDA1IDQ2MEg1MzVNNDMwIDM1MEg0OTAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjYiLz4KICA8cGF0aCBkPSJNNDUyIDM1MFYzMDAiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik00NjIgMzUwVjMwMCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTQ3MiAzNTBWMzAwIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNNDUwIDMwMGgxMk00NjIgMzAwaDEyIiBzdHJva2U9IiNlZjhhNjgiIHN0cm9rZS13aWR0aD0iMyIvPgogIDxwYXRoIGQ9Ik00NDggNDcwVjM4MCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik00NjggNDcwVjM4MCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik00ODggNDcwVjM4MCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik00NDQgMzgwaDIyTTQ2OCAzODBoMjIiIHN0cm9rZT0iI2VmOGE2OCIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgPHBhdGggZD0iTTYwMCA0NzBMNzAwIDI1MCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik02NDAgMzkwbC0yMCA1MGMtNCAxMCAxNCAxOCAxOCA4bDI2LTU2eiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjMiIHRyYW5zZm9ybT0icm90YXRlKDApIi8+CiAgPHBhdGggZD0iTTMwMCAzODBDMzQwIDI4MCA0MTAgMTkwIDQ5MCAxNDAiIHN0cm9rZT0idXJsKCNzdykiIHN0cm9rZS13aWR0aD0iMTQiIG9wYWNpdHk9IjAuOSIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0zMjUgMzg1QzM2MCAyOTAgNDI1IDIwNSA0OTUgMTY1IiBzdHJva2U9InVybCgjc3cpIiBzdHJva2Utd2lkdGg9IjgiIG9wYWNpdHk9IjAuNSIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0yODAgMzY1QzMyMCAyNzAgMzg1IDE5MCA0NjUgMTQwIiBzdHJva2U9InVybCgjc3cpIiBzdHJva2Utd2lkdGg9IjUiIG9wYWNpdHk9IjAuMzUiIGZpbGw9Im5vbmUiLz4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MjUgMTIwKSBzY2FsZSgxLjQpIHRyYW5zbGF0ZSgtNTI1IC0xMjApIj48Y2lyY2xlIGN4PSI1MjUiIGN5PSIxMjAiIHI9IjU2IiBmaWxsPSJ1cmwoI2cpIi8+CiAgPGNpcmNsZSBjeD0iNTI1IiBjeT0iMTIwIiByPSIzMCIgZmlsbD0iI2VmOGE2OCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNNTA1IDk4YzE0IDE0IDE0IDMwIDAgNDRNNTEyIDk2YzE0IDE0IDE0IDM0IDAgNDgiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+PC9nPjwvc3ZnPg==',
+  'sport-tennis':'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4ODUgNTkwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9IjAuNTUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIxIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VmOGE2OCIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9Ii45NSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI4ODUiIGhlaWdodD0iNTkwIiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTI4MiA3MmgxMThhMjAgMjAgMCAwIDAtMTQtMzBhMjYgMjYgMCAwIDAtNDYtMTJhMjIgMjIgMCAwIDAtMzggMTJhMTYgMTYgMCAwIDAtMjAgMzB6IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSIjMDAwMDAwIi8+CiAgCiAgPHBhdGggZD0iTTE4IDI0OEM3MCAyNDQgMTIwIDI0MiAxNzUgMjQyTTE4IDI2OEM3MCAyNjQgMTI1IDI2MiAxNzUgMjYyTTE4IDI4OEM3MCAyODQgMTI1IDI4MiAxNzggMjgyTTMwIDI0NFYzMDBNMTQwIDI0MlYyOTIiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNNzEwIDI0MkM3NjAgMjQyIDgxNSAyNDQgODY4IDI0OE03MTAgMjYyQzc2MCAyNjIgODE1IDI2NCA4NjggMjY4TTcwOCAyODJDNzYwIDI4MiA4MTUgMjg0IDg2OCAyODhNNzQ1IDI0MlYyOTJNODUwIDI0NlYzMDAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNMzggMTk4TDEzNSAyMTIiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNDAuMTI1IDE5OC43NUw2MC4xMjUgMjAwLjc1TDUwLjEyNSAyMTkuNzVaIiBmaWxsPSIjNWEyYTFlIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTY0LjM3NSAyMDIuMjVMODQuMzc1IDIwNC4yNUw3NC4zNzUgMjIzLjI1WiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04OC42MjUgMjA1Ljc1TDEwOC42MjUgMjA3Ljc1TDk4LjYyNSAyMjYuNzVaIiBmaWxsPSIjNWEyYTFlIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTExMi44NzUgMjA5LjI1TDEzMi44NzUgMjExLjI1TDEyMi44NzUgMjMwLjI1WiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik03NTAgMjEyTDg0NiAxOTgiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNzUyIDIwOS4yNUw3NzIgMjExLjI1TDc2MiAyMzAuMjVaIiBmaWxsPSIjNWEyYTFlIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTc3NiAyMDUuNzVMNzk2IDIwNy43NUw3ODYgMjI2Ljc1WiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04MDAgMjAyLjI1TDgyMCAyMDQuMjVMODEwIDIyMy4yNVoiIGZpbGw9IiM1YTJhMWUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cGF0aCBkPSJNODI0IDE5OC43NUw4NDQgMjAwLjc1TDgzNCAyMTkuNzVaIiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTEzNSAyMTJWMzAwTTc1MCAyMTJWMzAwIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgPHBhdGggZD0iTTIwIDMzMEMyMDAgMzAwIDMzMCAyOTYgNDQwIDI5NlM3MDAgMzAwIDg2OCAzMzAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNNjAgNTIwQzIwMCA1MDAgMzAwIDU0MCA0NDAgNTI4UzcwMCA1MDAgODQwIDUyMCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik0xNDAgNTY1QzMwMCA1NDggNDIwIDU3NSA1NjAgNTYwUzc2MCA1NDggODIwIDU1NiIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iLjgiLz48Y2lyY2xlIGN4PSIxOTAiIGN5PSIxNTAiIHI9IjMwIiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMi4yIi8+PGNpcmNsZSBjeD0iMTkwIiBjeT0iMTUwIiByPSIyNCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuNCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik0xODQgMTEwaDEyTTE5MCAxMTB2MTBNMjEyIDEyMGw2LTYiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48cGF0aCBkPSJNMTkwIDE1MGwxMy0xMyIgc3Ryb2tlPSIjZWY4YTY4IiBzdHJva2Utd2lkdGg9IjIuNiIvPjxwYXRoIGQ9Ik0xOTAgMTUwdi0xNyIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjIuMiIvPjxjaXJjbGUgY3g9IjE5MCIgY3k9IjE1MCIgcj0iMyIgZmlsbD0iI2U0ZThlZSIvPgogIDxwYXRoIGQ9Ik0xMTAgNTAwTDMwMCAzMzBINjgwTDgwMCA1MDBaIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMi4yIiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTE1MCA0NjRMMzIwIDMzME03NjAgNDY0TDY2MCAzMzBNMjQwIDQyMEg3MDBNMzkwIDMzMEwzNjAgNTAwTTQ5MCAzMzBMNDcwIDQyMCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuNiIvPgogIDxwYXRoIGQ9Ik0yMjAgNDIwVjM3ME03MjAgNDIwVjM3MCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yMjAgMzc0SDcyMCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8cGF0aCBkPSJNMjM2IDM3NFY0MTgiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNMjU0IDM3NFY0MTgiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNMjcyIDM3NFY0MTgiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNMjkwIDM3NFY0MTgiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNMzA4IDM3NFY0MTgiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNMzI2IDM3NFY0MTgiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNMzQ0IDM3NFY0MTgiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNMzYyIDM3NFY0MTgiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNMzgwIDM3NFY0MTgiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNMzk4IDM3NFY0MTgiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNDE2IDM3NFY0MTgiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNDM0IDM3NFY0MTgiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNDUyIDM3NFY0MTgiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNDcwIDM3NFY0MTgiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNDg4IDM3NFY0MTgiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNTA2IDM3NFY0MTgiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNTI0IDM3NFY0MTgiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNTQyIDM3NFY0MTgiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNTYwIDM3NFY0MTgiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNTc4IDM3NFY0MTgiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNTk2IDM3NFY0MTgiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNjE0IDM3NFY0MTgiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNjMyIDM3NFY0MTgiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNjUwIDM3NFY0MTgiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNjY4IDM3NFY0MTgiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNNjg2IDM3NFY0MTgiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz48cGF0aCBkPSJNMjIwIDM5Nkg3MjAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjEiLz4KICA8ZyB0cmFuc2Zvcm09InJvdGF0ZSgzMCA2OTAgMTgwKSI+PGVsbGlwc2UgY3g9IjY5MCIgY3k9IjE1MCIgcng9IjQ2IiByeT0iNjAiIGZpbGw9IiMwMDAwMDAiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSI0Ii8+CiAgPHBhdGggZD0iTTY2MCAxMTRWMTg2IiBzdHJva2U9IiM1ZDYzNmMiIHN0cm9rZS13aWR0aD0iMS4zIi8+PHBhdGggZD0iTTY3NSAxMDVWMTk1IiBzdHJva2U9IiM1ZDYzNmMiIHN0cm9rZS13aWR0aD0iMS4zIi8+PHBhdGggZD0iTTY5MCA5NlYyMDQiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48cGF0aCBkPSJNNzA1IDEwNVYxOTUiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48cGF0aCBkPSJNNzIwIDExNFYxODYiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48cGF0aCBkPSJNNjY0IDExMEg3MTYiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48cGF0aCBkPSJNNjU2IDEzMEg3MjQiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48cGF0aCBkPSJNNjQ4IDE1MEg3MzIiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48cGF0aCBkPSJNNjU2IDE3MEg3MjQiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjMiLz48cGF0aCBkPSJNNjY0IDE5MEg3MTYiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjMiLz4KICA8cGF0aCBkPSJNNjkwIDIxMFYyOTAiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTY5MCAyMzZWMjkwIiBzdHJva2U9IiNlZjhhNjgiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9nPgogIDxwYXRoIGQ9Ik0zMDAgMzMwQzM1MCAyNTAgNDIwIDE5MCA1MDAgMTYwIiBzdHJva2U9InVybCgjc3cpIiBzdHJva2Utd2lkdGg9IjE0IiBvcGFjaXR5PSIwLjkiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNMzIwIDM0NUMzNzAgMjY1IDQzMCAyMTAgNTAyIDE4NSIgc3Ryb2tlPSJ1cmwoI3N3KSIgc3Ryb2tlLXdpZHRoPSI4IiBvcGFjaXR5PSIwLjUiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNMjg1IDMxMkMzMzAgMjM1IDQwMCAxODAgNDc2IDE1OCIgc3Ryb2tlPSJ1cmwoI3N3KSIgc3Ryb2tlLXdpZHRoPSI1IiBvcGFjaXR5PSIwLjM1IiBmaWxsPSJub25lIi8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTMwIDE1MCkgc2NhbGUoMS40KSB0cmFuc2xhdGUoLTUzMCAtMTUwKSI+PGNpcmNsZSBjeD0iNTMwIiBjeT0iMTUwIiByPSI1NiIgZmlsbD0idXJsKCNnKSIvPgogIDxjaXJjbGUgY3g9IjUzMCIgY3k9IjE1MCIgcj0iMjgiIGZpbGw9IiMxNTE4MWQiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTUwNiAxMzZjMTQgNCAyMiAxOCAyMCAzOE01NTQgMTY0Yy0xNC00LTIyLTE4LTIwLTM4IiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMi4yIiBmaWxsPSJub25lIi8+PC9nPjwvc3ZnPg==',
+  'sport-golf':'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4ODUgNTkwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9IjAuNTUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIxIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VmOGE2OCIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9Ii45NSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI4ODUiIGhlaWdodD0iNTkwIiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTI4MiA3MmgxMThhMjAgMjAgMCAwIDAtMTQtMzBhMjYgMjYgMCAwIDAtNDYtMTJhMjIgMjIgMCAwIDAtMzggMTJhMTYgMTYgMCAwIDAtMjAgMzB6IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSIjMDAwMDAwIi8+CiAgCiAgCiAgCiAgPHBhdGggZD0iTTIwIDMzMEMyMDAgMzAwIDMzMCAyOTYgNDQwIDI5NlM3MDAgMzAwIDg2OCAzMzAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNNjAgNTIwQzIwMCA1MDAgMzAwIDU0MCA0NDAgNTI4UzcwMCA1MDAgODQwIDUyMCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik0xNDAgNTY1QzMwMCA1NDggNDIwIDU3NSA1NjAgNTYwUzc2MCA1NDggODIwIDU1NiIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iLjgiLz4KICA8cGF0aCBkPSJNMjAgMzYwQzE2MCAzMjAgMzAwIDM0MCA0NDAgMzMwUzcyMCAzMDAgODY4IDM0MCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxlbGxpcHNlIGN4PSI2MDAiIGN5PSI0MjAiIHJ4PSIyMzAiIHJ5PSI2MiIgZmlsbD0iIzE1MTgxZCIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8ZWxsaXBzZSBjeD0iNjQwIiBjeT0iNDIwIiByeD0iMTYiIHJ5PSI1IiBmaWxsPSIjZTRlOGVlIi8+PHBhdGggZD0iTTY0MCA0MjBWMjAwIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJNNjQxIDIwMmw4MCAyNC04MCAyNnoiIGZpbGw9IiNlZjhhNjgiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNMTIwIDMwMGMzMC00MCA3MC01MCAxMDAtMjBNNzYwIDI4MGMyMC0zMCA2MC0zNiA5MC0xMCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxjaXJjbGUgY3g9IjE1MCIgY3k9IjI1MCIgcj0iMzQiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjgiIGZpbGw9IiMwMDAwMDAiLz48cGF0aCBkPSJNMTUwIDI4NFYzMjAiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHBhdGggZD0iTTMzMCA0NzBsLTYgMjJoMTJ6IiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxwYXRoIGQ9Ik0zMzAgNDUwQzM4MCAzMzAgNDcwIDI1MCA1NjAgMjMwIiBzdHJva2U9InVybCgjc3cpIiBzdHJva2Utd2lkdGg9IjE0IiBvcGFjaXR5PSIwLjkiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNMzQ1IDQ1NUMzOTUgMzQ1IDQ4MCAyNzAgNTU2IDI1NSIgc3Ryb2tlPSJ1cmwoI3N3KSIgc3Ryb2tlLXdpZHRoPSI4IiBvcGFjaXR5PSIwLjUiIGZpbGw9Im5vbmUiLz48cGF0aCBkPSJNMzE4IDQzOEMzNjUgMzIwIDQ0NSAyNDUgNTMwIDIyMiIgc3Ryb2tlPSJ1cmwoI3N3KSIgc3Ryb2tlLXdpZHRoPSI1IiBvcGFjaXR5PSIwLjM1IiBmaWxsPSJub25lIi8+CiAgPGNpcmNsZSBjeD0iMzMwIiBjeT0iNDUwIiByPSI0MiIgZmlsbD0idXJsKCNnKSIvPgogIDxjaXJjbGUgY3g9IjMzMCIgY3k9IjQ1MiIgcj0iMTciIGZpbGw9IiMwMDAwMDAiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIyLjYiLz48Y2lyY2xlIGN4PSIzMjQiIGN5PSI0NDYiIHI9IjEuOCIgZmlsbD0iIzhiOTI5ZCIvPjxjaXJjbGUgY3g9IjMzNCIgY3k9IjQ0NCIgcj0iMS44IiBmaWxsPSIjOGI5MjlkIi8+PGNpcmNsZSBjeD0iMzI4IiBjeT0iNDU2IiByPSIxLjgiIGZpbGw9IiM4YjkyOWQiLz48Y2lyY2xlIGN4PSIzMzgiIGN5PSI0NTQiIHI9IjEuOCIgZmlsbD0iIzhiOTI5ZCIvPgogIDxwYXRoIGQ9Ik0yNTAgMjYwTDMwMCA0NDgiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjk2IDQ0MGM0IDE0IDIgMjIgMTQgMjJoMjZjNiAwIDYtMTAgMC0xMnoiIGZpbGw9IiMwMDAwMDAiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIyLjYiLz4KICA8cGF0aCBkPSJNMTAwIDQyMGwtMy05TTEwNSA0MjBsMC0xMU0xMTAgNDIwbDMtOCIgc3Ryb2tlPSIjNmM3MjdiIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik03NjAgNDcwbC0zLTlNNzY1IDQ3MGwwLTExTTc3MCA0NzBsMy04IiBzdHJva2U9IiM2YzcyN2IiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTUwMCA1MDBsLTMtOU01MDUgNTAwbDAtMTFNNTEwIDUwMGwzLTgiIHN0cm9rZT0iIzZjNzI3YiIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48L3N2Zz4=',
+  'sport-mma':'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4ODUgNTkwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9IjAuNTUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIxIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VmOGE2OCIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9Ii45NSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI4ODUiIGhlaWdodD0iNTkwIiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTI4MiA3MmgxMThhMjAgMjAgMCAwIDAtMTQtMzBhMjYgMjYgMCAwIDAtNDYtMTJhMjIgMjIgMCAwIDAtMzggMTJhMTYgMTYgMCAwIDAtMjAgMzB6IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTE5MCAxNjBWMjkyIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik0xOTAgMTYwVjI5MiIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cGF0aCBkPSJNMTQ2IDg4bDk4IDh2NjZsLTk4LTh6IiBmaWxsPSIjMTUxODFkIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMi4yIi8+CiAgPGNpcmNsZSBjeD0iMTYwIiBjeT0iMTAzIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMDQuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTA1LjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEwNy4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMDguNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTIxIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMjIuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTIzLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEyNS4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMjYuNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTM5IiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxNDAuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTQxLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjE0My4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxNDQuNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTE4IDI0OEM3MCAyNDQgMTIwIDI0MiAxNzUgMjQyTTE4IDI2OEM3MCAyNjQgMTI1IDI2MiAxNzUgMjYyTTE4IDI4OEM3MCAyODQgMTI1IDI4MiAxNzggMjgyTTMwIDI0NFYzMDBNMTQwIDI0MlYyOTIiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNNzEwIDI0MkM3NjAgMjQyIDgxNSAyNDQgODY4IDI0OE03MTAgMjYyQzc2MCAyNjIgODE1IDI2NCA4NjggMjY4TTcwOCAyODJDNzYwIDI4MiA4MTUgMjg0IDg2OCAyODhNNzQ1IDI0MlYyOTJNODUwIDI0NlYzMDAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICAKICA8cGF0aCBkPSJNMjAgMzMwQzIwMCAzMDAgMzMwIDI5NiA0NDAgMjk2UzcwMCAzMDAgODY4IDMzMCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik02MCA1MjBDMjAwIDUwMCAzMDAgNTQwIDQ0MCA1MjhTNzAwIDUwMCA4NDAgNTIwIiBzdHJva2U9IiM1ZDYzNmMiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTE0MCA1NjVDMzAwIDU0OCA0MjAgNTc1IDU2MCA1NjBTNzYwIDU0OCA4MjAgNTU2IiBzdHJva2U9IiM1ZDYzNmMiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSJub25lIiBvcGFjaXR5PSIuOCIvPjxjaXJjbGUgY3g9IjY5NCIgY3k9IjE1MiIgcj0iMzAiIGZpbGw9IiMwMDAwMDAiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48Y2lyY2xlIGN4PSI2OTQiIGN5PSIxNTIiIHI9IjI0IiBzdHJva2U9IiM1ZDYzNmMiIHN0cm9rZS13aWR0aD0iMS40IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTY4OCAxMTJoMTJNNjk0IDExMnYxME03MTYgMTIybDYtNiIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjIuMiIvPjxwYXRoIGQ9Ik02OTQgMTUybDEzLTEzIiBzdHJva2U9IiNlZjhhNjgiIHN0cm9rZS13aWR0aD0iMi42Ii8+PHBhdGggZD0iTTY5NCAxNTJ2LTE3IiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMi4yIi8+PGNpcmNsZSBjeD0iNjk0IiBjeT0iMTUyIiByPSIzIiBmaWxsPSIjZTRlOGVlIi8+CiAgPHBhdGggZD0iTTI0MCA0NzBMMTgwIDQwMEwyNDAgMzMwSDY0MEw3MDAgNDAwTDY0MCA0NzBaIiBmaWxsPSIjMTUxODFkIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMi4yIi8+CiAgPHBhdGggZD0iTTI0MCAzMzBWMjMwTTY0MCAzMzBWMjMwTTE4MCA0MDBWMzAwTTcwMCA0MDBWMzAwTTI0MCA0NzBWMzcwTTY0MCA0NzBWMzcwIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMyIvPgogIDxwYXRoIGQ9Ik0yNDAgMjMwTDE4MCAzMDBNNjQwIDIzMEw3MDAgMzAwTTI0MCAyMzBINjQwIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMi4yIi8+CiAgPHBhdGggZD0iTTI1MCAyMzZsMzAgOTBNMjgwIDIzNmwtMzAgOTAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTI4MyAyMzZsMzAgOTBNMzEzIDIzNmwtMzAgOTAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTMxNiAyMzZsMzAgOTBNMzQ2IDIzNmwtMzAgOTAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTM0OSAyMzZsMzAgOTBNMzc5IDIzNmwtMzAgOTAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTM4MiAyMzZsMzAgOTBNNDEyIDIzNmwtMzAgOTAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTQxNSAyMzZsMzAgOTBNNDQ1IDIzNmwtMzAgOTAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTQ0OCAyMzZsMzAgOTBNNDc4IDIzNmwtMzAgOTAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTQ4MSAyMzZsMzAgOTBNNTExIDIzNmwtMzAgOTAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTUxNCAyMzZsMzAgOTBNNTQ0IDIzNmwtMzAgOTAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTU0NyAyMzZsMzAgOTBNNTc3IDIzNmwtMzAgOTAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTU4MCAyMzZsMzAgOTBNNjEwIDIzNmwtMzAgOTAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTYxMyAyMzZsMzAgOTBNNjQzIDIzNmwtMzAgOTAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgPGNpcmNsZSBjeD0iNDQwIiBjeT0iMTcwIiByPSI5MCIgZmlsbD0idXJsKCNnKSIvPgogIDxnIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSIjMDAwMDAwIj48cGF0aCBkPSJNMzgwIDE2MGMtMjAtMzAgMTAtNzAgNTAtNjBjMzAgOCA0MCA0MCAzMCA3MGwtMTAgMjBoLTYweiIvPjxwYXRoIGQ9Ik0zOTAgMTkwaDYwdjM0aC02MHoiIGZpbGw9IiNlZjhhNjgiLz4KICA8cGF0aCBkPSJNNTAwIDE2MGMyMC0zMC0xMC03MC01MC02MCIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik00NzAgMTIwYzM0LTI0IDgwIDAgNzYgNDBsLTYgMzBoLTYweiIvPjxwYXRoIGQ9Ik00ODAgMTkwaDYwdjM0aC02MHoiIGZpbGw9IiNlZjhhNjgiLz48L2c+CiAgPHBhdGggZD0iTTMzMCAxMjBDMzUwIDgwIDM4MCA2MCA0MTAgNTIiIHN0cm9rZT0idXJsKCNzdykiIHN0cm9rZS13aWR0aD0iMTQiIG9wYWNpdHk9IjAuNiIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik01NjAgMTIwQzU0MCA4MCA1MTAgNjAgNDgwIDUyIiBzdHJva2U9InVybCgjc3cpIiBzdHJva2Utd2lkdGg9IjgiIG9wYWNpdHk9IjAuNiIgZmlsbD0ibm9uZSIvPjwvc3ZnPg==',
+  'sport-racing':'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4ODUgNTkwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9IjAuNTUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIxIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VmOGE2OCIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9Ii45NSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI4ODUiIGhlaWdodD0iNTkwIiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTI4MiA3MmgxMThhMjAgMjAgMCAwIDAtMTQtMzBhMjYgMjYgMCAwIDAtNDYtMTJhMjIgMjIgMCAwIDAtMzggMTJhMTYgMTYgMCAwIDAtMjAgMzB6IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSIjMDAwMDAwIi8+CiAgCiAgPHBhdGggZD0iTTE4IDI0OEM3MCAyNDQgMTIwIDI0MiAxNzUgMjQyTTE4IDI2OEM3MCAyNjQgMTI1IDI2MiAxNzUgMjYyTTE4IDI4OEM3MCAyODQgMTI1IDI4MiAxNzggMjgyTTMwIDI0NFYzMDBNMTQwIDI0MlYyOTIiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNNzEwIDI0MkM3NjAgMjQyIDgxNSAyNDQgODY4IDI0OE03MTAgMjYyQzc2MCAyNjIgODE1IDI2NCA4NjggMjY4TTcwOCAyODJDNzYwIDI4MiA4MTUgMjg0IDg2OCAyODhNNzQ1IDI0MlYyOTJNODUwIDI0NlYzMDAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICAKICA8cGF0aCBkPSJNMjAgMzMwQzIwMCAzMDAgMzMwIDI5NiA0NDAgMjk2UzcwMCAzMDAgODY4IDMzMCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik02MCA1MjBDMjAwIDUwMCAzMDAgNTQwIDQ0MCA1MjhTNzAwIDUwMCA4NDAgNTIwIiBzdHJva2U9IiM1ZDYzNmMiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTE0MCA1NjVDMzAwIDU0OCA0MjAgNTc1IDU2MCA1NjBTNzYwIDU0OCA4MjAgNTU2IiBzdHJva2U9IiM1ZDYzNmMiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSJub25lIiBvcGFjaXR5PSIuOCIvPgogIDxwYXRoIGQ9Ik02MCA1MjBDMjAwIDQ3MCAzMDAgNDQwIDQyMCA0MzBDNTYwIDQxOCA2NDAgMzgwIDY2MCAzMjBDNjc2IDI3MCA3MjAgMjUwIDgwMCAyNDgiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTE5MCA1NjBDMzAwIDUyMCA0MDAgNTAwIDUwMCA0OTJDNjUwIDQ4MCA3NDAgNDMwIDc2MCAzNjBDNzcyIDMyMCA4MDAgMzEwIDg2MCAzMTAiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSJub25lIi8+CiAgPHBhdGggZD0iTTEyMCA1NDBDMjQwIDQ5NCAzMzAgNDcwIDQ1MCA0NjJDNjAwIDQ1MCA2OTAgNDA2IDcwOCAzNDBDNzIwIDMwMCA3NjAgMjgyIDgzMCAyODAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtZGFzaGFycmF5PSIxOCAxNCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik02MjUgNDAwbDE0IDYiIHN0cm9rZT0iI2VmOGE2OCIgc3Ryb2tlLXdpZHRoPSI5Ii8+PHBhdGggZD0iTTYzMSAzODZsMTQgNiIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjkiLz48cGF0aCBkPSJNNjM3IDM3MmwxNCA2IiBzdHJva2U9IiNlZjhhNjgiIHN0cm9rZS13aWR0aD0iOSIvPjxwYXRoIGQ9Ik02NDMgMzU4bDE0IDYiIHN0cm9rZT0iIzAwMDAwMCIgc3Ryb2tlLXdpZHRoPSI5Ii8+PHBhdGggZD0iTTY0OSAzNDRsMTQgNiIgc3Ryb2tlPSIjZWY4YTY4IiBzdHJva2Utd2lkdGg9IjkiLz48cGF0aCBkPSJNNjU1IDMzMGwxNCA2IiBzdHJva2U9IiMwMDAwMDAiIHN0cm9rZS13aWR0aD0iOSIvPjxwYXRoIGQ9Ik02NjEgMzE2bDE0IDYiIHN0cm9rZT0iI2VmOGE2OCIgc3Ryb2tlLXdpZHRoPSI5Ii8+CiAgPHBhdGggZD0iTTU2MCAzODBWMTAwIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHBhdGggZD0iTTU2MiAxMDRjNDAtMTQgODAgMTQgMTIwIDB2OTZjLTQwIDE0LTgwLTE0LTEyMCAweiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjIuNiIvPgogIDxyZWN0IHg9IjU2MiIgeT0iMTEwIiB3aWR0aD0iMzAiIGhlaWdodD0iMjIiIGZpbGw9IiNlNGU4ZWUiIHRyYW5zZm9ybT0ic2tld1koMCkiLz48cmVjdCB4PSI2MjIiIHk9IjExMCIgd2lkdGg9IjMwIiBoZWlnaHQ9IjIyIiBmaWxsPSIjZTRlOGVlIiB0cmFuc2Zvcm09InNrZXdZKDApIi8+PHJlY3QgeD0iNTkyIiB5PSIxMzIiIHdpZHRoPSIzMCIgaGVpZ2h0PSIyMiIgZmlsbD0iI2U0ZThlZSIgdHJhbnNmb3JtPSJza2V3WSgwKSIvPjxyZWN0IHg9IjY1MiIgeT0iMTMyIiB3aWR0aD0iMzAiIGhlaWdodD0iMjIiIGZpbGw9IiNlNGU4ZWUiIHRyYW5zZm9ybT0ic2tld1koMCkiLz48cmVjdCB4PSI1NjIiIHk9IjE1NCIgd2lkdGg9IjMwIiBoZWlnaHQ9IjIyIiBmaWxsPSIjZTRlOGVlIiB0cmFuc2Zvcm09InNrZXdZKDApIi8+PHJlY3QgeD0iNjIyIiB5PSIxNTQiIHdpZHRoPSIzMCIgaGVpZ2h0PSIyMiIgZmlsbD0iI2U0ZThlZSIgdHJhbnNmb3JtPSJza2V3WSgwKSIvPjxyZWN0IHg9IjU5MiIgeT0iMTc2IiB3aWR0aD0iMzAiIGhlaWdodD0iMjIiIGZpbGw9IiNlNGU4ZWUiIHRyYW5zZm9ybT0ic2tld1koMCkiLz48cmVjdCB4PSI2NTIiIHk9IjE3NiIgd2lkdGg9IjMwIiBoZWlnaHQ9IjIyIiBmaWxsPSIjZTRlOGVlIiB0cmFuc2Zvcm09InNrZXdZKDApIi8+CiAgPGNpcmNsZSBjeD0iMzAwIiBjeT0iMTUwIiByPSI3MCIgZmlsbD0idXJsKCNnKSIvPgogIDxyZWN0IHg9IjIzMCIgeT0iMTEwIiB3aWR0aD0iMTQwIiBoZWlnaHQ9IjUwIiByeD0iMTIiIGZpbGw9IiMwMDAwMDAiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIzIi8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMTM1IiByPSIxMCIgZmlsbD0iI2VmOGE2OCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGN4PSIyODYiIGN5PSIxMzUiIHI9IjEwIiBmaWxsPSIjZWY4YTY4IiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjMxNiIgY3k9IjEzNSIgcj0iMTAiIGZpbGw9IiNlZjhhNjgiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIyIi8+PGNpcmNsZSBjeD0iMzQ2IiBjeT0iMTM1IiByPSIxMCIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNMzAwIDE2MFYyMzAiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPHBhdGggZD0iTTI1MCA0NzBDMzIwIDQ0MCAzOTAgNDI1IDQ3MCA0MTgiIHN0cm9rZT0idXJsKCNzdykiIHN0cm9rZS13aWR0aD0iMTQiIG9wYWNpdHk9IjAuOCIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0yNjAgNDkwQzMzMCA0NjAgNDAwIDQ0NiA0ODAgNDQwIiBzdHJva2U9InVybCgjc3cpIiBzdHJva2Utd2lkdGg9IjgiIG9wYWNpdHk9IjAuNDUiIGZpbGw9Im5vbmUiLz48L3N2Zz4=',
+  'sport-generic':'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4ODUgNTkwIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxkZWZzPjxyYWRpYWxHcmFkaWVudCBpZD0iZyI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9IjAuNTUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJzdyIgeDE9IjAiIHkxPSIxIiB4Mj0iMSIgeTI9IjAiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2VmOGE2OCIgc3RvcC1vcGFjaXR5PSIwIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiNlZjhhNjgiIHN0b3Atb3BhY2l0eT0iLjQ1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZWY4YTY4IiBzdG9wLW9wYWNpdHk9Ii45NSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI4ODUiIGhlaWdodD0iNTkwIiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTI4MiA3MmgxMThhMjAgMjAgMCAwIDAtMTQtMzBhMjYgMjYgMCAwIDAtNDYtMTJhMjIgMjIgMCAwIDAtMzggMTJhMTYgMTYgMCAwIDAtMjAgMzB6IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS44IiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTE5MCAxNjBWMjkyIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iNSIvPjxwYXRoIGQ9Ik0xOTAgMTYwVjI5MiIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cGF0aCBkPSJNMTQ2IDg4bDk4IDh2NjZsLTk4LTh6IiBmaWxsPSIjMTUxODFkIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMi4yIi8+CiAgPGNpcmNsZSBjeD0iMTYwIiBjeT0iMTAzIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMDQuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTA1LjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEwNy4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMDguNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTIxIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxMjIuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTIzLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjEyNS4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxMjYuNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTYwIiBjeT0iMTM5IiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIxNzciIGN5PSIxNDAuNCIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+PGNpcmNsZSBjeD0iMTk0IiBjeT0iMTQxLjgiIHI9IjUuNSIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0iIzAwMDAwMCIvPjxjaXJjbGUgY3g9IjIxMSIgY3k9IjE0My4yIiByPSI1LjUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9IiMwMDAwMDAiLz48Y2lyY2xlIGN4PSIyMjgiIGN5PSIxNDQuNiIgcj0iNS41IiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42IiBmaWxsPSIjMDAwMDAwIi8+CiAgPHBhdGggZD0iTTE4IDI0OEM3MCAyNDQgMTIwIDI0MiAxNzUgMjQyTTE4IDI2OEM3MCAyNjQgMTI1IDI2MiAxNzUgMjYyTTE4IDI4OEM3MCAyODQgMTI1IDI4MiAxNzggMjgyTTMwIDI0NFYzMDBNMTQwIDI0MlYyOTIiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNNzEwIDI0MkM3NjAgMjQyIDgxNSAyNDQgODY4IDI0OE03MTAgMjYyQzc2MCAyNjIgODE1IDI2NCA4NjggMjY4TTcwOCAyODJDNzYwIDI4MiA4MTUgMjg0IDg2OCAyODhNNzQ1IDI0MlYyOTJNODUwIDI0NlYzMDAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cGF0aCBkPSJNMzggMTk4TDEzNSAyMTIiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNDAuMTI1IDE5OC43NUw2MC4xMjUgMjAwLjc1TDUwLjEyNSAyMTkuNzVaIiBmaWxsPSIjNWEyYTFlIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTY0LjM3NSAyMDIuMjVMODQuMzc1IDIwNC4yNUw3NC4zNzUgMjIzLjI1WiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04OC42MjUgMjA1Ljc1TDEwOC42MjUgMjA3Ljc1TDk4LjYyNSAyMjYuNzVaIiBmaWxsPSIjNWEyYTFlIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTExMi44NzUgMjA5LjI1TDEzMi44NzUgMjExLjI1TDEyMi44NzUgMjMwLjI1WiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik03NTAgMjEyTDg0NiAxOTgiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNzUyIDIwOS4yNUw3NzIgMjExLjI1TDc2MiAyMzAuMjVaIiBmaWxsPSIjNWEyYTFlIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTc3NiAyMDUuNzVMNzk2IDIwNy43NUw3ODYgMjI2Ljc1WiIgZmlsbD0iIzAwMDAwMCIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjEuNiIvPjxwYXRoIGQ9Ik04MDAgMjAyLjI1TDgyMCAyMDQuMjVMODEwIDIyMy4yNVoiIGZpbGw9IiM1YTJhMWUiIHN0cm9rZT0iIzhiOTI5ZCIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48cGF0aCBkPSJNODI0IDE5OC43NUw4NDQgMjAwLjc1TDgzNCAyMTkuNzVaIiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHBhdGggZD0iTTEzNSAyMTJWMzAwTTc1MCAyMTJWMzAwIiBzdHJva2U9IiM4YjkyOWQiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgPHBhdGggZD0iTTIwIDMzMEMyMDAgMzAwIDMzMCAyOTYgNDQwIDI5NlM3MDAgMzAwIDg2OCAzMzAiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjgiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNNjAgNTIwQzIwMCA1MDAgMzAwIDU0MCA0NDAgNTI4UzcwMCA1MDAgODQwIDUyMCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuOCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik0xNDAgNTY1QzMwMCA1NDggNDIwIDU3NSA1NjAgNTYwUzc2MCA1NDggODIwIDU1NiIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iLjgiLz48Y2lyY2xlIGN4PSI2OTQiIGN5PSIxNTIiIHI9IjMwIiBmaWxsPSIjMDAwMDAwIiBzdHJva2U9IiNlNGU4ZWUiIHN0cm9rZS13aWR0aD0iMi4yIi8+PGNpcmNsZSBjeD0iNjk0IiBjeT0iMTUyIiByPSIyNCIgc3Ryb2tlPSIjNWQ2MzZjIiBzdHJva2Utd2lkdGg9IjEuNCIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGQ9Ik02ODggMTEyaDEyTTY5NCAxMTJ2MTBNNzE2IDEyMmw2LTYiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48cGF0aCBkPSJNNjk0IDE1MmwxMy0xMyIgc3Ryb2tlPSIjZWY4YTY4IiBzdHJva2Utd2lkdGg9IjIuNiIvPjxwYXRoIGQ9Ik02OTQgMTUydi0xNyIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjIuMiIvPjxjaXJjbGUgY3g9IjY5NCIgY3k9IjE1MiIgcj0iMyIgZmlsbD0iI2U0ZThlZSIvPgogIDxlbGxpcHNlIGN4PSI0NDAiIGN5PSI0MzAiIHJ4PSIzNDAiIHJ5PSI4MCIgc3Ryb2tlPSIjOGI5MjlkIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48ZWxsaXBzZSBjeD0iNDQwIiBjeT0iNDMwIiByeD0iMjIwIiByeT0iNDYiIHN0cm9rZT0iIzVkNjM2YyIgc3Ryb2tlLXdpZHRoPSIxLjYiIGZpbGw9Im5vbmUiLz4KICA8Y2lyY2xlIGN4PSI0NDAiIGN5PSIxOTAiIHI9IjEwMCIgZmlsbD0idXJsKCNnKSIvPgogIDxwYXRoIGQ9Ik0zOTAgMTIwaDEwMHY0MGMwIDQwLTIyIDcwLTUwIDcwcy01MC0zMC01MC03MHoiIGZpbGw9IiMxNTE4MWQiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPHBhdGggZD0iTTM5MCAxMzZjLTM0IDAtNDAgNTAgNCA1Nk00OTAgMTM2YzM0IDAgNDAgNTAtNCA1NiIgc3Ryb2tlPSIjZTRlOGVlIiBzdHJva2Utd2lkdGg9IjMiIGZpbGw9Im5vbmUiLz4KICA8cGF0aCBkPSJNNDQwIDIzMHY0ME00MTAgMjcwaDYwdjIyaC02MHoiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSIjMDAwMDAwIi8+PHBhdGggZD0iTTQyMCAzMDBoNDAiIHN0cm9rZT0iI2U0ZThlZSIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgPHBhdGggZD0iTTQ0MCAxNDZsNyAxNCAxNSAyLTExIDEwIDMgMTUtMTQtOC0xNCA4IDMtMTUtMTEtMTAgMTUtMnoiIGZpbGw9IiNlZjhhNjgiLz48L3N2Zz4=',
+});
+const sportSceneKey = key => key === 'soccer' ? 'football' : SCENE_IMG['sport-' + key] ? 'sport-' + key : 'sport-generic';
 const sceneImg = key => `<img class="wx-scene illustration scene-img scene-light" data-scene-img="${key}" src="${SCENE_IMG[key]}" alt="" draggable="false">${SCENE_IMG_DARK[key] ? `<img class="wx-scene illustration scene-img scene-dark" src="${SCENE_IMG_DARK[key]}" alt="" draggable="false">` : ''}`;
 function illustrateTab(key) {
   if (SCENE_IMG[key]) return sceneImg(key);
@@ -2871,10 +3290,11 @@ const boilerArt = `<svg class="boiler-art" viewBox="0 0 200 210" fill="none" str
   <circle class="pump" cx="150" cy="192" r="7"/><path class="pump" d="M150 186v12M144 192h12" opacity=".7"/>
 </svg>`;
 // #78 jednostka zewnętrzna pompy ciepła (karta na zakładce Ogrzewanie): wentylator kręci się, gdy grzeje
-const heatPumpArt = `<svg class="boiler-art hp-art" viewBox="0 0 200 210" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+const heatPumpArt = `<svg class="boiler-art hp-art" viewBox="-46 0 246 210" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <g class="hp-airs"><path class="hp-air" d="M-42 68q9-6 18 0t18 0"/><path class="hp-air" d="M-46 86q9-6 18 0t18 0"/><path class="hp-air" d="M-42 104q9-6 18 0t18 0"/></g>
   <rect x="18" y="30" width="164" height="112" rx="11"/><path d="M30 30v-5h140v5" opacity=".6"/>
   <circle cx="72" cy="86" r="40"/><circle cx="72" cy="86" r="33" opacity=".5"/>
-  <g class="fan"><circle cx="72" cy="86" r="5"/><path d="M72 81c-3-12 2-22 12-24 3 9-2 19-12 24Zm5 8c12-2 21 4 21 14-9 2-18-4-21-14Zm-9 1c-8 9-19 11-26 3 5-8 16-9 26-3Z"/></g>
+  <g transform="translate(72 86)"><g class="fan"><circle class="fan-box" r="33"/><circle r="5"/><path class="tint" d="M0-5c-3-12 2-22 12-24 3 9-2 19-12 24Z"/><path class="tint" d="M0-5c-3-12 2-22 12-24 3 9-2 19-12 24Z" transform="rotate(120)"/><path class="tint" d="M0-5c-3-12 2-22 12-24 3 9-2 19-12 24Z" transform="rotate(240)"/></g></g>
   <path d="M128 52h40m-40 11h40m-40 11h40m-40 11h40m-40 11h40m-40 11h40" opacity=".6"/>
   <path d="M30 142v10m140-10v10M18 152h164" opacity=".7"/>
   <path class="flow" d="M120 152v30h80M140 152v18h60"/>
@@ -2884,15 +3304,15 @@ const heatPumpScene = `<svg class="wx-scene illustration hp-scene" viewBox="0 0 
     <defs><radialGradient id="tab-light-heatpump"><stop stop-color="var(--scene-light)" stop-opacity=".49"/><stop offset=".55" stop-color="var(--scene-light)" stop-opacity=".14"/><stop offset="1" stop-color="var(--scene-light)" stop-opacity="0"/></radialGradient></defs>
     <circle class="glow" cx="334" cy="191" r="130" fill="url(#tab-light-heatpump)"/>
     <path class="far" d="M96 262h660m-560 0-24 30m470-30 30 30"/>
-    <path class="far" d="M168 168q18-12 36 0t36 0M156 194q18-12 36 0t36 0M168 220q18-12 36 0t36 0"/>
+    <g class="hp-airs"><path class="far hp-air" d="M168 168q18-12 36 0t36 0"/><path class="far hp-air" d="M156 194q18-12 36 0t36 0"/><path class="far hp-air" d="M168 220q18-12 36 0t36 0"/></g>
     <path class="surface" d="M548 262V108l86-52 86 52v154Z"/><path d="M536 114l98-60 98 60"/>
     <rect class="plane" x="604" y="128" width="60" height="50" rx="4"/><path d="M634 128v50m-30-25h60"/>
     <rect x="598" y="212" width="72" height="30" rx="5"/><path d="M612 216v22m15-22v22m15-22v22m15-22v22"/>
-    <path class="far" d="M614 202q-6-8 0-16m20 16q-6-8 0-16m20 16q-6-8 0-16"/>
+    <g class="hp-heats"><path class="far hp-heat" d="M614 202q-6-8 0-16"/><path class="far hp-heat" d="M634 202q-6-8 0-16"/><path class="far hp-heat" d="M654 202q-6-8 0-16"/></g>
     <path class="far" d="M240 270h258"/>
     <rect class="surface" x="262" y="132" width="214" height="118" rx="12"/><path d="M276 132v-6h186v6" opacity=".6"/>
     <circle cx="334" cy="191" r="46"/><circle cx="334" cy="191" r="38" opacity=".55"/>
-    <g class="hp-fan"><circle cx="334" cy="191" r="6"/><path class="tint" d="M334 185c-4-14 2-26 14-28 4 10-2 22-14 28Zm6 9c14-3 25 4 25 17-11 2-21-5-25-17Zm-11 1c-9 11-23 13-31 4 6-9 19-11 31-4Z"/></g>
+    <g transform="translate(334 191)"><g class="hp-fan"><circle class="fan-box" r="38"/><circle r="6"/><path class="tint" d="M0-6c-4-14 2-26 14-28 4 10-2 22-14 28Z"/><path class="tint" d="M0-6c-4-14 2-26 14-28 4 10-2 22-14 28Z" transform="rotate(120)"/><path class="tint" d="M0-6c-4-14 2-26 14-28 4 10-2 22-14 28Z" transform="rotate(240)"/></g></g>
     <path d="M402 152h56m-56 12h56m-56 12h56m-56 12h56m-56 12h56m-56 12h56" opacity=".6"/>
     <path d="M280 250v12m178-12v12"/>
     <path class="hp-flow" d="M476 212h72m-72 16h72"/>
@@ -2909,7 +3329,7 @@ const CLASS_GLYPHS = {
 const classGlyph = row => CLASS_GLYPHS[row?.domain]?.[row?.attrs?.device_class] || '';
 const sensorGlyph = {window:'door',door:'door',leak:'water',motion:'sensor',co:'shield',battery:'bolt',pm:'fan',aq:'fan',temperature:'thermo',humidity:'water'};
 const deviceGlyph = {valve:'water',washer:'wash',dryer:'wash',dishwasher:'wash',coffee:'coffee',oven:'fire',vacuum:'vacuum',purifier:'fan',printer:'device',pet_feeder:'device',litter_box:'device'};
-const deviceLabels = {door:'Drzwi',start_time:'Start',duration:'Czas trwania',status:'Stan',stage:'Etap',remaining:'Pozostało',progress:'Postęp',end_time:'Koniec',layer:'Warstwa',total_layers:'Warstw',task:'Zadanie',nozzle:'Dysza',nozzle_target:'Dysza · cel',bed:'Stół',bed_target:'Stół · cel',pm25:'PM2.5',filter:'Filtr',portions:'Porcje',visits:'Wizyty dziś',weight:'Waga kota',duration:'Czas wizyty',uses:'Użycia',last:'Ostatnia porcja',battery:'Bateria',bin_full:'Pojemnik',water_full:'Zbiornik wody',program:'Program',temperature:'Temperatura',entity:'Urządzenie'};
+const deviceLabels = {door:'Drzwi',start_time:'Start',duration:'Czas trwania',status:'Stan',stage:'Etap',remaining:'Pozostało',progress:'Postęp',end_time:'Koniec',layer:'Warstwa',total_layers:'Warstw',task:'Zadanie',nozzle:'Dysza',nozzle_target:'Dysza · cel',bed:'Stół',bed_target:'Stół · cel',pm25:'PM2.5',filter:'Filtr',portions:'Porcje',visits:'Wizyty dziś',weight:'Waga kota',uses:'Użycia',last:'Ostatnia porcja',battery:'Bateria',bin_full:'Pojemnik',water_full:'Zbiornik wody',program:'Program',temperature:'Temperatura',entity:'Urządzenie'};
 const deviceActions = {clean:'Czyszczenie',feed:'Nakarm',pause:'Wstrzymaj',resume:'Wznów',stop:'Zatrzymaj',power:'Zasilanie',light:'Światło'};
 const HEADER_MODES = ['auto','full','compact','hidden'];
 const SCALES = [80,90,100,110,120];
@@ -2926,9 +3346,16 @@ const KIOSK_CSS = {
 };
 // multimedia: rodzaje odtwarzaczy (wykrywane albo wybrane ręcznie), funkcje z HA (supported_features) i limit przycisków na Domu
 const MEDIA_KINDS = ['tv','soundbar','speaker','radio','receiver','other'];
+const TV_REMOTE_KEYS = {
+  androidtv_remote:{up:'DPAD_UP',down:'DPAD_DOWN',left:'DPAD_LEFT',right:'DPAD_RIGHT',select:'DPAD_CENTER',back:'BACK',home:'HOME',menu:'MENU'},
+  apple_tv:{up:'up',down:'down',left:'left',right:'right',select:'select',back:'menu',home:'home',menu:'top_menu'},
+  roku:{up:'up',down:'down',left:'left',right:'right',select:'select',back:'back',home:'home'},
+  samsungtv:{up:'KEY_UP',down:'KEY_DOWN',left:'KEY_LEFT',right:'KEY_RIGHT',select:'KEY_ENTER',back:'KEY_RETURN',home:'KEY_HOME',menu:'KEY_MENU',input:'KEY_SOURCE'},
+  webostv:{up:'UP',down:'DOWN',left:'LEFT',right:'RIGHT',select:'ENTER',back:'BACK',home:'HOME',menu:'MENU'}
+};
 const MEDIA_LABEL = {tv:'Telewizor',soundbar:'Soundbar',speaker:'Głośnik',radio:'Radio',receiver:'Amplituner',other:'Inne'};
 const MEDIA_GLYPH = {tv:'tv',soundbar:'soundbar',speaker:'speaker',radio:'radio',receiver:'receiver',other:'mediaOther'};
-const MF = {pause:1,seek:2,volume:4,mute:8,prev:16,next:32,on:128,off:256,vstep:1024,stop:4096,play:16384,shuffle:32768,repeat:262144};
+const MF = {pause:1,seek:2,volume:4,mute:8,prev:16,next:32,on:128,off:256,vstep:1024,source:2048,stop:4096,play:16384,shuffle:32768,sound:65536,repeat:262144};
 const mediaTime = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2,'0')}`;
 function mediaPosition(row,now = Date.now(),fallback) {
   const {media_position:p,media_duration:d,media_position_updated_at:at} = row.attrs;
@@ -2959,11 +3386,38 @@ const COST_SENSORS = {cost_today:'Koszt prądu dziś',cost_month:'Koszt prądu w
 const SPLIT_POWER = {grid_import_power:{label:'Sieć – pobór (moc)',glyph:'pylon',max:10,split:true},grid_export_power:{label:'Sieć – oddawanie (moc)',glyph:'pylon',max:10,split:true},
   battery_discharge_power:{label:'Magazyn – rozładowanie (moc)',glyph:'bolt',max:10,split:true},battery_charge_power:{label:'Magazyn – ładowanie (moc)',glyph:'bolt',max:10,split:true}};
 const SPLIT_POWER_KEYS = Object.keys(SPLIT_POWER);
+// #40: na diagramie mieści się 4 odbiorników, kolejne są tylko kafelkami
+const FLOW_DEVICES_MAX = 8, FLOW_DIAGRAM_MAX = 4;
 const ENERGY_KEYS = {grid_power:{label:'Sieć – moc',glyph:'pylon',max:10},solar_power:{label:'Panele – moc',glyph:'sun',max:10},battery_power:{label:'Magazyn – moc',glyph:'bolt',max:10},
   battery_soc:{label:'Magazyn – naładowanie',glyph:'bolt',max:10,soc:true},home_power:{label:'Pobór domu',glyph:'home',max:10,multi:true},
-  usage_energy:{label:'Zużycie na karcie Energia',glyph:'bolt',max:10,multi:true,kwh:true}};
+  usage_energy:{label:'Zużycie na karcie Energia',glyph:'bolt',max:10,multi:true,kwh:true},
+  // #40: własne odbiorniki (np. grzałka PV) jako osobne gałęzie domu na diagramie
+  flow_devices:{label:'Odbiorniki na diagramie',glyph:'device',max:FLOW_DEVICES_MAX,multi:true,noflip:true,note:'Czujniki mocy urządzeń, np. grzałki PV, jako osobne gałęzie domu. Na diagramie mieszczą się 4, kolejne są tylko kafelkami.'}};
 // osobne czujniki w Ustawieniach zaraz pod swoim zwykłym czujnikiem (sieć, magazyn)
-const ENERGY_ORDER = ['grid_power','grid_import_power','grid_export_power','solar_power','battery_power','battery_discharge_power','battery_charge_power','battery_soc','home_power','usage_energy'];
+// #42: szczyt mocy (taryfy mocowe, np. najwyższa średnia z 15 min): Aura tylko pokazuje czujniki z HA i niczego nie liczy.
+// #42: płaskie ustawienia konta mają pierwszeństwo przed energy_page.peak.
+const PEAK_KEYS = {current:'Bieżący okres',forecast:'Prognoza na koniec okresu',last:'Poprzedni okres',month_max:'Najwyższy w miesiącu',limit_entity:'Encja limitu mocy',interval_end:'Koniec okresu'};
+const peakRef = (v,key) => typeof v === 'string' && (key !== 'interval_end' || v.startsWith('sensor.')) && /^(sensor|number|input_number)\.[a-z0-9_]+$/.test(v) ? v : null;
+const peakNumber = v => typeof v === 'number' ? v : typeof v === 'string' && /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(v.trim()) ? Number(v) : NaN;
+const peakLimitOk = v => typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= 1e5;
+const PEAK_FIELDS = {
+  limit:{label:'Limit mocy (kW)',valid:peakLimitOk},
+  interval:{label:'Długość okresu (min)',valid:v=>Number.isInteger(v) && v >= 1 && v <= 1440,default:15},
+  warn_at:{label:'Próg ostrzeżenia (%)',valid:v=>Number.isFinite(v) && v >= 0.05 && v <= 1,default:0.8,scale:100},
+};
+// Wielkość liter ma znaczenie: mW to miliwat, MW to megawat.
+const peakUnit = row => {
+  const u = String(row?.attrs.unit_of_measurement ?? '').trim();
+  return ['W','w','kW','KW','kw','MW'].includes(u) ? POWER_UNIT[u.toLowerCase()] : null;
+};
+const peakEnd = row => {
+  const s = row?.state;
+  if (!available(row) || typeof s !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/.test(s)) return NaN;
+  const date = new Date(s.slice(0,10));
+  return Number.isFinite(+date) && date.toISOString().startsWith(s.slice(0,10)) ? Date.parse(s) : NaN;
+};
+
+const ENERGY_ORDER = ['grid_power','grid_import_power','grid_export_power','solar_power','battery_power','battery_discharge_power','battery_charge_power','battery_soc','home_power','usage_energy','flow_devices'];
 Object.assign(ENERGY_KEYS,SPLIT_POWER);
 // Prognoza PV (#38): czujniki z Forecast.Solar, Open-Meteo Solar Forecast i Solcast, po translation_key albo końcówce
 // entity_id. Kilka wpisów Forecast.Solar / Open-Meteo (np. dwie połacie dachu) sumujemy; Solcast liczy wszystkie
@@ -2984,11 +3438,73 @@ const QUICK_DOMAINS = ['scene','script','light','switch','input_boolean','fan','
 const QUICK_ICONS = [['spark','Scena'],['light','Światło'],['sofa','Relaks'],['film','Film'],['moon','Noc'],['sun','Dzień'],['bed','Sen'],['out','Wyjście'],['home','Dom'],['power','Zasilanie'],['fan','Wentylator'],['blinds','Rolety'],['thermo','Ciepło'],['tree','Ogród'],['bell','Dzwonek'],['play','Start']];
 // ikony do wyboru w oknie urządzenia (zamiast ikony z rodzaju urządzenia); ikony z HA (mdi) nie są używane – Aura ma jeden styl
 const DEVICE_ICONS = [...QUICK_ICONS,['sensor','Czujnik'],['water','Woda'],['door','Drzwi'],['lock','Zamek'],['plug','Gniazdko'],['bolt','Energia'],['tv','Telewizor'],['speaker','Głośnik'],['car','Samochód'],['battery','Bateria'],['wind','Wiatr'],['fire','Ogień'],['kitchen','Gotowanie'],['bath','Kąpiel'],['wash','Pranie'],['clock','Zegar'],['calendar','Kalendarz'],['shield','Ochrona'],['person','Osoba'],['rain','Deszcz']];
+const VIRTUAL_DEVICE = Symbol('virtual device');
+const VIRTUAL_DEVICE_LIMIT = 40, VIRTUAL_ROW_LIMIT = 12, VIRTUAL_NAME_LIMIT = 60;
+const virtualIdOk = id => typeof id === 'string' && /^virtual:[a-f0-9]{32}$/.test(id);
+const virtualEntityOk = id => typeof id === 'string' && id.length <= 255 && ENTITY_REF.test(id) && !id.includes('#');
+const virtualTextOk = text => typeof text === 'string' && text.length <= VIRTUAL_NAME_LIMIT && !/[\u0000-\u001f]/.test(text);
+const virtualIconOk = value => value === 'device' || DEVICE_ICONS.some(([key])=>key === value);
+const cleanVirtualDevice = value => {
+  if (!isObj(value) || !virtualTextOk(value.name) || !value.name.trim() ||
+      typeof value.room !== 'string' || value.room.length > 64 || !value.room.trim() ||
+      !virtualIconOk(value.icon) || (value.status != null && value.status !== '' && !virtualEntityOk(value.status)) ||
+      !Array.isArray(value.rows) || !value.rows.length || value.rows.length > VIRTUAL_ROW_LIMIT) return null;
+  const seen = new Set([value.status]), rows = [];
+  for (const row of value.rows) {
+    if (!isObj(row) || !virtualEntityOk(row.entity) || seen.has(row.entity) || (row.label != null && !virtualTextOk(row.label))) return null;
+    seen.add(row.entity);
+    rows.push({entity:row.entity,label:row.label?.trim() || ''});
+  }
+  return {name:value.name.trim(),room:value.room,icon:value.icon,status:value.status || '',rows};
+};
+const virtualWrites = new Set();
+const virtualStorage = {
+  // prefsKey() strips punctuation. Use a separate key and keep the full dashboard segment.
+  key() {
+    const segment = location.pathname.split('/')[1] || 'lovelace';
+    try { return `aura-domu.virtual-devices:${encodeURIComponent(decodeURIComponent(segment))}`; }
+    catch { return null; }
+  },
+  data: value => value == null ? {v:1,devices:{}} : isObj(value) && value.v === 1 && isObj(value.devices) ? value : null,
+  subscribe(conn,key,receive) {
+    return conn.subscribeMessage(msg=>receive(msg?.value),{type:'frontend/subscribe_system_data',key});
+  },
+  async update(hass,key,id,base,next,active) {
+    if (!hass?.user?.is_admin || hass.connected === false || !active()) return {status:'error'};
+    if (virtualWrites.has(key)) return {status:'busy'};
+    virtualWrites.add(key);
+    const read = async () => {
+      const {value} = await hass.callWS({type:'frontend/get_system_data',key});
+      return this.data(value);
+    };
+    const target = data => id ? data.devices[id] : data.devices;
+    const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+    try {
+      const latest = await read();
+      if (!latest || !active()) return {status:'error'};
+      if (!same(target(latest),base)) return {status:'conflict',current:target(latest)};
+      const devices = id ? {...latest.devices} : next;
+      if (id) {
+        if (next === undefined) delete devices[id];
+        else devices[id] = next;
+      }
+      if (Object.keys(devices).length > VIRTUAL_DEVICE_LIMIT) return {status:'limit'};
+      await hass.callWS({type:'frontend/set_system_data',key,value:{...latest,devices}});
+      const confirmed = await read();
+      if (!confirmed || !active()) return {status:'error'};
+      if (!same(target(confirmed),next)) return {status:'conflict',current:target(confirmed)};
+      return {status:'saved'};
+    } catch { return {status:'error'}; }
+    finally { virtualWrites.delete(key); }
+  },
+};
 const QUICK_GLYPH = {light:'light',switch:'power',input_boolean:'power',fan:'fan',button:'spark',input_button:'spark',script:'play',scene:'spark'};
+// #15: tryby centrali (AlarmControlPanelEntityFeature: 1 w domu, 2 poza domem, 4 noc, 16 własny, 32 urlop): [stan, usługa, bit, ikona, nazwa]
+const ALARM_MODES = [['armed_home','alarm_arm_home',1,'home','W domu'],['armed_away','alarm_arm_away',2,'lock','Poza domem'],['armed_night','alarm_arm_night',4,'moon','Noc'],['armed_vacation','alarm_arm_vacation',32,'sun','Urlop'],['armed_custom_bypass','alarm_arm_custom_bypass',16,'shield','Własny']];
 const SEC_LISTS = ['windows','motion','leaks','co','batteries','locks','cameras'];
-const SEC_SECTIONS = {guard:['shield','Tryb ochrony'],alarms:['shield','Strefy alarmu'],cameras:['shield','Kamery'],locks:['lock','Zamki i bramy'],windows:['door','Okna'],leaks:['water','Wycieki i czad'],motion:['sensor','Ruch i obecność'],people:['person','Domownicy'],batteries:['bolt','Baterie czujników']};
+const SEC_SECTIONS = {actions:['play','Akcje'],alarm:['shield','Centrala alarmowa'],guard:['shield','Tryb ochrony'],cameras:['shield','Kamery'],locks:['lock','Zamki i bramy'],windows:['door','Okna'],leaks:['water','Wycieki i czad'],motion:['sensor','Ruch i obecność'],people:['person','Domownicy'],batteries:['bolt','Baterie czujników']};
 const CAL_COLORS = ['#e68768','#5b8def','#3fae7a','#b07ad6','#d4a13a','#4fb3bf'];
-const HOME_CARDS = {lights:['light','Światła'],climate:['thermo','Klimat'],energy:['bolt','Energia'],security:['shield','Ochrona'],covers:['blinds','Rolety'],calendar:['calendar','Kalendarz'],football:['ball','Piłka nożna'],bins:['bin','Kosze'],shopping:['bullets','Zakupy']};
+const HOME_CARDS = {lights:['light','Światła'],climate:['thermo','Klimat'],energy:['bolt','Energia'],security:['shield','Ochrona'],covers:['blinds','Rolety'],calendar:['calendar','Kalendarz'],calendar_month:['calendar','Kalendarz: miesiąc'],football:['ball','Piłka nożna'],bins:['bin','Kosze'],shopping:['bullets','Zakupy']};
 const deviceSkip = new Set(['type','name','switches','problems','camera','image','style','program','start','remote_start']);
 const costNumber = value => (typeof value === 'number' || typeof value === 'string' && value.trim()) && Number.isFinite(Number(value)) ? Number(value) : null;
 const costCurrency = value => {
@@ -2996,6 +3512,41 @@ const costCurrency = value => {
   return unit === '£' ? 'GBP' : unit === '€' ? 'EUR' : /^zł$/i.test(unit) ? 'PLN' : /^(?!XXX$)[A-Z]{3}$/.test(unit) ? unit : null;
 };
 const costStat = value => typeof value === 'string' && /^[a-z0-9_]+[.:][a-z0-9_.:-]+$/i.test(value.trim()) ? value.trim() : null;
+// Kopia ekranu obejmuje tylko ustawienia, bez pamięci podręcznej i danych konta.
+const screenOptions = {
+  theme:['auto','light','dark'], lang:langCodes(), nav:['top','side','bottom'], 'nav-style':['standard','icons'], anim:['on','idle','off'],
+  header:HEADER_MODES, scale:SCALES.map(String), 'home-cols':HOME_COLS, clock:['12','24'],
+  roommenu:['on','off'], kiosk:['on','off'], saver:['off',...SAVER_TIMES.map(String)], 'saver-style':[...SAVER_STYLES,'aura'],
+  'saver-calendar':['on','off'], 'saver-bins':['on','off'],
+  sechero:Object.keys(heroSizes), camlive:['on','off'], 'calendar-details-hidden':['true','false'], 'calendar-view':['list','month'],
+  ...Object.fromEntries(resizableHeroTabs.map(k=>['hero-size:'+k,Object.keys(heroSizes)])),
+};
+const screenList = (v,ok) => Array.isArray(v) && v.every(ok) && new Set(v).size === v.length;
+const screenFields = (v,rules) => isObj(v) && Object.entries(v).every(([k,x])=>Object.hasOwn(rules,k) && rules[k](x));
+const screenFlags = (v,keys) => isObj(v) && Object.entries(v).every(([k,x])=>keys.includes(k) && typeof x === 'boolean');
+const screenLayout = (v,keys,flag) => screenFields(v,{
+  order:x=>screenList(x,k=>keys.includes(k)), [flag]:x=>screenFlags(x,keys),
+});
+const screenStat = x => x === null || x === '' || typeof x === 'string' && costStat(x) === x;
+const screenObjects = {
+  tabs:v=>screenFlags(v,Object.keys(tabNames)),
+  taborder:v=>screenList(v,k=>typeof k === 'string' && Object.hasOwn(tabNames,k)),
+  cards:v=>screenLayout(v,Object.keys(HOME_CARDS),'on'),
+  secsections:v=>screenLayout(v,[...Object.keys(SEC_SECTIONS),'extra'],'off'),
+  mediapins:v=>screenList(v,id=>typeof id === 'string' && /^media_player\.[a-z0-9_]+$/.test(id)) && v.length <= MEDIA_PINS,
+  football:v=>screenFields(v,{
+    team:x=>typeof x === 'string' && ENTITY_REF.test(x), crest:x=>x === 'logo', spoil:x=>typeof x === 'boolean',
+    off:x=>screenList(x,k=>typeof k === 'string' && /^[\p{L}\p{N} _-]{1,80}$/u.test(k)),
+  }),
+  'energy-costs':v=>screenFields(v,{
+    price:x=>x === null || Number.isFinite(x) && x >= 0, currency:x=>x === null || typeof x === 'string' && costCurrency(x) === x,
+    grid:screenStat, home:screenStat, cost:screenStat, since:x=>Number.isSafeInteger(x) && x > 0 && x <= Date.now(),
+    devices:x=>isObj(x) && Object.entries(x).every(([meter,cost])=>costStat(meter) && typeof cost === 'string' && costStat(cost)),
+  }),
+};
+const screenKeys = [...Object.keys(screenOptions),...Object.keys(screenObjects)];
+const validScreenValue = (k,v) => Object.hasOwn(screenOptions,k) ? screenOptions[k].includes(v) : screenObjects[k](v);
+
 const costJoin = entries => {
   if (!entries.length || entries.some(x=>!x) || new Set(entries.map(x=>x.currency)).size !== 1) return null;
   const value = entries.reduce((sum,x)=>sum + x.value,0);
@@ -3020,13 +3571,17 @@ class AuraDomu extends HTMLElement {
     this.targets = new Map();
     this.powerLog = [];
     this.signatures = {};
-    this.onPop = () => this.fromHash();
+    this.onPop = () => {
+      if (this.virtualStorageKey !== this.virtualDashboardKey()) this.startPrefs();
+      this.fromHash();
+    };
     this.themeMode = 'auto';
     try { const t = localStorage.getItem('aura-domu:theme'); this.themeMode = ['light','dark','auto'].includes(t) ? t : 'auto'; } catch {}
   }
 
   setConfig(config) {
     this.config = config || {};
+    if (this.isConnected && this.virtualStorageKey !== this.virtualDashboardKey()) this.startPrefs();
     this.applyLang();
     this.invalidate();
     this.queue();
@@ -3038,6 +3593,7 @@ class AuraDomu extends HTMLElement {
     this._hass = hass;
     if (this.fcUnsubs?.length && (this.fcConn !== hass.connection || !hass.states?.[this.fcFor || this.fcFailed])) this.unsubscribeForecast();
     if (hass.connection !== old?.connection || hass.user?.id !== old?.user?.id) { this.startPrefs(); void this.loadEnergyPrefs(true); }
+    else if (this.isConnected && this.virtualStorageKey !== this.virtualDashboardKey()) this.startPrefs();
     this.applyLang();
     if (old?.states && old.states !== hass.states && old.connected !== false && hass.connected !== false && this.isConnected) this.observeEvents(old.states, hass.states || {});
     // rejestry, obszary, użytkownik: pełna przebudowa; same stany: aktualizacja wierszy w miejscu (bez przeliczania pokoi)
@@ -3062,6 +3618,11 @@ class AuraDomu extends HTMLElement {
       if ((attrs.friendly_name || row.entityName || id) !== row.name) return false;
       if (available(row) !== available(s)) return false;
       const a = row.attrs || {};
+      if (m.cache.has('personCards') && a !== attrs && (
+        row.domain === 'person' && (a.source !== attrs.source || String(strList(a.device_trackers)) !== String(strList(attrs.device_trackers))) ||
+        row.domain === 'device_tracker' && (personTrackerBatteryValue(a,true) != null) !== (personTrackerBatteryValue(attrs,true) != null) ||
+        row.domain === 'sensor' && personLocationAttrs(a) !== personLocationAttrs(attrs)
+      )) m.cache.delete('personCards');
       // Membership affects which rows are hidden, even if the registry did not change.
       if (row.domain === 'light' && a.entity_id !== attrs.entity_id && this.roomPrefs('@options').group_members === true &&
           !sameMembers(Array.isArray(a.entity_id) ? a.entity_id : [],Array.isArray(attrs.entity_id) ? attrs.entity_id : [])) return false;
@@ -3149,10 +3710,12 @@ class AuraDomu extends HTMLElement {
   }
 
   disconnectedCallback() {
+    if (this.padKeys) window.removeEventListener('keydown',this.padKeys);
     this.stopLiveCameras();
     this.navLabels?.disconnect();
     this.closePlayer();
-    this.artWatch?.disconnect(); this.artWatch = null; this.artFit = null;
+    cancelAnimationFrame(this.artFrame); this.artFrame = null;
+    this.artWatch?.disconnect(); this.artWatch = null; this.artFit = null; this.artObserved = null;
     this.stopPrefs();
     this.topObserver?.disconnect();
     clearTimeout(this.topTimer);
@@ -3195,6 +3758,9 @@ class AuraDomu extends HTMLElement {
   memo(key,fn) { const c = this.getModel().cache; if (!c.has(key)) c.set(key,fn()); return c.get(key); }
 
   // animacje: `idle_animations` (sekundy bez dotyku, domyślnie 120; 0 = zawsze; false = bez pętli) albo wybór urządzenia w Ustawieniach
+  navIcons() {
+    try { return localStorage.getItem('aura-domu:nav-style') === 'icons'; } catch { return false; }
+  }
   navMode() {
     let v = null;
     try { v = localStorage.getItem('aura-domu:nav'); } catch {}
@@ -3236,7 +3802,7 @@ class AuraDomu extends HTMLElement {
   }
   homeCards() {
     const known = Object.keys(HOME_CARDS), prefs = this.cardPrefs();
-    const base = Array.isArray(this.config?.overview) ? this.config.overview.filter(k=>known.includes(k)) : known.filter(k=>!['bins','football','calendar'].includes(k));
+    const base = Array.isArray(this.config?.overview) ? this.config.overview.filter(k=>known.includes(k)) : known.filter(k=>!['bins','football','calendar','calendar_month'].includes(k));
     const order = [...new Set([...prefs.order.filter(k=>known.includes(k)),...base,...known])];
     return order.map(key=>({key,on:Object.prototype.hasOwnProperty.call(prefs.on,key) && typeof prefs.on[key] === 'boolean' ? prefs.on[key] : base.includes(key)}));
   }
@@ -3252,7 +3818,7 @@ class AuraDomu extends HTMLElement {
   // tryb „Dostosuj” na zakładkach (zapis w koncie HA: kolejność, ukrycia i własne kafelki z encji)
   tabCustom(tab) {
     const c = OWN_TABS.includes(tab) ? this.ownTabs()[tab]?.tiles : this.uiPrefs().tab_tiles?.[tab];
-    return {order:Array.isArray(c?.order) ? [...c.order] : [],hide:Array.isArray(c?.hide) ? [...c.hide] : [],show:Array.isArray(c?.show) ? [...c.show] : [],add:Array.isArray(c?.add) ? [...c.add] : [],noarea:c?.noarea === true,noforecast:c?.noforecast === true};
+    return {...(c?.special ? {special:c.special} : {}),order:Array.isArray(c?.order) ? [...c.order] : [],hide:Array.isArray(c?.hide) ? [...c.hide] : [],show:Array.isArray(c?.show) ? [...c.show] : [],add:Array.isArray(c?.add) ? [...c.add] : [],noarea:c?.noarea === true,noforecast:c?.noforecast === true,sep:Array.isArray(c?.sep) ? c.sep.filter(x=>isObj(x) && typeof x.id === 'string' && sepNameOk(x.name)) : []};
   }
   homeForecastOn() {
     return !this.tabCustom('home').noforecast && this.config?.home_forecast !== false;
@@ -3260,6 +3826,8 @@ class AuraDomu extends HTMLElement {
   resolveTabGroup(tab,baseItems,{includeAdd = false} = {}) {
     const tc = this.tabCustom(tab), items = [...baseItems];
     if (includeAdd) for (const id of tc.add) {
+      if (tab === 'climate' && this.climateFans().has(id)) continue;
+      if (tab === 'security' && this.securityActions()[id]) continue;
       const r = this.row(id), html = this.customEntityTile(id,{hideArea:tc.noarea});
       if (html) items.push({key:`ent:${id}`,label:r ? this.labelFor(r) : id,html,on:true,canShow:true,custom:true});
     }
@@ -3275,11 +3843,27 @@ class AuraDomu extends HTMLElement {
     }
     return {visible,hidden};
   }
-  editTabTile(tab,act,key,groupKeys = [],step = 1) {
+  editTabTile(tab,act,key,groupKeys = [],step = 1,actionOptions = {}) {
     if (!tabKeyOk(tab)) return;
     const baseHome = tab === 'home' ? this.homeCards() : null;
     const own = OWN_TABS.includes(tab);
     if (own && !this.ownTabs()[tab]) return;
+    if (own) {
+      const tc = this.tabCustom(tab);
+      if (act === 'reset' && tc.special) {
+        if (this.ui.page !== tab || this.tabEdit !== tab) return;
+        if (!this.armTap('reset:' + this.localKey() + tab + JSON.stringify(tc))) { this.toast(T('Stuknij ponownie, aby usunąć wszystkie kafelki i grupy z tej zakładki.')); return; }
+      }
+      if (act === 'add' && tc.add.length + Object.keys(tc.special || {}).length >= 30) { this.toast(T('Limit: 30 kafelków na zakładkę.')); return; }
+      if (typeof key === 'string' && key.startsWith('tile:')) {
+        const id = key.slice(5);
+        if (act === 'hide' || act === 'show') return this.editSpecialTile(tab,act === 'hide' ? 'hide' : 'restore',id);
+        if (!this.canMoveSpecial(tab,key)) return;
+        if (!tc.sep.length) groupKeys = this.ownLayout(tab)[0].keys.filter(k=>k.startsWith('tile:') && this.canMoveSpecial(tab,k,tc));
+      } else if (Array.isArray(groupKeys)) groupKeys = groupKeys.filter(k=>typeof k === 'string' && !k.startsWith('tile:'));
+    }
+    // #191: with headers the tiles move through the groups (a tile at the edge goes to the next group)
+    if (own && (act === 'up' || act === 'down') && this.tabCustom(tab).sep.length) { this.ownSepEdit(tab,act === 'up' ? 'prev' : 'next',key,null,step); return; }
     this.setPrefs(q=>{
       // own tabs keep their tiles inside their own entry (section `own`), the built-in tabs in ui.tab_tiles
       const all = own ? (q.own[tab]?.tiles ? {[tab]:q.own[tab].tiles} : {}) : isObj(q.ui.tab_tiles) ? {...q.ui.tab_tiles} : {};
@@ -3288,17 +3872,22 @@ class AuraDomu extends HTMLElement {
         else if (Object.keys(all).length) q.ui.tab_tiles = all; else delete q.ui.tab_tiles;
       };
       if (act === 'reset') { delete all[tab]; done(); return; }
-      const cur = cleanTabTileEntry(all[tab]) || {order:[],hide:[],show:[],add:[]};
-      const entry = {order:[...(cur.order || [])],hide:[...(cur.hide || [])],show:[...(cur.show || [])],add:[...(cur.add || [])],...(cur.noarea === true ? {noarea:true} : {}),...(cur.noforecast === true ? {noforecast:true} : {})};
+      const security = tab === 'security';
+      const cur = cleanTabTileEntry(all[tab],security,own) || {order:[],hide:[],show:[],add:[]};
+      const entry = {order:[...(cur.order || [])],hide:[...(cur.hide || [])],show:[...(cur.show || [])],add:[...(cur.add || [])],...(cur.noarea === true ? {noarea:true} : {}),...(cur.noforecast === true ? {noforecast:true} : {}),...(cur.sep ? {sep:cur.sep} : {})};
+      if (own && cur.special) entry.special = cur.special;
+      if (security && cur.actions) entry.actions = {...cur.actions};
       if (act === 'noarea') {
         if (entry.noarea) delete entry.noarea; else entry.noarea = true;
       } else if (act === 'noforecast') {
         if (entry.noforecast) delete entry.noforecast; else entry.noforecast = true;
-      } else if (act === 'add' && typeof key === 'string' && /^[a-z0-9_]+\.[a-z0-9_]+$/.test(key)) {
-        if (!entry.add.includes(key) && entry.add.length < 30) {
+      } else if ((act === 'add' && typeof key === 'string' && /^[a-z0-9_]+\.[a-z0-9_]+$/.test(key)) ||
+                 (security && act === 'action' && securityActionId(key))) {
+        if (!entry.add.includes(key) && entry.add.length + Object.keys(entry.special || {}).length < 30) {
           entry.add.push(key);
-          if (entry.order.length && !entry.order.includes(`ent:${key}`)) entry.order.push(`ent:${key}`);
+          if (entry.order.length && !entry.sep && !entry.order.includes(`ent:${key}`)) entry.order.push(`ent:${key}`);
         }
+        if (act === 'action' && entry.add.includes(key)) (entry.actions ||= {})[key] = actionOptions;
       } else if (act === 'hide') {
         if (key.startsWith('ent:')) {
           const id = key.slice(4);
@@ -3325,7 +3914,7 @@ class AuraDomu extends HTMLElement {
         while (idx < list.length) merged.push(list[idx++]);
         entry.order = merged;
       }
-      const cleaned = cleanTabTileEntry(entry);
+      const cleaned = cleanTabTileEntry(entry,security,own);
       if (cleaned) all[tab] = cleaned; else delete all[tab];
       done();
     });
@@ -3346,6 +3935,19 @@ class AuraDomu extends HTMLElement {
   sectionKeys(tab,keys) {
     const saved = this.uiPrefs()[`sections_${tab}`];
     if (!saved) return keys;
+    if ((tab === 'rooms' || tab === 'covers') && !Array.isArray(this.config?.rooms) && saved.some(k=>k.startsWith('floor:'))) {
+      const byName = this.floorIdsByName(), explicit = new Set(saved);
+      const stableKey = k => {
+        const id = k.startsWith('floor:') && byName.get(k.slice(6));
+        return id ? `floor-id:${id}` : k;
+      };
+      const order = saved.flatMap(k=>{
+        const key = stableKey(k);
+        return key !== k && explicit.has(key) ? [] : [key];
+      });
+      const known = new Set(keys.map(stableKey));
+      return [...new Set([...order.filter(k=>known.has(k)),...known])];
+    }
     const known = new Set(keys);
     return [...new Set([...saved.filter(k=>known.has(k)),...keys])];
   }
@@ -3357,7 +3959,13 @@ class AuraDomu extends HTMLElement {
     if (i < 0 || j < 0 || j >= keys.length) return;
     const order = [...keys];
     [order[i],order[j]] = [order[j],order[i]];
-    this.setPrefs(q=>{ q.ui[id] = order; });
+    this.setPrefs(q=>{
+      const saved = [...new Set(this.sectionKeys(tab,[...(q.ui[id] || []),...keys]))];
+      if (saved.length > MAX_SECTION_KEYS) return;
+      const visible = new Set(keys);
+      let next = 0;
+      q.ui[id] = saved.map(k=>visible.has(k) ? order[next++] : k);
+    });
   }
   sectionArrows(prefix,key,label,i,length) {
     const btn = (act,text,sign,off)=>`<button class="round" data-act="${prefix}-${act}" data-val="${escapeHTML(key)}" aria-label="${escapeHTML(T(text,{n:label}))}" ${off ? 'disabled' : ''}>${sign}</button>`;
@@ -3389,6 +3997,7 @@ class AuraDomu extends HTMLElement {
   // each type with the tile Aura already uses elsewhere (lights with dimmer, cover buttons, thermostat card, scenes with Start)
   ownTileGroup(row) {
     if (!row) return 'other';
+    if (this.climateFans().has(row.id)) return 'fans';
     if (this.isLight(row)) return 'lights';
     if (toggleDomains.has(row.domain)) return 'switches';
     if (row.domain === 'cover') return 'covers';
@@ -3400,8 +4009,10 @@ class AuraDomu extends HTMLElement {
     return 'other';
   }
   ownEntityTile(id) {
-    const row = this.row(id), item = {entity:id}, grp = this.ownTileGroup(row);
+    // #240: chipy ustawione w edycji kafelka pod wartością, jak na kafelkach dodanych gdzie indziej
+    const row = this.row(id), item = {entity:id,chips:this.tileChips(id)}, grp = this.ownTileGroup(row);
     if (!row) return this.entityTile(null,item);
+    if (grp === 'fans') return this.entityTile(row,{...item,glyph:'fan'});
     if (grp === 'lights') return this.lampTile(item);
     if (grp === 'switches') return row.kind === 'socket' ? this.socketTile(item) : this.entityTile(row,item);
     if (grp === 'covers') return this.coverTile(item);
@@ -3416,13 +4027,37 @@ class AuraDomu extends HTMLElement {
   }
   renderOwnTab(key) {
     const editing = this.tabEdit === key, tc = this.tabCustom(key);
-    const hero = this.ownTabs()[key]?.hero || 'none';
+    const tab = this.ownTabs()[key], hero = tab?.hero || 'none';
     // tabs from the bundle45 test build had no picture setting: no picture, as they looked then
-    this.setHTML(`#${key}-hero`,hero === 'none' ? '' : `<div class="weather-hero illustrated-hero page-scene sizeable-hero" data-scene="${OWN_HEROES.includes(hero) ? hero : 'own'}"><div class="wx-copy" id="${key}-scene-copy"></div>${OWN_HEROES.includes(hero) ? illustrateTab(hero) : `<img class="wx-scene illustration scene-img own-hero-pic" src="${escapeHTML(hero)}" alt="" draggable="false">`}</div>`);
+    const asis = tab?.hero_dark === 'asis' ? ' own-hero-asis' : '';
+    const textMode = tab?.hero_text_mode || 'auto', text = tab?.hero_text;
+    const showCopy = textMode === 'auto' || textMode === 'custom' && Boolean(text);
+    const copy = showCopy ? `<div class="wx-copy" id="${key}-scene-copy"></div>` : '';
+    const heroHTML = hero === 'none' ? '' : `<div class="weather-hero illustrated-hero page-scene sizeable-hero${showCopy ? '' : ' own-hero-image-only'}" data-scene="${OWN_HEROES.includes(hero) ? hero : 'own'}">${copy}${OWN_HEROES.includes(hero) ? illustrateTab(hero) : `<img class="wx-scene illustration scene-img own-hero-pic${asis}" src="${escapeHTML(hero)}" alt="" draggable="false">`}</div>`;
+    // #194: a new picture brings an empty text box, so the text is written again even when it did not change
+    if (this.signatures[`#${key}-hero`] !== heroHTML) delete this.signatures[`#${key}-scene-copy`];
+    this.setHTML(`#${key}-hero`,heroHTML);
     const groups = new Map(OWN_GROUPS.map(([g])=>[g,[]]));
     for (const id of tc.add) groups.get(this.ownTileGroup(this.row(id))).push(id);
-    let body = editing ? this.tabEditTools(key,[]) : '';
-    for (const [g,title,glyph] of OWN_GROUPS) {
+    // #191: with own headers the tab is one ordered list split by the headers, else tiles are grouped by type
+    const itemsByKey = new Map(), hidden = [];
+    const layout = tc.sep.length || tc.special ? this.ownLayout(key) : [];
+    if (tc.special) for (const g of layout) {
+      if (g.sep && tc.hide.includes('sep:' + g.sep.id)) continue;
+      for (const k of g.keys) {
+        if (!k.startsWith('tile:')) continue;
+        const id = k.slice(5), instance = tc.special[id], def = specialTileType(instance.type);
+        if (!def) continue;
+        if (tc.hide.includes(k)) {
+          if (editing) hidden.push({key:k,label:def.label(instance.options)});
+          continue;
+        }
+        const item = this.specialTileItem(key,id,instance);
+        if (item) itemsByKey.set(k,item);
+      }
+    }
+    let body = tc.sep.length ? this.ownSepBody(key,tc,editing,layout,itemsByKey,hidden) : editing ? this.tabEditTools(key,hidden) : '';
+    if (!tc.sep.length) for (const [g,title,glyph] of OWN_GROUPS) {
       const list = groups.get(g);
       if (!list.length) continue;
       const wrap = g === 'climate' ? 'cards' : g === 'cameras' ? 'cams' : 'entity-grid';
@@ -3433,26 +4068,344 @@ class AuraDomu extends HTMLElement {
       const gr = this.tabGridItems(key,items,`${wrap}${editing ? ' own-editing' : ''}`,{editing});
       body += this.block(g === 'climate' ? this.climateTitle(list.map(entity=>({entity}))) : title,glyph,gr.html);
     }
-    if (!tc.add.length && !editing) body = `<div class="own-empty"><p class="empty">${escapeHTML(T('Ta zakładka jest jeszcze pusta. Dodaj kafelki z dowolnych urządzeń, scen albo czujników z Home Assistant.'))}</p><div class="device-actions"><button class="mini" data-act="tab-add" data-val="${key}" aria-haspopup="dialog">+ ${escapeHTML(T('Dodaj kafelek'))}</button></div></div>`;
-    this.setHTML(`#${key}-body`,body);
-    if (hero !== 'none') {
-      const rows = tc.add.map(id=>this.row(id)).filter(r=>r && available(r) && toggleDomains.has(r.domain) && ['on','off'].includes(r.state)), on = rows.filter(r=>r.state === 'on').length;
-      this.renderPageScene(key,'Teraz',rows.length ? T('{on} z {n} wł.',{on,n:rows.length}) : T('Kafelki: {n}',{n:tc.add.length}),'',[],on > 0);
+    if (!tc.sep.length && itemsByKey.size) {
+      const grid = this.tabGridItems(key,[...itemsByKey.values()],editing ? 'cards own-editing' : 'cards',{editing});
+      body += this.block('Dodatkowe kafelki','spark',grid.html);
     }
+    if (!tc.add.length && !itemsByKey.size && !editing) body = `<div class="own-empty"><p class="empty">${escapeHTML(T('Ta zakładka jest jeszcze pusta. Dodaj kafelki z dowolnych urządzeń, scen albo czujników z Home Assistant.'))}</p><div class="device-actions"><button class="mini" data-act="tab-add" data-val="${key}" aria-haspopup="dialog">+ ${escapeHTML(T('Dodaj kafelek'))}</button></div></div>`;
+    this.setHTML(`#${key}-body`,body);
+    if (hero !== 'none' && textMode === 'auto') {
+      const rows = tc.add.map(id=>this.row(id)).filter(r=>r && available(r) && toggleDomains.has(r.domain) && ['on','off'].includes(r.state)), on = rows.filter(r=>r.state === 'on').length;
+      const count = T('Kafelki: {n}',{n:tc.add.length + itemsByKey.size});
+      this.renderPageScene(key,'Teraz',rows.length ? T('{on} z {n} wł.',{on,n:rows.length}) : count,rows.length && itemsByKey.size ? count : '',[],on > 0);
+    } else if (hero !== 'none' && showCopy) {
+      this.setHTML(`#${key}-scene-copy`,`<strong class="page-scene-value">${escapeHTML(text)}</strong>`);
+    }
+  }
+  // sekcja Pokoje na Domu jako blok trybiku „Dostosuj” (klucz home:rooms): da się ją ukryć i przywrócić z listy ukrytych kafelków
+  homeRoomsBlock(rooms,named,editing = this.tabEdit === 'home') {
+    const pick = strList(this.uiPrefs().home_rooms), pool = named.length ? named : rooms;
+    const picked = pick.length ? pick.map(id=>pool.find(r=>String(r.id) === id)).filter(Boolean) : pool;
+    const html = `<div class="section-head"><h2>${T('Pokoje')}</h2><button class="quiet" data-go="rooms">${T('Wszystkie pokoje')}</button></div><div class="rooms" id="home-rooms">${this.roomTiles(picked.length ? picked : pool)}</div>`;
+    const sg = this.tabStackItems('home',[{key:'home:rooms',label:T('Pokoje'),html}],{editing});
+    return {html:sg.html,hidden:sg.hidden};
+  }
+  parcelRole(id) {
+    const k = String(this._hass?.entities?.[id]?.translation_key || '').replace(/_parcels$/,'');
+    if (k) return Object.hasOwn(PARCEL_ROLE,k) ? PARCEL_ROLE[k] : '';
+    const m = PARCEL_ROLE_ID.exec(id);
+    return m ? PARCEL_ROLE[m[1]] : '';
+  }
+  parcelSource(row) {
+    const st = row && this._hass?.states?.[row.id];
+    return row?.domain === 'sensor' && !row.hidden && available(st) && Array.isArray(st.attributes?.parcels);
+  }
+  parcelSources() {
+    const registry = this._hass?.entities || {};
+    const incoming = this.getModel().rows.filter(r=>this.parcelSource(r) && this.parcelRole(r.id) === 'in').map(r=>r.id).sort();
+    const agg = incoming.filter(id=>registry[id]?.platform === 'parcel_aggregator' || !registry[id] && id.startsWith('sensor.parcel_aggregator_'));
+    return agg.length ? agg : incoming;
+  }
+  parcelsFrom(ids,dir) {
+    const out = new Map();
+    for (const id of ids) for (const p of this._hass?.states?.[id]?.attributes?.parcels || []) {
+      if (!isObj(p) || ['carrier','barcode','sender','receiver','contents','raw_status','planned_from','planned_to','delivered_at','pickup_point'].some(k=>p[k] != null && typeof p[k] === 'object')) continue;
+      const status = PARCEL_STATUS.includes(p.status) ? p.status : 'unknown';
+      const key = p.barcode ? JSON.stringify([p.carrier || '',p.barcode]) : `#${id}#${out.size}`;
+      if (!out.has(key)) out.set(key,{...p,status,src:id,dir,key});
+    }
+    return [...out.values()];
+  }
+  // od najważniejszego statusu, potem wg planowanej dostawy; doręczone od najnowszej
+  parcelSort(list) {
+    const at = v => { const n = Date.parse(v || ''); return Number.isFinite(n) ? n : Infinity; };
+    const done = p => { const n = Date.parse(p.delivered_at || ''); return Number.isFinite(n) ? n : -Infinity; };
+    return list.sort((a,b)=>PARCEL_STATUS.indexOf(a.status) - PARCEL_STATUS.indexOf(b.status) || (a.status === 'delivered' ? done(b) - done(a) : at(a.planned_from || a.planned_to) - at(b.planned_from || b.planned_to)) || String(a.carrier || '').localeCompare(String(b.carrier || '')));
+  }
+  parcelsOf(ids) {
+    const byDir = d => ids.filter(id=>['out','outdone'].includes(this.parcelRole(id)) === (d === 'out'));
+    const list = [...this.parcelsFrom(byDir('in'),'in'),...this.parcelsFrom(byDir('out'),'out')]
+      .map(p=>['done','outdone'].includes(this.parcelRole(p.src)) ? {...p,status:'delivered'} : p);
+    return this.parcelSort(list);
+  }
+  // planowane okno dostawy: „dziś 14:00–16:00”, „jutro od 9:00”, „pt 12 gru”; bez daty pusty tekst
+  parcelDay(t,past = false) {
+    const n = this.dayDiff(this.dayKey(t));
+    return n === 0 ? T('dziś') : !past && n === 1 ? T('jutro') : past && n === -1 ? T('wczoraj') : new Intl.DateTimeFormat(loc(),{weekday:'short',day:'numeric',month:'short',timeZone:this._hass?.config?.time_zone}).format(t);
+  }
+  parcelWindow(p) {
+    const from = Date.parse(p.planned_from || ''), to = Date.parse(p.planned_to || ''), base = Number.isFinite(from) ? from : to;
+    if (!Number.isFinite(base)) return '';
+    const day = this.parcelDay(base);
+    if (Number.isFinite(from) && Number.isFinite(to) && to > from) return `${day} ${this.time(from)}–${this.time(to)}`;
+    if (Number.isFinite(from)) return T('{d} od {t}',{d:day,t:this.time(from)});
+    return T('{d} do {t}',{d:day,t:this.time(to)});
+  }
+  parcelDelivered(p) { const n = Date.parse(p.delivered_at || ''); return Number.isFinite(n) ? `${this.parcelDay(n,true)} ${this.time(n)}` : ''; }
+  parcelTitle(p) { return String(p.contents || (p.dir === 'out' ? p.receiver : p.sender) || p.carrier || T('Paczka')).trim(); }
+  // wiersz paczki; stuknięcie otwiera stronę śledzenia przewoźnika (tylko adresy http(s), cały tekst escapowany)
+  parcelRow(p,editing) {
+    const title = this.parcelTitle(p), when = p.status === 'delivered' ? this.parcelDelivered(p) : this.parcelWindow(p);
+    const who = p.dir === 'out' ? p.receiver : p.sender;
+    const sub = [p.carrier && p.carrier !== title ? p.carrier : '',who && who !== title ? who : '',p.barcode].filter(Boolean).join(' · ');
+    const place = p.status === 'at_pickup_point' || p.pickup && p.status !== 'delivered' ? String(p.pickup_point || '') : '';
+    const side = place || when;
+    const raw = p.raw_status && fold(p.raw_status) !== fold(T(PARCEL_LABEL[p.status])) ? p.raw_status : '';
+    const inner = `<span class="parcel-ico">${icon(p.status === 'at_pickup_point' ? 'pin' : p.status === 'delivered' ? 'check' : 'parcel')}</span><div><b>${escapeHTML(title)}</b>${sub ? `<small>${escapeHTML(sub)}</small>` : ''}<span class="parcel-status">${escapeHTML(T(PARCEL_LABEL[p.status]))}${raw ? ` · ${escapeHTML(raw)}` : ''}</span></div>${side ? `<span class="when">${escapeHTML(side)}</span>` : ''}`;
+    let url = '';
+    if (!editing && typeof p.url === 'string' && /^https?:\/\//i.test(p.url)) {
+      try { const link = new URL(p.url); if (!link.username && !link.password) url = link.href; } catch {}
+    }
+    const label = T('Śledź przesyłkę: {n}',{n:title});
+    const main = url ? `<a class="parcel-main" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHTML(label)}" title="${escapeHTML(label)}">${inner}</a>` : `<div class="parcel-main">${inner}</div>`;
+    return `<div class="parcel-row" data-status="${p.status}">${main}</div>`;
+  }
+  // grupy jak na liście: wymaga uwagi, dziś w doręczeniu, do odbioru, w drodze, doręczone (ostatnie)
+  parcelGroups(list,{done = 4,editing} = {}) {
+    const all = [...PARCEL_GROUPS,['delivered','Doręczone','check',['delivered']]];
+    return all.map(([key,title,glyph,statuses])=>{
+      let its = list.filter(p=>statuses.includes(p.status));
+      if (key === 'delivered') its = its.slice(0,done);
+      return its.length ? `<div class="parcel-group" data-group="${key}"><h3>${icon(glyph)}${escapeHTML(T(title))}<span class="block-count">${its.length}</span></h3><div class="parcel-rows">${its.map(p=>this.parcelRow(p,editing)).join('')}</div></div>` : '';
+    }).join('');
+  }
+  // najważniejsza informacja: problem, dziś w doręczeniu, do odbioru, w drodze
+  parcelSummary(list) {
+    const count = s => list.filter(p=>s.includes(p.status)).length, open = list.filter(p=>p.status !== 'delivered');
+    const bad = count(['problem','returning']), today = count(['out_for_delivery']), pickup = count(['at_pickup_point']), next = open.find(p=>this.parcelWindow(p));
+    const value = bad ? T('Wymaga uwagi: {n}',{n:bad}) : today ? T('Dziś w doręczeniu: {n}',{n:today}) : pickup ? T('Do odbioru: {n}',{n:pickup}) : open.length ? T('W drodze: {n}',{n:open.length}) : list.length ? T('Doręczone: {n}',{n:list.length}) : T('Brak paczek');
+    return {value,note:next ? T('Najbliższa dostawa: {w}',{w:this.parcelWindow(next)}) : '',active:Boolean(bad || today || pickup)};
+  }
+  parcelTile(entities,editing) {
+    const ids = entities.length ? entities : this.parcelSources();
+    const sources = ids.filter(id=>this.parcelSource(this.row(id)));
+    const list = this.parcelsOf(sources), sum = this.parcelSummary(list);
+    const body = list.length ? this.parcelGroups(list,{editing,done:sources.every(id=>['done','outdone'].includes(this.parcelRole(id))) ? 8 : 4}) : '';
+    const note = sources.length < ids.length ? T('Niedostępne') : sum.note;
+    return `<article class="tile wide-tile parcel-tile${sum.active ? ' active' : ''}"><span class="label">${icon('parcel')}${escapeHTML(T('Paczki'))}</span><div class="card-body"><span class="value">${escapeHTML(sources.length ? sum.value : T('Niedostępne'))}</span>${sources.length && note ? `<small>${escapeHTML(note)}</small>` : ''}${body}</div></article>`;
+  }
+  departureTile(c) {
+    const timeAt = row => row && (row.attrs.device_class === 'timestamp' || /^\d{4}-\d{2}-\d{2}[T ]/.test(row.state)) ? Date.parse(row.state) : NaN;
+    const reading = (row,at) => {
+      if (!available(row) || !String(row.state ?? '').trim()) return '';
+      return Number.isFinite(at) ? this.when(at) : this.stateText(row);
+    };
+    const visible = id => {
+      const row = this.row(id);
+      return row && !row.hidden && this._hass?.states?.[id] ? row : null;
+    };
+    const name = c.name || T('Odjazdy');
+    const departures = c.departure.map(id=>{
+      const row = visible(id), at = timeAt(row);
+      return {at,text:reading(row,at)};
+    }).filter(d=>d.text);
+    if (departures.every(d=>Number.isFinite(d.at))) departures.sort((a,b)=>a.at - b.at);
+    const [next,...later] = departures.map(d=>d.text);
+    const delay = visible(c.delay);
+    const n = available(delay) && String(delay.state ?? '').trim() ? Number(delay.state) : NaN;
+    const pills = [
+      [n > 0 ? ' hot' : '',Number.isFinite(n) && n !== 0 ? `${n > 0 ? '+' : ''}${format(n,delay.attrs.unit_of_measurement)}` : ''],
+      ...['leave_at','travel_time','changes'].map(key=>{
+        const row = visible(c[key]), value = reading(row,key === 'leave_at' ? timeAt(row) : NaN);
+        return ['',value && `${T(TRANSPORT_FIELDS[key])} · ${value}`];
+      }),
+    ].filter(([,value])=>value).map(([cls,value])=>`<span class="state-chip${cls}">${escapeHTML(value)}</span>`).join('');
+    const disruption = visible(c.disruption)?.state === 'on';
+    return `<article class="tile transport-card"><h2 class="label">${icon('transport')}${escapeHTML(name)}</h2><div class="card-body">
+      ${disruption ? `<div class="chips"><span class="state-chip hot">${icon('bell')}${T('Zakłócenie w podróży')}</span></div>` : ''}
+      <small>${T('Najbliższe odjazdy')}</small><strong class="value">${escapeHTML(next || '—')}</strong>
+      ${later.length ? `<small>${escapeHTML(later.join(' · '))}</small>` : ''}
+      ${pills ? `<div class="chips tile-chips">${pills}</div>` : ''}</div></article>`;
+  }
+  renderSpecialTile(instance,ctx) {
+    return specialTileType(instance.type)?.render.call(this,instance.options,ctx);
+  }
+  specialTileItem(tab,id,instance) {
+    const def = specialTileType(instance?.type);
+    if (!specialId(id) || !OWN_TABS.includes(tab) || !def) return null;
+    const item = this.renderSpecialTile(instance,{tab,id,editing:this.tabEdit === tab});
+    if (!item) return null;
+    return {key:'tile:' + id,editable:!!def.editor,label:def.label(instance.options),html:item.html,wide:item.wide === true,special:true};
+  }
+  editSpecialTile(tab,op,id,payload = {}) {
+    const fail = reason=>({ok:false,reason});
+    if (this.ui.page !== tab || this.tabEdit !== tab || !OWN_TABS.includes(tab) || !this.ownTabs()[tab]) return fail('context');
+    const tc = this.tabCustom(tab), special = {...tc.special}, adding = op === 'add';
+    const current = specialId(id) && special[id];
+    if (!adding && !specialTileType(current?.type)) return fail('missing');
+    if (!isObj(payload)) return fail('invalid');
+    if (op === 'update' && JSON.stringify(payload.expected) !== JSON.stringify(current)) return fail('conflict');
+    if (adding) {
+      if (!SPECIAL_TILE_CREATION_ENABLED) return fail('context');
+      if (tc.add.length + Object.keys(special).length >= 30) return fail('limit');
+      id = newSpecialId(special);
+      if (!id) return fail('id');
+    }
+    const key = 'tile:' + id;
+    if (adding || op === 'update') {
+      const instance = cleanSpecialTile(payload.instance);
+      if (!instance || !specialTileType(instance.type) || (!adding && current.type !== instance.type)) return fail('invalid');
+      special[id] = instance;
+      if (adding) {
+        const groups = this.ownLayout(tab), target = groups.find(g=>(g.sep?.id || '') === (payload.group ?? ''));
+        if (!target || target.sep && tc.hide.includes('sep:' + target.sep.id)) return fail('group');
+        target.keys.push(key);
+        tc.order = groups.flatMap(g=>g.sep ? ['sep:' + g.sep.id,...g.keys] : g.keys);
+      }
+    } else if (op === 'hide') {
+      if (tc.hide.includes(key) || tc.hide.length >= 80) return fail('hidden');
+      tc.hide.push(key);
+    } else if (op === 'restore') {
+      if (!tc.hide.includes(key)) return fail('visible');
+      tc.hide = tc.hide.filter(k=>k !== key);
+    } else if (op === 'remove') {
+      if (!this.armTap('remove:' + tab + ':' + key + JSON.stringify(current))) {
+        this.toast(T('Stuknij ponownie, aby usunąć'));
+        return fail('confirm');
+      }
+      delete special[id];
+    } else return fail('operation');
+    const tiles = cleanTabTileEntry({...tc,special},false,true);
+    const user = this.ensureStore().user, next = {...user.own[tab]};
+    if (tiles) next.tiles = tiles; else delete next.tiles;
+    if ((adding || op === 'update') && new TextEncoder().encode(JSON.stringify({...user,own:{...user.own,[tab]:next}})).length > 512e3) return fail('size');
+    this.ownSave(q=>{ q.own[tab] = next; });
+    return {ok:true,id};
+  }
+  // #191: a custom tab with own headers is one list: tiles without a header on top, then each header with its tiles.
+  // Before the first header the tiles keep the order the tab showed (grouped by type).
+  ownLayout(tab) {
+    const tc = this.tabCustom(tab), typed = !tc.sep.length, pos = new Map(tc.order.map((k,i)=>[k,i]));
+    const typeOf = id => OWN_GROUPS.findIndex(([g])=>g === this.ownTileGroup(this.row(id)));
+    const items = [...tc.add.map((id,i)=>({k:`ent:${id}`,i,t:typeOf(id)})),...Object.keys(tc.special || {}).map((id,i)=>({k:'tile:' + id,i,t:OWN_GROUPS.length})),...tc.sep.map((x,i)=>({k:`sep:${x.id}`,i:1000 + i,t:99,sep:x}))];
+    const placed = items.filter(x=>typed || pos.has(x.k)), loose = typed ? [] : items.filter(x=>!pos.has(x.k));
+    placed.sort(typed ? (a,b)=>a.t - b.t || (pos.get(a.k) ?? 9999) - (pos.get(b.k) ?? 9999) || a.i - b.i : (a,b)=>pos.get(a.k) - pos.get(b.k));
+    const groups = [{sep:null,keys:[]}];
+    for (const x of placed) if (x.sep) groups.push({sep:x.sep,keys:[]}); else groups.at(-1).keys.push(x.k);
+    for (const x of loose) if (x.sep) groups.push({sep:x.sep,keys:[]}); else groups[0].keys.push(x.k);
+    return groups;
+  }
+  canMoveSpecial(tab,key,tc = this.tabCustom(tab)) {
+    return this.ui.page === tab && this.tabEdit === tab && !tc.hide.includes(key) && !!specialTileType(tc.special?.[key.slice(5)]?.type);
+  }
+  // add, rename, remove and move headers; move tiles between groups. Saved with the tab on the HA account.
+  ownSepEdit(tab,act,key,val,step = 1) {
+    if (typeof key === 'string' && key.startsWith('tile:') && !this.canMoveSpecial(tab,key)) return false;
+    if (!OWN_TABS.includes(tab) || !this.ownTabs()[tab]) return false;
+    const tc = this.tabCustom(tab), groups = this.ownLayout(tab), skey = g => g.sep ? `sep:${g.sep.id}` : '';
+    let sep = tc.sep.map(x=>({...x})), hide = [...tc.hide];
+    const shown = i => i === 0 || !hide.includes(skey(groups[i]));
+    const near = (i,d) => { for (let j = i + d; j >= 0 && j < groups.length; j += d) if (shown(j)) return j; return -1; };
+    const gi = groups.findIndex(g=>skey(g) === key), ti = groups.findIndex(g=>g.keys.includes(key));
+    const name = typeof val === 'string' ? val.trim().slice(0,40) : '';
+    if (act === 'add') {
+      if (!sepNameOk(name) || sep.length >= 20) return false;
+      let n = 1;
+      while (sep.some(x=>x.id === `s${n}`)) n++;
+      const x = {id:`s${n}`,name};
+      sep.push(x);
+      groups.push({sep:x,keys:[]});
+    } else if (act === 'rename') {
+      if (gi < 1 || !sepNameOk(name)) return false;
+      sep = sep.map(x=>`sep:${x.id}` === key ? {...x,name} : x);
+    } else if (act === 'remove') {
+      if (gi < 1) return false;
+      const to = near(gi,-1);
+      groups[to].keys.push(...groups[gi].keys);
+      groups.splice(gi,1);
+      sep = sep.filter(x=>`sep:${x.id}` !== key);
+      hide = hide.filter(k=>k !== key);
+    } else if (act === 'group-up' || act === 'group-down') {
+      if (gi < 1) return false;
+      const j = near(gi,act === 'group-up' ? -1 : 1);
+      if (j < 1) return false;
+      [groups[gi],groups[j]] = [groups[j],groups[gi]];
+    } else if (act === 'prev' || act === 'next') {
+      if (ti < 0) return false;
+      const list = groups[ti].keys, i = list.indexOf(key), d = act === 'prev' ? -1 : 1;
+      const slots = list.map((k,j)=>k.startsWith('tile:') && (hide.includes(k) || !specialTileType(tc.special[k.slice(5)].type)) ? -1 : j).filter(j=>j >= 0);
+      const at = slots.indexOf(i);
+      if (!shown(ti) || at < 0) return false;
+      const atEdge = d < 0 ? at === 0 : at === slots.length - 1;
+      if (!atEdge) {
+        const j = slots[Math.max(0,Math.min(slots.length - 1,at + d * Math.max(1,Number(step) || 1)))];
+        [list[i],list[j]] = [list[j],list[i]];
+      } else {
+        const to = near(ti,d);
+        if (to < 0) return false;
+        list.splice(i,1);
+        if (d < 0) groups[to].keys.push(key); else groups[to].keys.unshift(key);
+      }
+    } else if (act === 'move-to') {
+      const to = val ? groups.findIndex(g=>g.sep?.id === val) : 0;
+      if (ti < 0 || to < 0 || to === ti || !shown(ti) || !shown(to)) return false;
+      groups[ti].keys = groups[ti].keys.filter(k=>k !== key);
+      groups[to].keys.push(key);
+    } else return false;
+    const order = groups.flatMap(g=>g.sep ? [`sep:${g.sep.id}`,...g.keys] : g.keys);
+    this.ownSave(q=>{
+      const t = {...q.own[tab]}, cur = cleanTabTileEntry(t.tiles,false,true) || {};
+      const next = cleanTabTileEntry({...cur,order,hide,sep},false,true);
+      if (!sep.length && next) delete next.sep;
+      if (next) t.tiles = next; else delete t.tiles;
+      q.own[tab] = t;
+    });
+    return true;
+  }
+  ownSepBody(tab,tc,editing,groups = this.ownLayout(tab),items = new Map(),hidden = []) {
+    const hiddenSeps = [...hidden];
+    for (const g of groups) g.keys = g.keys.filter(k=>!k.startsWith('tile:') || items.has(k));
+    const vis = groups.filter((g,i)=>{
+      if (i && tc.hide.includes(`sep:${g.sep.id}`)) { hiddenSeps.push({key:`sep:${g.sep.id}`,label:g.sep.name}); return false; }
+      return true;
+    });
+    // headers count as places for the arrows: the last tile above an empty group can still move into it
+    const keys = vis.flatMap(g=>g.sep ? [`sep:${g.sep.id}`,...g.keys] : g.keys), t = escapeHTML(tab);
+    const tile = k => {
+      const id = k.slice(4), r = !items.has(k) && this.row(id);
+      const it = items.get(k) || {key:k,label:r ? this.labelFor(r) : id,html:this.ownEntityTile(id),custom:true};
+      return editing ? this.wrapEditableTile(tab,it,keys.indexOf(k),keys.length,keys,{moveTo:true}) : it.html;
+    };
+    let body = editing ? this.tabEditTools(tab,hiddenSeps) : '';
+    vis.forEach((g,vi)=>{
+      if (!g.keys.length && (!g.sep || !editing)) return;
+      const runs = [];
+      for (const k of g.keys) {
+        const grp = !items.has(k) && this.ownTileGroup(this.row(k.slice(4)));
+        const wrap = items.has(k) || grp === 'climate' ? 'cards' : grp === 'cameras' ? 'cams' : 'entity-grid';
+        if (runs.at(-1)?.wrap === wrap) runs.at(-1).keys.push(k); else runs.push({wrap,keys:[k]});
+      }
+      const grid = runs.map(r=>`<div class="${r.wrap}${editing ? ' own-editing' : ''}">${r.keys.map(tile).join('')}</div>`).join('')
+        || `<p class="note-line">${escapeHTML(T('Pusta grupa. Przenieś tu kafelki strzałkami albo przyciskiem „Przenieś do…”.'))}</p>`;
+      let head = '';
+      if (g.sep) {
+        const name = escapeHTML(g.sep.name), k = escapeHTML(`sep:${g.sep.id}`);
+        const bar = editing ? `<div class="tile-edit-bar own-sep-bar"><span>${escapeHTML(T('Nagłówek'))}</span>
+          <button class="round" data-act="own-sep-up" data-tab="${t}" data-val="${k}" aria-label="${escapeHTML(T('Przesuń wyżej: {n}',{n:g.sep.name}))}" ${vi <= 1 ? 'disabled' : ''}>▲</button>
+          <button class="round" data-act="own-sep-down" data-tab="${t}" data-val="${k}" aria-label="${escapeHTML(T('Przesuń niżej: {n}',{n:g.sep.name}))}" ${vi === vis.length - 1 ? 'disabled' : ''}>▼</button>
+          <button class="mini" data-act="own-sep-rename" data-tab="${t}" data-val="${k}" aria-haspopup="dialog" aria-label="${escapeHTML(T('Zmień nazwę: {n}',{n:g.sep.name}))}">${escapeHTML(T('Zmień nazwę'))}</button>
+          <button class="mini" data-act="tab-tile-hide" data-tab="${t}" data-val="${k}" aria-label="${escapeHTML(T('Ukryj: {n}',{n:g.sep.name}))}">${escapeHTML(T('Ukryj'))}</button>
+          <button class="mini" data-act="own-sep-remove" data-tab="${t}" data-val="${k}" aria-label="${escapeHTML(`${T('Usuń nagłówek')}: ${g.sep.name}`)}">${escapeHTML(T('Usuń nagłówek'))}</button></div>` : '';
+        head = `<div class="block-head own-sep-head"><h2>${name}</h2></div>${bar}`;
+      }
+      body += `<section class="block own-sep"${g.sep ? ` data-sep="${escapeHTML(g.sep.id)}"` : ''}>${head}${grid}</section>`;
+    });
+    return body;
   }
   tabEditTools(tab,hiddenItems = []) {
     const tc = this.tabCustom(tab), hasCustom = Boolean(tc.order.length || tc.hide.length || tc.show.length || tc.add.length || tc.noarea || tc.noforecast);
     const fcBtn = tab === 'home' && this.config?.home_forecast !== false ? `<button class="mini" data-act="tab-forecast" data-val="home" aria-pressed="${this.homeForecastOn()}">${icon('weather')}${escapeHTML(T('Prognoza na 5 dni'))}</button>` : '';
     return `<div class="edit-tools"><p class="edit-hint">${escapeHTML(T('Przesuwaj strzałkami, ukrywaj albo dodaj własny kafelek. Zapis: Twoje konto HA.'))}</p>
-      <div class="device-actions"><button class="mini" data-act="tab-add" data-val="${escapeHTML(tab)}" aria-haspopup="dialog">+ ${escapeHTML(T('Dodaj kafelek'))}</button>${fcBtn}${this.sectionReset(tab)}${tc.add.length && !OWN_TABS.includes(tab) ? `<button class="mini" data-act="tab-area" data-val="${escapeHTML(tab)}" aria-pressed="${!tc.noarea}">${icon('rooms')}${escapeHTML(T(tc.noarea ? 'Pokaż nazwy obszarów' : 'Ukryj nazwy obszarów'))}</button>` : ''}${hasCustom && !OWN_TABS.includes(tab) ? `<button class="mini" data-act="tab-reset" data-val="${escapeHTML(tab)}">${icon('arrow')}${escapeHTML(T('Przywróć domyślne'))}</button>` : ''}<button class="mini" data-act="tab-edit" data-val="${escapeHTML(tab)}">${escapeHTML(T('Zakończ'))}</button></div>
+      <div class="device-actions"><button class="mini" data-act="tab-add" data-val="${escapeHTML(tab)}" aria-haspopup="dialog">+ ${escapeHTML(T('Dodaj kafelek'))}</button>${OWN_TABS.includes(tab) && tc.sep.length < 20 ? `<button class="mini" data-act="own-sep-add" data-val="${escapeHTML(tab)}" aria-haspopup="dialog">+ ${escapeHTML(T('Dodaj nagłówek'))}</button>` : ''}${fcBtn}${this.sectionReset(tab)}${tc.add.length && !OWN_TABS.includes(tab) ? `<button class="mini" data-act="tab-area" data-val="${escapeHTML(tab)}" aria-pressed="${!tc.noarea}">${icon('rooms')}${escapeHTML(T(tc.noarea ? 'Pokaż nazwy obszarów' : 'Ukryj nazwy obszarów'))}</button>` : ''}${(tc.special || hasCustom && !OWN_TABS.includes(tab)) ? `<button class="mini" data-act="tab-reset" data-val="${escapeHTML(tab)}">${icon('arrow')}${escapeHTML(tab === 'home' ? T('Przywróć układ kafelków') : T('Przywróć domyślne'))}</button>` : ''}<button class="mini" data-act="tab-edit" data-val="${escapeHTML(tab)}">${escapeHTML(T('Zakończ'))}</button></div>
       ${hiddenItems.length ? `<p class="note-line">${escapeHTML(T('Ukryte kafelki'))}</p><div class="device-actions">${hiddenItems.map(it=>`<button class="mini" data-act="tab-tile-show" data-tab="${escapeHTML(tab)}" data-val="${escapeHTML(it.key)}">+ ${escapeHTML(it.label)}</button>`).join('')}</div>` : ''}</div>`;
   }
-  wrapEditableTile(tab,item,index,total,groupKeys,{vertical = false} = {}) {
+  wrapEditableTile(tab,item,index,total,groupKeys,{vertical = false,moveTo = false} = {}) {
     const grp = escapeHTML(JSON.stringify(groupKeys)), head = item.html.split('>',1)[0];
-    const cls = `${/\bac-tile\b/.test(head) ? ' ac-tile' : ''}${/\b(wide|wide-tile|ev-card)\b/.test(head) ? ' wide' : ''}`;
+    const cls = `${/\bac-tile\b/.test(head) ? ' ac-tile' : ''}${/\b(wide|wide-tile|ev-card)\b/.test(head) || item.wide ? ' wide' : ''}`;
     const t = escapeHTML(tab), k = escapeHTML(item.key);
     const upLbl = escapeHTML(T('Przesuń wyżej: {n}',{n:item.label})), dnLbl = escapeHTML(T('Przesuń niżej: {n}',{n:item.label}));
-    const arrows = vertical
+    // a lone tile in its group (e.g. Rooms on Home) has nothing to swap with: no greyed-out arrows
+    const arrows = total < 2 ? '' : vertical
       ? `<button class="round" data-act="tab-tile-up" data-tab="${t}" data-val="${k}" data-order="${grp}" aria-label="${upLbl}" ${index === 0 ? 'disabled' : ''}>▲</button>
       <button class="round" data-act="tab-tile-down" data-tab="${t}" data-val="${k}" data-order="${grp}" aria-label="${dnLbl}" ${index === total - 1 ? 'disabled' : ''}>▼</button>`
       : `<button class="round" data-act="tab-tile-up" data-tab="${t}" data-val="${k}" data-order="${grp}" aria-label="${upLbl}" ${index === 0 ? 'disabled' : ''}>◀</button>
@@ -3460,7 +4413,11 @@ class AuraDomu extends HTMLElement {
       <button class="round" data-act="tab-tile-row-up" data-tab="${t}" data-val="${k}" data-order="${grp}" aria-label="${upLbl}" ${index === 0 ? 'disabled' : ''}>▲</button>
       <button class="round" data-act="tab-tile-row-down" data-tab="${t}" data-val="${k}" data-order="${grp}" aria-label="${dnLbl}" ${index === total - 1 ? 'disabled' : ''}>▼</button>` : ''}`;
     return `<div class="tile-edit-item${cls}">${item.html}<div class="tile-edit-bar"><span>${escapeHTML(item.label)}</span>
-      ${arrows}
+      ${arrows}${item.action ? `<button class="mini" data-act="sec-action-edit" data-id="${escapeHTML(item.key.slice(4))}" aria-haspopup="dialog" aria-label="${escapeHTML(T('Edytuj: {n}',{n:item.label}))}">${icon('settings')}${escapeHTML(T('Edytuj'))}</button>` : item.custom && item.key.startsWith('ent:') ? `
+      <button class="mini" data-act="edit" data-id="${escapeHTML(item.key.slice(4))}" aria-haspopup="dialog" aria-label="${escapeHTML(T('Chipy: {n}',{n:item.label}))}">${icon('settings')}${escapeHTML(T('Chipy'))}</button>` : ''}${moveTo ? `
+      <button class="mini" data-act="own-sep-moveto" data-tab="${t}" data-val="${k}" aria-haspopup="dialog" aria-label="${escapeHTML(T('Przenieś: {n}',{n:item.label}))}">${escapeHTML(T('Przenieś do…'))}</button>` : ''}
+      ${item.special && item.editable ? `<button class="mini" data-act="special-edit" data-tab="${t}" data-val="${k}" aria-haspopup="dialog" aria-label="${escapeHTML(T('Edytuj: {n}',{n:item.label}))}">${escapeHTML(T('Edytuj'))}</button>` : ''}
+      ${item.special ? `<button class="mini" data-act="special-remove" data-tab="${t}" data-val="${k}" aria-label="${escapeHTML(T('Usuń: {n}',{n:item.label}))}">${escapeHTML(T('Usuń'))}</button>` : ''}
       <button class="mini" data-act="tab-tile-hide" data-tab="${t}" data-val="${k}" aria-label="${escapeHTML(T(item.custom ? 'Usuń: {n}' : 'Ukryj: {n}',{n:item.label}))}">${escapeHTML(T(item.custom ? 'Usuń' : 'Ukryj'))}</button></div></div>`;
   }
   customEntityTile(id,{hideArea = false} = {}) {
@@ -3477,7 +4434,28 @@ class AuraDomu extends HTMLElement {
       : !ro && row.domain === 'button' ? `<div class="device-actions"><button class="mini" data-act="press" data-id="${escapeHTML(id)}" ${!available(row) || this.pending.has(id) ? 'disabled' : ''}>${icon('arrow')}${escapeHTML(T('Start'))}</button></div>`
       : !ro && ['scene','script'].includes(row.domain) ? `<div class="device-actions"><button class="mini" data-act="scene" data-id="${escapeHTML(id)}" ${!available(row) || this.pending.has(id) ? 'disabled' : ''}>${icon('play')}${escapeHTML(T('Start'))}</button></div>` : '';
     const artKey = this.entityTileArt(row);
-    return `<article class="tile tile-custom${isOn ? ' active' : ''}" data-entity="${escapeHTML(id)}"><span class="label">${icon(glyph)}${escapeHTML(this.labelFor(row))}</span><div class="card-body"><span class="value">${escapeHTML(this.stateText(row))}</span>${sub ? `<small>${escapeHTML(sub)}</small>` : ''}${ctl}</div>${artKey ? drawing(artKey) : ''}</article>`;
+    return `<article class="tile tile-custom${isOn ? ' active' : ''}" data-entity="${escapeHTML(id)}"><span class="label">${icon(glyph)}${escapeHTML(this.labelFor(row))}</span><div class="card-body"><span class="value">${escapeHTML(this.stateText(row))}</span>${sub ? `<small>${escapeHTML(sub)}</small>` : ''}${this.tileChips(id)}${ctl}</div>${artKey ? drawing(artKey) : ''}</article>`;
+  }
+  // #188: chipy innych encji pod wartością (np. opóźnienie obok odjazdu); bez odczytu znikają, przy 0 opcjonalnie też
+  tileChips(id) {
+    const list = this.prefs().entities[id]?.chips;
+    return Array.isArray(list) ? this.chipsHTML(list) : '';
+  }
+  chipsHTML(list) {
+    const out = list.map(c=>{
+      const r = this.row(c.e);
+      if (!r || !available(r)) return '';
+      const n = Number(r.state), num = String(r.state).trim() !== '' && Number.isFinite(n);
+      if (c.zero && num && n === 0) return '';
+      const hot = c.warn === true && num && n > 0;
+      return `<span class="state-chip${hot ? ' hot' : ''}" title="${escapeHTML(this.labelFor(r))}">${icon(glyphFor[r.domain] || 'sensor')}${escapeHTML(`${hot ? '+' : ''}${this.stateText(r)}`)}</span>`;
+    }).join('');
+    return out ? `<div class="chips tile-chips">${out}</div>` : '';
+  }
+  // encja dodana jako kafelek w „Dostosuj” na jakiejś zakładce (wbudowanej albo własnej)
+  isAddedTile(id) {
+    const tabs = [...Object.values(isObj(this.uiPrefs().tab_tiles) ? this.uiPrefs().tab_tiles : {}),...Object.values(this.ownTabs()).map(t=>t?.tiles)];
+    return tabs.some(t=>Array.isArray(t?.add) && t.add.includes(id));
   }
   // automatyczny dobór rysunku w rogu dla ręcznie dodanych kafelków: tylko wyraźnie rozpoznane kategorie, bez wciskania przypadkowego rysunku
   entityTileArt(row) {
@@ -3516,15 +4494,22 @@ class AuraDomu extends HTMLElement {
   // Rysunek (tile-art) w rogu kafelka nie może leżeć pod przyciskami, chipami ani tekstem.
   // Gdy brakuje miejsca (wąski kafelek, długie teksty, kilka chipów), rysunek maleje, a w ostateczności znika.
   fitArt() {
-    if (!this.root || !this.isConnected) return;
+    if (!this.root || !this.isConnected || !this.shadowRoot?.querySelectorAll) return;
     this.artFit ||= new WeakMap();
+    const arts = [...this.shadowRoot.querySelectorAll('.tile > .tile-art')];
+    if (globalThis.ResizeObserver) {
+      this.artWatch ||= new ResizeObserver(()=>{ cancelAnimationFrame(this.artFrame); this.artFrame = requestAnimationFrame(()=>this.fitArt()); });
+      this.artObserved ||= new Set();
+      const live = new Set(arts.map(a=>a.parentElement).filter(Boolean));
+      for (const old of this.artObserved) if (!live.has(old)) { this.artWatch.unobserve(old); this.artObserved.delete(old); }
+      for (const tile of live) if (!this.artObserved.has(tile)) { this.artWatch.observe(tile); this.artObserved.add(tile); }
+    }
+    if (!arts.length) return;
     const box = rects => rects.reduce((a,c)=>c.width || c.height ? {l:Math.min(a.l,c.left),t:Math.min(a.t,c.top),r:Math.max(a.r,c.right),b:Math.max(a.b,c.bottom)} : a,{l:1e9,t:1e9,r:-1e9,b:-1e9});
-    const range = document.createRange();
-    for (const art of this.shadowRoot.querySelectorAll('.tile > .tile-art')) {
+    const range = document.createRange?.();
+    for (const art of arts) {
       const tile = art.parentElement;
-      // kafelek może zmienić szerokość bez nowego renderu (np. pięć kart w rzędzie po dopasowaniu Domu)
-      if (globalThis.ResizeObserver) { this.artWatch ||= new ResizeObserver(()=>{ cancelAnimationFrame(this.artFrame); this.artFrame = requestAnimationFrame(()=>this.fitArt()); }); this.artWatch.observe(tile); }
-      if (!tile.offsetParent) continue;
+      if (!tile?.offsetParent) continue;
       const key = `${tile.clientWidth}x${tile.clientHeight}|${tile.className}|${tile.textContent}`;
       if (this.artFit.get(art) === key) continue;
       art.removeAttribute('data-fit'); art.style.removeProperty('--art-k');
@@ -3537,7 +4522,7 @@ class AuraDomu extends HTMLElement {
         const r = el.getBoundingClientRect();
         if (!r.width || !r.height || inCtl(el)) continue;
         if (el.matches(ctl) || el.tagName.toLowerCase() === 'svg') { parts.push(r); continue; }
-        if ([...el.childNodes].some(n=>n.nodeType === 3 && n.textContent.trim())) {
+        if (range && [...el.childNodes].some(n=>n.nodeType === 3 && n.textContent.trim())) {
           for (const n of el.childNodes) if (n.nodeType === 3 && n.textContent.trim()) { range.selectNodeContents(n); parts.push(...range.getClientRects()); }
         }
       }
@@ -3592,6 +4577,33 @@ class AuraDomu extends HTMLElement {
     while (level < 2 && parseFloat(getComputedStyle(stage).height) > want + 1) set(want,++level);
   }
   animPref() { try { const v = localStorage.getItem('aura-domu:anim'); return ['on','idle','off'].includes(v) ? v : null; } catch { return null; } }
+  // mała niespodzianka: z wklęśnięcia wyłania się kula, potem konfetti (7 stuknięć w kulę albo 27 listopada)
+  bloom() {
+    const host = this.$('.aura');
+    if (!host || this.$('.bloom')) return;
+    const tints = ['var(--accent)','#f4b860','#e8735a','#7cc4a4','#7aa7e0','#c99ae0','#f6d365'], rnd = (a,b) => a + Math.random() * (b - a);
+    const bits = Array.from({length:56},(_,i)=>`<b style="--c:${tints[i % tints.length]};--x:${rnd(-48,48).toFixed(1)}vw;--y:${rnd(-46,38).toFixed(1)}vh;--r:${Math.round(rnd(-540,540))}deg;--d:${rnd(.85,1.15).toFixed(2)}s"></b>`).join('');
+    const box = document.createElement('div');
+    box.className = 'bloom';
+    box.setAttribute('aria-hidden','true');
+    box.innerHTML = `<i class="bloom-pit"></i><i class="orb bloom-orb"></i>${bits}`;
+    host.append(box);
+    setTimeout(()=>box.remove(),3400);
+  }
+  bloomTap() {
+    const now = Date.now();
+    this.bloomTaps = (this.bloomTaps || []).filter(t=>now - t < 3000).concat(now);
+    if (this.bloomTaps.length < 7) return false;
+    this.bloomTaps = [];
+    this.bloom();
+    return true;
+  }
+  bloomDay() {
+    const d = new Date();
+    if (d.getMonth() !== 10 || d.getDate() !== 27 || this.bloomTimer) return;
+    try { if (localStorage.getItem('aura-domu:bloom') === String(d.getFullYear())) return; localStorage.setItem('aura-domu:bloom',String(d.getFullYear())); } catch { return; }
+    this.bloomTimer = setTimeout(()=>this.bloom(),1500);
+  }
   animMode() { const c = this.config?.idle_animations; return this.animPref() || (c === false ? 'off' : c === 0 ? 'on' : 'idle'); }
   idleDelay() { const c = Number(this.config?.idle_animations); return Number.isFinite(c) && c > 0 ? c * 1000 : 120000; }
   setIdle(still) {
@@ -3644,7 +4656,7 @@ class AuraDomu extends HTMLElement {
       this.kioskMain = document.querySelector('home-assistant')?.shadowRoot?.querySelector('home-assistant-main') || null;
       this.kioskMain?.addEventListener('hass-toggle-menu',this.onKioskMenu,true);
     }
-    if (this.root && this.isConnected) { this.observeTop(); this.fitHome(true); }
+    if (this.root && this.isConnected) { this.observeTop(); this.fitHome(true); this.fitArt(); }
   }
   // wygaszacz: wybór tego urządzenia, potem `screensaver` (sekundy) z YAML; domyślnie wyłączony
   saverPref() { try { const v = localStorage.getItem('aura-domu:saver'); return v === 'off' || SAVER_TIMES.includes(Number(v)) ? v : null; } catch { return null; } }
@@ -3659,6 +4671,16 @@ class AuraDomu extends HTMLElement {
     try { v = localStorage.getItem('aura-domu:saver-style'); } catch {}
     const norm = s => s === 'aura' ? 'clock' : SAVER_STYLES.includes(s) ? s : null;
     return norm(v) || norm(this.config?.screensaver_style) || 'clock';
+  }
+  saverInfoOn(key) { try { return localStorage.getItem(`aura-domu:saver-${key}`) === 'on'; } catch { return false; } }
+  agendaSession() { return {user:this._hass?.user?.id,connection:this._hass?.connection}; }
+  agendaSessionMatches(session) {
+    return Boolean(session && session.user === this._hass?.user?.id && session.connection === this._hass?.connection);
+  }
+  agendaSourceAvailable(id) {
+    const reg = this._hass?.entities?.[id];
+    return available(this._hass?.states?.[id]) && !reg?.hidden && !reg?.hidden_by && !reg?.disabled_by &&
+      !this.prefs().entities[id]?.hidden;
   }
   armSaver() {
     clearTimeout(this.saverTimer);
@@ -3676,7 +4698,31 @@ class AuraDomu extends HTMLElement {
     if (!on) this.saverKey = null;
     if (el) el.hidden = !on;
     if (on && this.player) this.closePlayer();
-    if (on) { this.drawSaver(); this.saverClock = setInterval(()=>this.drawSaver(),15000); } else this.armSaver();
+    if (on) {
+      if (this.saverStyle() !== 'black' && this._hass?.connected !== false) {
+        if (this.saverInfoOn('calendar')) void this.loadCalendar();
+        if (this.saverInfoOn('bins') && this.tabVisible('bins')) void this.loadBinCalendar();
+      }
+      this.drawSaver();
+      this.saverClock = setInterval(()=>this.drawSaver(),15000);
+    } else this.armSaver();
+  }
+  saverAgenda() {
+    if (this._hass?.connected === false) return '';
+    const showBins = this.saverInfoOn('bins') && this.tabVisible('bins');
+    const bin = showBins ? this.binCollections(false,{load:false,availableOnly:true})[0] : null;
+    const binCalendars = bin ? this.binSource()?.calendars || [] : [];
+    const event = this.saverInfoOn('calendar') && this.agendaSessionMatches(this.calSession) && this.calEventsSorted(false)?.find(({cal})=>
+      this.agendaSourceAvailable(cal.entity) && !binCalendars.includes(cal.entity) &&
+      (!cal.collection || this.agendaSessionMatches(this.binCalSession)));
+    const day = key => {
+      const offset = this.dayDiff(key);
+      return offset === 0 ? T('Dziś') : offset === 1 ? T('Jutro') : cap(this.binDate(key,{weekday:'short',day:'numeric',month:'short'}));
+    };
+    const row = (glyph,when,label) => `<div class="saver-agenda-row">${icon(glyph)}<span>${escapeHTML(`${when} · ${label}`)}</span></div>`;
+    return (event ? row('calendar',event.allDay ? day(event.k) : event.t <= Date.now() ? T('Teraz') : `${day(event.k)} · ${this.time(event.t)}`,
+      this.hideCalendarDetails() ? T('Kalendarz') : String(event.summary || T('Kalendarz'))) : '')
+      + (bin ? row('bin',day(bin.k),this.binWhat(bin.bins)) : '');
   }
   saverShift(now,style) {
     // co minutę płynne przesunięcie przeciw wypalaniu ekranu (OLED / tablet na ścianie)
@@ -3727,6 +4773,8 @@ class AuraDomu extends HTMLElement {
     try { houseVal = this.houseTemp()?.value; } catch {}
     const houseText = houseVal != null && Number.isFinite(Number(houseVal)) ? `${T('W domu')} <b>${escapeHTML(format(houseVal))}°</b>` : '';
     const hint = `<span class="saver-hint">${escapeHTML(T('Stuknij, aby wrócić'))}</span>`;
+    const agenda = this.saverAgenda();
+    const agendaBox = `<div class="saver-agenda"${agenda ? '' : ' hidden'}>${agenda}</div>`;
     const shift = this.saverShift(now,style);
     const setNode = (sel,html,{asText = false,hideEmpty = false} = {}) => {
       const n = el.querySelector?.(sel);
@@ -3739,6 +4787,7 @@ class AuraDomu extends HTMLElement {
         this.saverParts[sel] = html;
       }
     };
+    setNode('.saver-agenda',agenda,{hideEmpty:true});
 
     if (style === 'station') {
       const days = hasW ? this.saverForecastDays() : '';
@@ -3756,7 +4805,7 @@ class AuraDomu extends HTMLElement {
       }
       this.saverParts = {'.saver-st-now':nowWx,'.saver-days':days};
       this.saverKey = key;
-      el.innerHTML = `<div class="saver-box saver-station" style="transform:${shift.box}"><div class="saver-st-top"><div><span class="saver-date">${escapeHTML(date)}</span><time class="saver-time">${escapeHTML(time)}</time></div><div class="saver-st-now"${nowWx ? '' : ' hidden'}>${nowWx}</div></div>${days ? `<div class="saver-rule"></div><div class="saver-days">${days}</div>` : ''}</div>${hint}`;
+      el.innerHTML = `<div class="saver-box saver-station" style="transform:${shift.box}"><div class="saver-st-top"><div><span class="saver-date">${escapeHTML(date)}</span><time class="saver-time">${escapeHTML(time)}</time></div><div class="saver-st-now"${nowWx ? '' : ' hidden'}>${nowWx}</div></div>${days ? `<div class="saver-rule"></div><div class="saver-days">${days}</div>` : ''}${agendaBox}</div>${hint}`;
       return;
     }
 
@@ -3776,7 +4825,7 @@ class AuraDomu extends HTMLElement {
       }
       this.saverParts = {'.saver-hz-right':right};
       this.saverKey = key;
-      el.innerHTML = `<div class="saver-box saver-hz-top" style="transform:${shift.box}"><div><time class="saver-time">${escapeHTML(time)}</time><span class="saver-date">${escapeHTML(date)}</span></div><div class="saver-hz-right"${right ? '' : ' hidden'}>${right}</div></div><div class="saver-hz-art" style="transform:${shift.art}" aria-hidden="true">${weatherScene(cond,night,tempC)}</div>${hint}`;
+      el.innerHTML = `<div class="saver-box saver-hz-top" style="transform:${shift.box}"><div><time class="saver-time">${escapeHTML(time)}</time><span class="saver-date">${escapeHTML(date)}</span>${agendaBox}</div><div class="saver-hz-right"${right ? '' : ' hidden'}>${right}</div></div><div class="saver-hz-art" style="transform:${shift.art}" aria-hidden="true">${weatherScene(cond,night,tempC)}</div>${hint}`;
       return;
     }
 
@@ -3797,7 +4846,7 @@ class AuraDomu extends HTMLElement {
       }
       this.saverParts = {'.saver-time':colonTime,'.saver-oled-meta':parts};
       this.saverKey = key;
-      el.innerHTML = `<div class="saver-box saver-oled" style="transform:${shift.box}"><time class="saver-time">${colonTime}</time><div class="saver-oled-rule"></div><div class="saver-oled-meta">${parts}</div></div>${hint}`;
+      el.innerHTML = `<div class="saver-box saver-oled" style="transform:${shift.box}"><time class="saver-time">${colonTime}</time><div class="saver-oled-rule"></div><div class="saver-oled-meta">${parts}</div>${agendaBox}</div>${hint}`;
       return;
     }
 
@@ -3819,7 +4868,7 @@ class AuraDomu extends HTMLElement {
     }
     this.saverParts = {'.saver-meta':meta};
     this.saverKey = key;
-    el.innerHTML = `<div class="saver-box saver-aura" style="transform:${shift.box}"><div class="saver-aura-copy"><span class="saver-date saver-date-line">${escapeHTML(date)}</span><time class="saver-time">${escapeHTML(time)}</time><div class="saver-meta"${meta ? '' : ' hidden'}>${meta}</div><div class="saver-status"${status ? '' : ' hidden'}>${escapeHTML(status)}</div></div><div class="saver-aura-orb" aria-hidden="true"><svg class="saver-orbit" viewBox="0 0 240 240" fill="none" stroke="currentColor" stroke-width=".65"><circle cx="120" cy="120" r="76" opacity=".55"/><circle cx="120" cy="120" r="94" stroke-dasharray="3 5" opacity=".68" class="s-ring"/><ellipse cx="120" cy="120" rx="104" ry="48" transform="rotate(-28 120 120)" opacity=".5"/><circle cx="120" cy="44" r="3.4" fill="var(--hot)" stroke="none" class="s-pt"/><circle cx="120" cy="214" r="2.4" fill="var(--aqua)" stroke="none" class="s-pt rev"/></svg><div class="saver-orb"></div></div></div>${hint}`;
+    el.innerHTML = `<div class="saver-box saver-aura" style="transform:${shift.box}"><div class="saver-aura-copy"><span class="saver-date saver-date-line">${escapeHTML(date)}</span><time class="saver-time">${escapeHTML(time)}</time><div class="saver-meta"${meta ? '' : ' hidden'}>${meta}</div><div class="saver-status"${status ? '' : ' hidden'}>${escapeHTML(status)}</div>${agendaBox}</div><div class="saver-aura-orb" aria-hidden="true"><svg class="saver-orbit" viewBox="0 0 240 240" fill="none" stroke="currentColor" stroke-width=".65"><circle cx="120" cy="120" r="76" opacity=".55"/><circle cx="120" cy="120" r="94" stroke-dasharray="3 5" opacity=".68" class="s-ring"/><ellipse cx="120" cy="120" rx="104" ry="48" transform="rotate(-28 120 120)" opacity=".5"/><circle cx="120" cy="44" r="3.4" fill="var(--hot)" stroke="none" class="s-pt"/><circle cx="120" cy="214" r="2.4" fill="var(--aqua)" stroke="none" class="s-pt rev"/></svg><div class="saver-orb"></div></div></div>${hint}`;
   }
 
   queue() {
@@ -3845,9 +4894,9 @@ class AuraDomu extends HTMLElement {
         </svg><div class="orb-contact" aria-hidden="true"></div><div class="scene" aria-hidden="true">${signalScenes}</div><button class="orb" data-act="orb" aria-label="${T('Pokaż zdarzenie lub stan domu')}" aria-pressed="false"></button><span class="orb-caption"></span></div>
         <div class="stage-foot"><span id="stage-weather" class="weather"></span><button data-act="power" class="quiet" hidden>${T('Pobór prądu')}</button><button data-act="close-event" class="quiet" hidden>${T('Zamknij podgląd')}</button></div><button class="close-x" data-act="close-event" aria-label="${T('Zamknij podgląd zdarzenia')}">×</button><span class="signal-progress" aria-hidden="true" hidden></span></div>
         <div class="presets" id="presets" role="group" aria-label="${T('Sceny')}" hidden></div>
-        <section class="section" id="notices" aria-labelledby="notices-heading" hidden><div class="section-head"><h2 id="notices-heading">${T('Komunikaty')}</h2></div><div class="notice-list" aria-live="polite"></div></section>
+        <section class="section" id="notices" aria-labelledby="notices-heading" hidden><div class="section-head"><h2 id="notices-heading">${T('Komunikaty')}</h2><span class="notice-clear-slot"></span></div><div class="notice-list" aria-live="polite"></div></section>
         <section class="section" aria-labelledby="now-heading"><div class="section-head"><h2 id="now-heading">${T('Teraz')}</h2><button class="mini cog" data-act="tab-edit" data-val="home" aria-pressed="false" aria-label="${escapeHTML(T('Dostosuj'))}" title="${escapeHTML(T('Dostosuj'))}">${icon('settings')}</button></div><div id="home-edit"></div><div class="overview"></div></section>
-        <section class="section"><div class="section-head"><h2>${T('Pokoje')}</h2><button class="quiet" data-go="rooms">${T('Wszystkie pokoje')}</button></div><div class="rooms" id="home-rooms"></div></section>
+        <section class="section" id="home-rooms-sec"></section>
         <section class="section" id="activity" hidden><div class="section-head"><h2>${T('Ostatnie zdarzenia')}</h2></div><div class="activity"></div></section>
       </section>
       <section id="rooms" class="inner" hidden data-hero-size="${this.pageHeroSize('rooms')}">${this.pageHeroHeading('rooms','Pokoje')}${pageScene('rooms')}<div id="rooms-head"></div><div id="all-rooms"></div></section>
@@ -3878,7 +4927,7 @@ class AuraDomu extends HTMLElement {
     this.saverKey = null;
     if (this.saverOn) { this.saverOn = false; clearInterval(this.saverClock); this.armSaver(); }
     // Enter w polu kreatora drużyn: jak „Dalej”, bez wysyłania formularza (to przeładowałoby stronę)
-    this.root.addEventListener('submit', ev => { if (ev.target.closest?.('.todo-form')) { ev.preventDefault(); const inp = this.$('.todo-new'), v = String(inp?.value || '').trim().slice(0,200); if (v) { inp.value = ''; void this.todoDo('add_item',{item:v}); } return; } if (ev.target.closest?.('.tab-name-form')) { ev.preventDefault(); (this.$('[data-act=ed-tabname]') || this.$('[data-act=ed-owntab-save]'))?.click(); return; } if (!ev.target.closest?.('.tt-form')) return; ev.preventDefault(); this.$('[data-act=tt-next]')?.click(); });
+    this.root.addEventListener('submit', ev => { if (ev.target.matches?.('.special-form') && this.editing?.type === 'special') { ev.preventDefault(); this.editorAction('ed-special-save'); return; } if (ev.target.closest?.('.pin-form')) { ev.preventDefault(); void this.alarmSend(); return; } if (ev.target.closest?.('.todo-form')) { ev.preventDefault(); const inp = this.$('.todo-new'), v = String(inp?.value || '').trim().slice(0,200); if (v) { inp.value = ''; void this.todoDo('add_item',{item:v}); } return; } if (ev.target.closest?.('.tab-name-form')) { ev.preventDefault(); (this.$('[data-act=ed-tabname]') || this.$('[data-act=ed-owntab-save]') || this.$('[data-act=ed-ownsep-save]'))?.click(); return; } if (!ev.target.closest?.('.tt-form')) return; ev.preventDefault(); this.$('[data-act=tt-next]')?.click(); });
     // górny pasek na komputerze: kółko myszy przewija zakładki w poziomie, strzałki pokazują się, gdy coś jest schowane
     // nasłuch na całej karcie (pasek bywa budowany od nowa po zmianie zakładek)
     this.root.addEventListener('wheel', ev => {
@@ -3895,21 +4944,50 @@ class AuraDomu extends HTMLElement {
     });
     this.root.addEventListener('scroll', ev => { if (ev.target?.classList?.contains('nav')) this.navEdges(); }, {capture:true,passive:true});
     this.root.addEventListener('focusout', ev => {
+      if (this.peakSettingsPending && ev.target.matches?.('[data-peak-field]')) this.queue();
       if (!this.navOpen) return;
       const nav = this.$('.nav');
       if (nav?.contains(ev.target) && !nav.contains(ev.relatedTarget)) { this.navOpen = false; this.queue(); }
     });
+    this.root.addEventListener('keydown', ev => {
+      if (ev.repeat && ['Enter',' '].includes(ev.key) && ev.target.matches?.('[data-act="sec-action-run"]')) ev.preventDefault();
+    });
     this.root.addEventListener('keydown', ev => { if (ev.key === 'Escape' && this.navOpen) { this.navOpen = false; this.queue(); requestAnimationFrame(()=>this.$('.nav-more')?.focus({preventScroll:true})); } });
-    this.root.addEventListener('input', ev => { if (ev.target.matches('.own-icon-search')) { this.filterOwnIcons(); return; } if (ev.target.matches('.cover-pos')) ev.target.style.setProperty('--pos',ev.target.value); if (ev.target.matches('.dev-search')) { this.devQuery = ev.target.value; this.renderDevList(); } else if (ev.target.matches('.set-search')) { this.setQuery = ev.target.value; this.applySettingsSearch(); }
+    this.root.addEventListener('input', ev => {
+      if (this.editing?.type === 'special' && ev.target.closest('.special-form')) {
+        const {name,value} = ev.target, draft = this.editing.draft;
+        if (Object.hasOwn(draft,name) && typeof draft[name] === 'string') draft[name] = value;
+        return;
+      }
+      if (ev.target.matches('.own-icon-search')) { this.filterOwnIcons(); return; } if (ev.target.matches('.cover-pos')) ev.target.style.setProperty('--pos',ev.target.value); if (ev.target.matches('.dev-search')) { this.devQuery = ev.target.value; this.renderDevList(); } else if (ev.target.matches('.set-search')) { this.setQuery = ev.target.value; this.applySettingsSearch(); }
+      if (ev.target.matches('.virtual-fields input') && this.editing?.type === 'virtual-device') {
+        this.captureVirtualDraft();
+        this.renderVirtualPreview();
+      }
       // okno wyboru: filtr po nazwie i id encji (bez przebudowy listy, zaznaczenia zostają)
       if (ev.target.matches('.pick-search')) { const q = fold(ev.target.value); for (const b of ev.target.parentNode?.querySelectorAll?.('.pick-opt') || []) b.hidden = Boolean(q) && !fold(`${b.textContent} ${b.dataset.val}`).includes(q); } });
+    this.root.addEventListener('click', ev => {
+      const sum = ev.target.closest?.('summary.settings-sum'), fold = sum?.parentElement;
+      this.foldClick = fold && !fold.open ? fold.dataset.fold : null;
+      // zamykanie: kafelki chowają się w wklęsłe kółko, dopiero potem sekcja się zwija
+      if (fold?.open && !this.setQuery && this.playFoldLeave(fold)) ev.preventDefault();
+    }, true);
+    this.root.addEventListener('toggle', ev => {
+      const fold = ev.target;
+      if (!fold?.matches?.('details.settings-fold') || this.setQuery) return;
+      const set = this.setOpen || (this.setOpen = new Set());
+      if (fold.open) set.add(fold.dataset.fold); else set.delete(fold.dataset.fold);
+      if (fold.open && this.foldClick === fold.dataset.fold) this.playFoldEnter(fold);
+      this.foldClick = null;
+    }, true);
     this.root.addEventListener('keydown', ev => {
       if (!ev.target.matches?.('.set-search')) return;
       if (ev.key === 'Escape' && ev.target.value) { ev.preventDefault(); ev.stopPropagation(); ev.target.value = ''; this.setQuery = ''; this.applySettingsSearch(); }
       // Enter: zur ersten passenden Kachel
       if (ev.key === 'Enter') { ev.preventDefault(); this.$('#settings-body article.tile:not(.search-miss)')?.scrollIntoView({block:'start',behavior:'smooth'}); }
     });
-    this.$('.aura-dialog').addEventListener('close', () => { if (this.editing?.type === 'teamtracker') this.ttAbort(); this.editing = null; delete this.signatures['.aura-dialog']; this.closePicker(); });
+    this.$('.aura-dialog').addEventListener('close', () => { if (this.editing?.type === 'teamtracker') this.ttAbort(); this.padCode = ''; if (this.padKeys) window.removeEventListener('keydown',this.padKeys); this.editing = null; delete this.signatures['.aura-dialog']; this.closePicker(); });
+    this.$('.aura-dialog').addEventListener('cancel',ev=>{ if (this.editing?.saving) ev.preventDefault(); });
     this.picking = null;
     const pick = this.$('.pick-dialog');
     // po zamknięciu fokus wraca na przycisk, który otworzył okienko (nie każda przeglądarka robi to po dotknięciu)
@@ -3950,6 +5028,7 @@ class AuraDomu extends HTMLElement {
       if (ev.target.matches('.hp-time') && /^\d\d:\d\d/.test(ev.target.value)) { const o = this.hpTarget(ev.target.dataset.room || ''); if (o) o[ev.target.dataset.k] = ev.target.value.slice(0,5); return; }
       if (ev.target.matches('.ed-name')) { const v = ev.target.value.trim(); this.editEntity(ev.target.dataset.id,o=>{ if (v) o.name = v; else delete o.name; }); return; }
       if (ev.target.matches('.prefs-file-in')) { void this.readPrefsFile(ev.target); return; }
+      if (ev.target.matches('[data-peak-field]')) { this.savePeakField(ev.target); return; }
       if (ev.target.matches('.bin-kind-name')) { this.setBinKind(ev.target.dataset.key,'name',ev.target.value.trim().slice(0,40)); return; }
       if (this.editMode && this.ui.page === 'room') return;
       if (ev.target.matches('.dim')) void this.dim(ev.target.dataset.id,Number(ev.target.value));
@@ -3993,7 +5072,7 @@ class AuraDomu extends HTMLElement {
     const head = this.headerOffset();
     this.root.style.setProperty('--aura-top',`${head / (this.zoomNow || 1)}px`);
     // kiosk-mode i podobne dodatki chowają pasek HA chwilę po wczytaniu — mierzymy jeszcze raz po 1,5 i 5 s
-    if (!this.topRecheck) { this.topRecheck = [1500,5000].map(ms=>setTimeout(()=>{ if (this.isConnected) { this.observeTop(); this.fitHome(true); } },ms)); }
+    if (!this.topRecheck) { this.topRecheck = [1500,5000].map(ms=>setTimeout(()=>{ if (this.isConnected) { this.observeTop(); this.fitHome(true); this.fitArt(); } },ms)); }
     this.topObserver = new IntersectionObserver(([e])=>{ this.root?.toggleAttribute('data-stuck',!e.isIntersecting && e.boundingClientRect.top < head + 1); },{rootMargin:`-${head}px 0px 0px 0px`,threshold:0});
     this.topObserver.observe(mark);
   }
@@ -4011,8 +5090,11 @@ class AuraDomu extends HTMLElement {
     const x = clamp((event.clientX-left)/width), y = clamp((event.clientY-top)/height);
     tile.style.setProperty('--light-x',`${Math.round(x*100)}%`);
     tile.style.setProperty('--light-y',`${Math.round(y*100)}%`);
-    tile.style.setProperty('--tilt-x',`${(2-y*4).toFixed(1)}deg`);
-    tile.style.setProperty('--tilt-y',`${(x*4-2).toFixed(1)}deg`);
+    // Ustawienia: bez przechyłu (wysokie kafelki uciekały spod myszy); duże kafelki przechylają się słabiej
+    if (tile.closest('#settings')) return;
+    const k = Math.min(1,240 / Math.max(width,height));
+    tile.style.setProperty('--tilt-x',`${((2-y*4) * k).toFixed(1)}deg`);
+    tile.style.setProperty('--tilt-y',`${((x*4-2) * k).toFixed(1)}deg`);
   }
 
   resetTileLight() {
@@ -4020,6 +5102,19 @@ class AuraDomu extends HTMLElement {
     for (const name of ['--light-x','--light-y','--tilt-x','--tilt-y']) this.litTile.style.removeProperty(name);
     this.litTile = null;
     this.litBounds = null;
+  }
+
+  captureScrollPositions() {
+    const scrollBoxes = [];
+    if (typeof document !== 'undefined') {
+      if (document.scrollingElement) scrollBoxes.push([document.scrollingElement,document.scrollingElement.scrollTop]);
+      for (let el = this; el; el = el.parentElement || el.getRootNode?.()?.host) if (el !== document.scrollingElement && el.scrollHeight > el.clientHeight) scrollBoxes.push([el,el.scrollTop]);
+    }
+    return scrollBoxes;
+  }
+
+  restoreScrollPositions(scrollBoxes) {
+    for (const [el,top] of scrollBoxes) if (Math.abs(el.scrollTop - top) > 1) el.scrollTop = top;
   }
 
   setHTML(selector, value) {
@@ -4033,11 +5128,7 @@ class AuraDomu extends HTMLElement {
     if (this.holdsPress(container)) { this.heldBack = true; return; }
     const inside = focus && container.contains(focus), key = inside && focus.dataset.id;
     const act = inside && !key && focus.dataset.act, val = act && focus.dataset.val;
-    const scrollBoxes = [];
-    if (typeof document !== 'undefined') {
-      if (document.scrollingElement) scrollBoxes.push([document.scrollingElement,document.scrollingElement.scrollTop]);
-      for (let el = this; el; el = el.parentElement || el.getRootNode?.()?.host) if (el !== document.scrollingElement && el.scrollHeight > el.clientHeight) scrollBoxes.push([el,el.scrollTop]);
-    }
+    const scrollBoxes = this.captureScrollPositions();
     if (this.litTile && container.contains(this.litTile)) this.resetTileLight();
     this.signatures[selector] = value;
     container.innerHTML = value;
@@ -4046,7 +5137,7 @@ class AuraDomu extends HTMLElement {
     else if (act) restored = [...container.querySelectorAll('[data-act]')].find(el => el.dataset.act === act && el.dataset.val === val && el.dataset.mode === focus.dataset.mode && el.dataset.tab === focus.dataset.tab);
     if (restored?.disabled && typeof act === 'string' && act.startsWith('tab-tile-')) restored = restored.closest('.tile-edit-bar')?.querySelector('button:not([disabled])') || null;
     restored?.focus?.({preventScroll:true});
-    for (const [el,top] of scrollBoxes) if (Math.abs(el.scrollTop - top) > 1) el.scrollTop = top;
+    this.restoreScrollPositions(scrollBoxes);
   }
 
   // the button under a finger or mouse button must stay the same element until release, otherwise pointerdown and
@@ -4072,6 +5163,13 @@ class AuraDomu extends HTMLElement {
     this.applyKiosk();
     const now = new Date();
     const timeZone = this._hass?.config?.time_zone;
+    if (this.ui.page === 'energy') {
+      const node = this.$('.peak-left');
+      if (node) {
+        const left = this.peakLeft(this.peakConfig(),now.getTime());
+        if (node.textContent !== left) node.textContent = left;
+      }
+    }
     this.$('.clock').textContent = new Intl.DateTimeFormat(loc(),{hour:'2-digit',minute:'2-digit',hour12:this.hour12() ?? false,timeZone}).format(now);
     if (!this.ui.event) this.$('.date').textContent = new Intl.DateTimeFormat(loc(),{weekday:'long',day:'numeric',month:'long',timeZone}).format(now);
   }
@@ -4171,7 +5269,21 @@ class AuraDomu extends HTMLElement {
     // puste obszary HA wchodzą jako pokoje dopiero wtedy, gdy ktoś przeniósł do nich urządzenie
     const target = new Set(Object.values(this.prefs().entities).filter(o=>isObj(o) && o.room != null && !o.hidden).map(o=>String(o.room)));
     const roomsCfg = own ? this.withAutoSockets(this.config.rooms,areas) : [...this.auto.rooms,...this.auto.spare.filter(r=>target.has(String(r.id)))];
-    const allRooms = roomsCfg.length ? this.sortRooms(this.applyRoomPrefs(roomsCfg.filter(r=>r && r.id && !r.link && !r.hidden),byId)) : null;
+    const editedRooms = roomsCfg.length ? this.applyRoomPrefs(roomsCfg.filter(r=>r && r.id && !r.link && !r.hidden),byId) : [];
+    if (!own && this.virtualStorageKey === this.virtualDashboardKey() && this.virtualDefinitions) {
+      const byRoom = new Map(editedRooms.map(room=>[String(room.id),room]));
+      const spare = new Map(this.auto.spare.map(room=>[String(room.id),room]));
+      for (const [virtualId,device] of Object.entries(this.virtualDefinitions)) {
+        let room = byRoom.get(device.room);
+        if (!room && spare.has(device.room)) {
+          room = {...spare.get(device.room),[VIRTUAL_DEVICE]:true};
+          editedRooms.push(room);
+          byRoom.set(device.room,room);
+        }
+        if (room) room.devices = [...(room.devices || []),{...device,[VIRTUAL_DEVICE]:virtualId}];
+      }
+    }
+    const allRooms = roomsCfg.length || editedRooms.length ? this.sortRooms(editedRooms) : null;
     this.allRooms = allRooms || [];
     const configured = allRooms ? allRooms.filter(r=>!this.roomOff(r)) : null;
     let rooms;
@@ -4185,7 +5297,7 @@ class AuraDomu extends HTMLElement {
         for (const item of listOf(cfg.lights)) add(item.entity);
         for (const id of room.lightIds) this.lightIds.add(id);
         for (const key of ['sockets','climate','media','sensors','cameras','covers']) for (const item of listOf(cfg[key])) add(item.entity);
-        for (const device of cfg.devices || []) for (const [key,value] of Object.entries(device)) {
+        for (const device of (cfg.devices || []).filter(device=>!device[VIRTUAL_DEVICE])) for (const [key,value] of Object.entries(device)) {
           if (key === 'switches') listOf(value).forEach(item=>add(item.entity));
           else if (key === 'problems') listOf(value).forEach(item=>add(item.entity));
           else if (!deviceSkip.has(key)) add(value);
@@ -4319,6 +5431,19 @@ class AuraDomu extends HTMLElement {
   calendarOptions(rows) { return this.pickerList(rows); }
   // {title, value, options:[[wartość, nazwa]]}; nazwy kodujemy dopiero przy wyświetlaniu
   pickOptions(kind,id) {
+    if (kind === 'special') {
+      const ed = this.editing;
+      return ed?.type === 'special' && ed.account === this.localKey() && this.tabEdit === ed.tab && this.ui.page === ed.tab
+        ? this.specialPickerOptions(ed.kind,id,ed.draft) : null;
+    }
+    if (kind === 'virtual-device') return this.virtualPickOptions(id);
+    if (kind === 'person-device') {
+      const p = this.personCards().find(p=>p.row.id === id);
+      if (!p?.devicePicker) return null;
+      const labels = p.devices.map(d=>this.personDeviceLabel(d));
+      return {title:T('Preferowane urządzenie'),value:p.selectedDevice?.id || '',clearCurrent:Boolean(p.savedDevice && !p.selectedDevice),
+        options:[['',T('Automatycznie')],...p.devices.map((d,i)=>[d.id,labels.indexOf(labels[i]) === labels.lastIndexOf(labels[i]) ? labels[i] : `${labels[i]} · ${d.tracker}`])]};
+    }
     // program AGD: lista z encji select (np. Home Connect), nazwy przetłumaczone przez Home Assistant
     if (kind === 'program') {
       const sel = this.row(id), list = sel && available(sel) && Array.isArray(sel.attrs.options) ? sel.attrs.options.map(String) : [];
@@ -4326,12 +5451,33 @@ class AuraDomu extends HTMLElement {
       return {title:T('Program'),value:list.includes(sel.state) ? sel.state : '',options:[...(list.includes(sel.state) ? [] : [['',T('Wybierz program')]]),...list.map(o=>[o,this.programLabel(sel,o)])]};
     }
     if (kind === 'lang') return {title:T('Język'),value:this.langPref(),options:[['auto',T('Jak w Home Assistant')],...langCodes().map(k=>[k,langName(k)])]};
+    if (kind === 'player_choice') {
+      const player = this.player, row = player && this.playerRow(player.id);
+      if (!row) return null;
+      const choice = this.playerChoices(row).find(choice=>choice.cmd === id);
+      if (!choice) return null;
+      return {...choice,title:T(choice.title),search:choice.options.length > 10,back:`.media-player [data-val="${CSS.escape(id)}"]`,
+        apply:value=>this.choosePlayerOption(player,id,value)};
+    }
     if (kind === 'media') {
       const row = this.row(id);
       if (row?.domain !== 'media_player') return null;
       const m = this.mediaInfo(row), own = this.prefs().entities[id];
       return {title:T('Rodzaj urządzenia'),value:isObj(own) && own.hidden === true ? 'hide' : m.manual ? m.type : '',
         options:[['',`${T('Automatycznie')} (${T(MEDIA_LABEL[m.auto])})`],...MEDIA_KINDS.map(k=>[k,T(MEDIA_LABEL[k])]),['hide',T('Schowaj w Aura domu')]]};
+    }
+    if (kind === 'media_audio') {
+      const row = this.playerRow(id);
+      if (!row || this.mediaInfo(row).type !== 'tv') return null;
+      const value = this.prefs().entities[id]?.media_audio || '', choices = this.playerAudioOptions(row);
+      const options = [['',T('Automatycznie')],[row.id,this.labelFor(row)],...this.pickerList(choices,r=>r.roomName)];
+      if (value && !options.some(([id])=>id === value)) options.push([value,value]);
+      return {title:T('Zewnętrzny głośnik'),value,options,search:true,back:`.media-open[data-id="${CSS.escape(id)}"]`};
+    }
+    if (kind === 'chip') {
+      const taken = new Set([id,...(this.prefs().entities[id]?.chips || []).map(c=>c.e)]);
+      const rows = this.getModel().rows.filter(r=>!taken.has(r.id)).sort((a,b)=>collator.compare(this.labelFor(a),this.labelFor(b))).slice(0,1500);
+      return {title:T('Dodaj chip'),value:'',search:true,options:this.pickerList(rows,r=>[available(r) ? this.stateText(r) : '',r.id].filter(Boolean).join(' · '))};
     }
     if (kind === 'devicon') {
       const own = this.prefs().entities[id]?.icon;
@@ -4366,9 +5512,13 @@ class AuraDomu extends HTMLElement {
         return id === 'calendars' ? multi('Kalendarze',options) : multi('Kalendarze koszy',options,10);
       }
       if (id === 'notice_entities') return multi('Własne komunikaty',this.pickerList(ents(r=>['binary_sensor','input_boolean','switch'].includes(r.domain) || ['sensor','input_text','input_select'].includes(r.domain) && (!Number.isFinite(Number(r.state)) && !r.attrs.device_class || NOTICE_ATTRS.some(k=>Array.isArray(r.attrs[k])))),r=>[r.roomName && this.displayText(r.roomName),this.stateText(r)].filter(Boolean).join(' · ')));
+      if (id === 'stop_devices') return multi('Urządzenia, które mają stale pracować',this.pickerList(ents(r=>r.domain === 'sensor' && (r.attrs.device_class === 'power' || Object.hasOwn(POWER_UNIT,fold(r.attrs.unit_of_measurement || ''))))
+        ,r=>[r.roomName && this.displayText(r.roomName),available(r) ? fmtW(this.watts(r.id)) : T('Brak odczytu')].filter(Boolean).join(' · ')));
       if (id === 'todo_lists') return multi('Listy zakupów',this.pickerList(ents(r=>r.domain === 'todo')),10);
       if (id === 'quick') return multi('Szybkie akcje',this.pickerList(ents(r=>QUICK_DOMAINS.includes(r.domain) && !this.readOnly(r.id)),r=>this.displayText(r.roomName)),12);
       if (id === 'home_rooms') return multi('Pokoje na Domu',(this.allRooms || []).map(r=>[String(r.id),String(this.displayText(r.name || r.id))]),60);
+      if (id === 'weather_entity') return {title:T('Źródło pogody'),value:U.weather_entity || '',options:[['',T('Automatycznie')],
+        ...this.pickerList(ents(r=>r.domain === 'weather'),r=>available(r) ? this.stateText(r) : T('Brak odczytu'))]};
       if (id === 'outdoor_temp') return {title:T('Temperatura na zewnątrz'),value:U.outdoor_temp || '',options:[['',`${T('Automatycznie')} (${T('z prognozy pogody')})`],
         ...this.pickerList(ents(r=>r.domain === 'sensor' && r.attrs.device_class === 'temperature'),r=>`${available(r) ? format(r.state,r.attrs.unit_of_measurement || '°') : T('Brak odczytu')} · ${this.displayText(r.roomName)}`)]};
       if (id === 'greeting_entity') return {title:T('Powitanie'),value:U.greeting_entity || '',options:[['',`${T('Automatycznie')} (${T('pora dnia i imię')})`],
@@ -4384,6 +5534,19 @@ class AuraDomu extends HTMLElement {
         .sort((a,b)=>collator.compare(this.labelFor(a),this.labelFor(b))).slice(0,200);
       const opts = this.pickerList(rows,r=>available(r) ? money(r) : T('Brak odczytu'));
       return {title:T(COST_SENSORS[id]),value:typeof own === 'string' && opts.some(([v])=>v === own) ? own : '',options:[['',T(id === 'cost_forecast' ? 'Brak' : 'Liczone przez Aurę')],...opts]};
+    }
+    if (kind === 'peak' && Object.hasOwn(PEAK_KEYS,id)) {
+      const own = this.prefs().energy[`peak_${id}`], e = this.config?.energy_page || this.config?.energy;
+      const fallback = id === 'limit_entity' ? this.prefs().energy.peak_limit ?? e?.peak?.limit : e?.peak?.[id];
+      const yaml = peakRef(fallback,id), end = id === 'interval_end';
+      const rows = this.getModel().rows.filter(r=>!r.hidden && peakRef(r.id) && (end ? r.domain === 'sensor' && (r.attrs.device_class === 'timestamp' || Number.isFinite(peakEnd(r))) : peakUnit(r)));
+      const opts = this.pickerList(rows,r=>{
+        if (!end) return fmtW(this.peakW(r.id));
+        const at = peakEnd(r);
+        return Number.isFinite(at) ? this.when(at) : T('Brak odczytu');
+      });
+      if (own && !opts.some(([v])=>v === own)) opts.unshift([own,`${own} · ${T('Brak odczytu')}`]);
+      return {title:T(PEAK_KEYS[id]),back:`[data-pick=peak][data-id=${id}]`,value:own || '',options:[['',yaml ? `YAML: ${this.row(yaml) ? this.labelFor(this.row(yaml)) : yaml}` : T('Brak')],...opts]};
     }
     if (kind === 'price') {
       const own = this.prefs().energy.price_chart, auto = this.priceSource({auto:true});
@@ -4412,11 +5575,22 @@ class AuraDomu extends HTMLElement {
       if (multi) return {title:T(def.label),multi,selected,options:opts};
       return {title:T(def.label),value:'',options:[['',T(opts.length ? 'Wybierz czujnik' : 'Brak pasujących czujników')],...opts]};
     }
+    if (kind === 'security_action') return {title:T('Dodaj akcję'),value:'',search:true,
+      options:this.pickerList(this.securityActionCandidates(),r=>this.displayText(r.roomName))};
+    if (kind === 'security_action_icon' && this.editing?.type === 'securityAction') {
+      return {title:T('Wybierz ikonę'),value:this.editing.icon || '',options:[['',T('Automatycznie')],
+        ...DEVICE_ICONS.map(([g,label])=>[g,T(label)])]};
+    }
     if (kind === 'tab_add' && tabKeyOk(id)) {
       const taken = new Set(this.tabCustom(id).add);
+      if (id === 'climate') for (const key of this.climateFans().keys()) taken.add(key);
       const rows = this.getModel().rows.filter(r=>!r.hidden && !taken.has(r.id))
         .sort((a,b)=>collator.compare(this.labelFor(a),this.labelFor(b))).slice(0,1500);
       const opts = this.pickerList(rows,r=>[r.roomName && r.roomName !== T('Bez pokoju') ? this.displayText(r.roomName) : '',r.id].filter(Boolean).join(' · '));
+      if (SPECIAL_TILE_CREATION_ENABLED && OWN_TABS.includes(id) && this.ui.page === id && this.ownTabs()[id]) {
+        const types = specialTileTypes().filter(def=>def.editor && (!def.editor.available || def.editor.available(this)));
+        opts.unshift(...types.map(def=>['special:' + def.type,def.editor.title]));
+      }
       return {title:T('Dodaj kafelek'),value:'',search:true,options:opts};
     }
     const row = kind === 'room' ? this.row(id) : null;
@@ -4430,12 +5604,18 @@ class AuraDomu extends HTMLElement {
     const p = this.pickOptions(kind,id), dlg = this.$('.pick-dialog');
     if (!p || !dlg || dlg.open) return;
     this.picking = {kind,id,selected:p.multi ? new Set(p.selected) : null};
-    if (dlg.dataset) dlg.dataset.back = kind === 'lang' ? '.lang-pick' : kind === 'media' ? `.media-kind[data-id="${id.replace(/["\\]/g,'')}"]` : kind === 'energy' ? `[data-act=energy-add][data-key=${id}]` : kind === 'price' ? '.price-pick' : kind === 'cost' ? `[data-pick=cost][data-id=${id}]` : kind === 'ui' ? `[data-pick=ui][data-id="${id.replace(/["\\]/g,m=>`\\${m}`)}"]` : kind === 'tab_add' ? `[data-act=tab-add][data-val="${id.replace(/["\\]/g,m=>`\\${m}`)}"]` : kind === 'sockpow' ? '.sockpow-pick' : kind === 'devicon' ? '.devicon-pick' : '.ed-room';
+    if (dlg.dataset) dlg.dataset.back = kind === 'person-device'
+      ? `[data-pick="person-device"][data-id="${CSS.escape(id)}"]`
+      : kind === 'lang' ? '.lang-pick' : kind === 'media' ? `.media-kind[data-id="${id.replace(/["\\]/g,'')}"]` : kind === 'energy' ? `[data-act=energy-add][data-key=${id}]` : kind === 'price' ? '.price-pick' : kind === 'cost' ? `[data-pick=cost][data-id=${id}]` : kind === 'ui' ? `[data-pick=ui][data-id="${id.replace(/["\\]/g,m=>`\\${m}`)}"]` : kind === 'tab_add' ? `[data-act=tab-add][data-val="${id.replace(/["\\]/g,m=>`\\${m}`)}"]` : kind === 'sockpow' ? '.sockpow-pick' : kind === 'devicon' ? '.devicon-pick' : kind === 'chip' ? '.chip-add' : '.ed-room';
+    if (kind === 'security_action') dlg.dataset.back = '[data-pick="security_action"]';
+    if (kind === 'security_action_icon') dlg.dataset.back = '[data-act="ed-sec-action-icon"]';
+    if (p.back && dlg.dataset) dlg.dataset.back = p.back;
     dlg.innerHTML = `<div class="pick-head"><h2 id="pick-title">${escapeHTML(p.title)}</h2><button class="round" data-act="pick-close" aria-label="${escapeHTML(T('Zamknij'))}">×</button></div>
       ${p.search || p.options.length > 12 ? `<input class="ed-input pick-search" type="search" placeholder="${escapeHTML(T('Szukaj urządzenia…'))}" aria-label="${escapeHTML(T('Szukaj urządzenia…'))}">` : ''}<div class="pick-list" role="group" aria-labelledby="pick-title">${p.options.map(([v,name])=>`<button class="pick-opt" data-act="pick-set" data-val="${escapeHTML(v)}" aria-pressed="${p.multi ? p.selected.includes(v) : v === p.value}"><span>${escapeHTML(name)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>`).join('')}</div>${p.multi && kind === 'energy' ? `<p class="note-line pick-note">${T('Wybierz czujnik zbiorczy albo jego składowe, żeby nie liczyć poboru dwa razy.')}</p>` : ''}`;
     // wiele czujników: zaznaczenie zapisuje się od razu, „Zakończ wybór” u góry tylko zamyka okno
     if (p.multi) dlg.querySelector('.pick-head .round')?.insertAdjacentHTML('beforebegin',`<button class="mini" data-act="pick-close">${escapeHTML(T('Zakończ wybór'))}</button>`);
     dlg.showModal();
+    if (kind === 'security_action') dlg.querySelector('.pick-search')?.focus();
     const now = dlg.querySelector('[aria-pressed=true]');
     now?.focus({preventScroll:true});
     now?.scrollIntoView({block:'nearest'});
@@ -4443,7 +5623,7 @@ class AuraDomu extends HTMLElement {
   closePicker() { const dlg = this.$('.pick-dialog'); if (dlg?.open) dlg.close(); this.picking = null; }
   pickerKey(ev) {
     if (!['ArrowDown','ArrowUp','Home','End'].includes(ev.key)) return;
-    const list = [...this.$('.pick-dialog').querySelectorAll('.pick-opt')], i = list.indexOf(this.shadowRoot.activeElement);
+    const list = [...this.$('.pick-dialog').querySelectorAll('.pick-opt:not([hidden])')], i = list.indexOf(this.shadowRoot.activeElement);
     if (!list.length) return;
     ev.preventDefault();
     const next = ev.key === 'Home' ? 0 : ev.key === 'End' ? list.length - 1 : i < 0 ? 0 : (i + (ev.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length;
@@ -4460,7 +5640,7 @@ class AuraDomu extends HTMLElement {
   }
   choosePicked(val,button) {
     const pick = this.picking, p = pick && this.pickOptions(pick.kind,pick.id);
-    if (pick?.selected && p.options.some(([value])=>value === val)) {
+    if (pick?.selected && p?.options.some(([value])=>value === val)) {
       if (pick.selected.has(val)) pick.selected.delete(val);
       else if (pick.selected.size < (p.max ?? ENERGY_KEYS[pick.id]?.max ?? 10)) pick.selected.add(val);
       else this.toast(T(p.save ? 'Najwyżej {n} pozycji.' : 'Najwyżej {n} czujników.',{n:p.max ?? ENERGY_KEYS[pick.id]?.max ?? 10}));
@@ -4473,7 +5653,12 @@ class AuraDomu extends HTMLElement {
     }
     this.closePicker();
     // tylko wartość z aktualnej listy (pokój mógł w międzyczasie zniknąć), a ponowny wybór tego samego nic nie zapisuje
-    if (!p || val === p.value || !p.options.some(([v])=>v === val)) return;
+    if (!p || (val === p.value && !p.clearCurrent) || !p.options.some(([v])=>v === val)) return;
+    if (p.apply) { p.apply(val); return; }
+    if (pick.kind === 'person-device') this.setPrefs(q=>{
+      const key = personDevicePref(pick.id);
+      if (val) q.ui[key] = val; else delete q.ui[key];
+    });
     if (pick.kind === 'lang') {
       this.setLangPref(val);
       // zmiana języka buduje kartę od nowa: fokus wraca na przycisk języka
@@ -4489,15 +5674,32 @@ class AuraDomu extends HTMLElement {
       });
       if (val === 'hide' && this.mediaPins().includes(pick.id)) this.toggleMediaPin(pick.id);
     }
+    if (pick.kind === 'media_audio' && this.playerRow(pick.id) && (!val || val === pick.id || this.playerAudioOptions(this.playerRow(pick.id)).some(r=>r.id === val))) {
+      this.editEntity(pick.id,o=>{ if (val) o.media_audio = val; else delete o.media_audio; });
+    }
     if (pick.kind === 'devicon') this.editEntity(pick.id,o=>{ if (val) o.icon = val; else delete o.icon; });
+    if (pick.kind === 'chip' && val && ENTITY_REF.test(val) && !val.includes('#')) this.editEntity(pick.id,o=>{ const now = Array.isArray(o.chips) ? o.chips.filter(c=>c.e !== val) : []; if (now.length < 3) o.chips = [...now,{e:val}]; });
     if (pick.kind === 'sockpow') this.editEntity(pick.id,o=>{ if (val) o.power = val; else delete o.power; });
     if (pick.kind === 'ui' && /^bin(?:icon|col):/.test(pick.id)) this.setBinKind(pick.id.slice(pick.id.indexOf(':') + 1),pick.id.startsWith('bincol:') ? 'color' : 'icon',val);
     else if (pick.kind === 'ui' && pick.id.startsWith('icon:')) this.setPrefs(q=>{ const m = {...(isObj(q.ui.quick_icons) ? q.ui.quick_icons : {})}, e = pick.id.slice(5); if (val) m[e] = val; else delete m[e]; if (Object.keys(m).length) q.ui.quick_icons = m; else delete q.ui.quick_icons; });
     else if (pick.kind === 'ui') this.setPrefs(q=>{ if (val) q.ui[pick.id] = val; else delete q.ui[pick.id]; });
     if (pick.kind === 'cost') this.setPrefs(p=>{ if (val) p.energy[pick.id] = val; else delete p.energy[pick.id]; });
     if (pick.kind === 'price') this.setPrefs(p=>{ if (val) p.energy.price_chart = val; else delete p.energy.price_chart; });
+    if (pick.kind === 'peak' && Object.hasOwn(PEAK_KEYS,pick.id)) this.setPrefs(p=>{ if (val) p.energy[`peak_${pick.id}`] = val; else delete p.energy[`peak_${pick.id}`]; });
     if (pick.kind === 'energy' && val) this.setPrefs(p=>{ p.energy[pick.id] = [...strList(p.energy[pick.id]).filter(x=>x !== val),val].slice(0,ENERGY_KEYS[pick.id].max); });
+    if (pick.kind === 'tab_add' && val.startsWith('special:')) return this.openSpecialTileEditor(pick.id,null,val.slice(8));
     if (pick.kind === 'tab_add' && val) this.editTabTile(pick.id,'add',val);
+    if (pick.kind === 'security_action' && val) {
+      this.editTabTile('security','action',val);
+      if (this.ui.page === 'settings' && this.tabVisible('security')) {
+        this.secEdit = true;
+        this.navigate('security');
+      }
+    }
+    if (pick.kind === 'security_action_icon' && this.editing?.type === 'securityAction') {
+      this.editing.icon = val;
+      this.renderEditor();
+    }
   }
   /* ---------- multimedia: rodzaj, chowanie, przypinanie na Domu ---------- */
   // {row, type, auto, manual, hidden, autoHide}: rodzaj z modelu i nazwy, potem typ z HA; ręczny wybór (kind) i chowanie z ustawień Aura
@@ -4537,51 +5739,94 @@ class AuraDomu extends HTMLElement {
   }
   mediaVol(row) { const v = Number(row.attrs.volume_level); return row.attrs.volume_level != null && Number.isFinite(v) ? Math.round(v * 100) : null; }
   mediaOn(row) { return available(row) && !['off','standby'].includes(row.state); }
-  mediaCmd(row,cmd) { return this.call(`${row.id}:${cmd}`,'media_player',cmd,{entity_id:row.id},'Odtwarzacz nie przyjął polecenia.'); }
+  mediaWritable(row) {
+    return this._hass?.connected !== false && available(row) && !row.hidden && !this.readOnly(row.id);
+  }
+  mediaStepTarget(row) {
+    if (!this.mediaOn(row) || !this.mediaWritable(row)) return;
+    const audio = this.playerAudio(row);
+    const target = audio === undefined ? row : audio;
+    if (!this.mediaOn(target) || !this.mediaWritable(target)) return;
+    const features = Number(target.attrs.supported_features) || 0;
+    if (features & MF.vstep || features & MF.volume && this.mediaVol(target) != null) return target;
+  }
+  mediaCmd(id,cmd) {
+    const row = this.row(id), key = `${id}:${cmd}`;
+    if (!this.mediaWritable(row)) return;
+    if (this.pending.has(key)) return;
+    const target = cmd === 'volume_up' || cmd === 'volume_down' ? this.mediaStepTarget(row) : row;
+    if (target) return this.call(key,'media_player',cmd,{entity_id:target.id},'Odtwarzacz nie przyjął polecenia.');
+  }
+  mediaPlayback(row) {
+    const features = Number(row.attrs.supported_features) || 0;
+    const playing = row.state === 'playing';
+    if (!(features & (playing ? MF.pause : MF.play))) return '';
+    if ((features & (MF.pause | MF.play)) === (MF.pause | MF.play)) return 'media_play_pause';
+    return playing ? 'media_pause' : 'media_play';
+  }
   // stuknięcie przycisku na Domu: jedna akcja (gra → pauza, pauza/bezczynny → graj, wyłączony → włącz)
   mediaQuick(id) {
     const row = this.row(id), sf = Number(row?.attrs.supported_features) || 0;
-    if (!available(row) || row.hidden) return;
-    if (!this.mediaOn(row)) { if (sf & MF.on) void this.mediaCmd(row,'turn_on'); return; }
-    if (sf & (MF.pause | MF.play)) void this.mediaCmd(row,'media_play_pause');
+    if (!this.mediaWritable(row)) return;
+    const cmd = this.mediaOn(row) ? this.mediaPlayback(row) : sf & MF.on ? 'turn_on' : '';
+    if (cmd) void this.mediaCmd(row.id,cmd);
   }
   mediaOptions(row) {
-    const sf = Number(row?.attrs.supported_features) || 0, has = bit=>(sf & bit) > 0, open = {key:'open',cap:T('Multimedia'),glyph:'arrow',run:()=>{ this.closeRing(); this.navigate('media'); }};
+    const sf = Number(row?.attrs.supported_features) || 0, has = bit=>(sf & bit) > 0, open = {key:'open',cap:T('Multimedia'),glyph:'arrow',run:()=>{ this.closeRing(); this.openPlayer(row.id); }};
     if (!available(row)) return [];
-    if (!this.mediaOn(row)) return [...(has(MF.on) ? [{key:'on',cap:T('Włącz'),glyph:'power',run:()=>this.mediaCmd(row,'turn_on')}] : []),open];
-    const playing = row.state === 'playing', list = [];
-    if (has(MF.pause) || has(MF.play)) list.push({key:'pp',cap:T(playing ? 'Wstrzymaj' : 'Graj'),glyph:playing ? 'pause' : 'play',run:()=>this.mediaCmd(row,'media_play_pause')});
-    if (has(MF.volume) || has(MF.vstep)) list.push({key:'vd',cap:T('Ciszej'),glyph:'minus',run:()=>this.mediaCmd(row,'volume_down')},{key:'vu',cap:T('Głośniej'),glyph:'plus',run:()=>this.mediaCmd(row,'volume_up')});
-    if (has(MF.next)) list.push({key:'nx',cap:T('Następny'),glyph:'next',run:()=>this.mediaCmd(row,'media_next_track')});
-    if (has(MF.prev)) list.push({key:'pv',cap:T('Poprzedni'),glyph:'prev',run:()=>this.mediaCmd(row,'media_previous_track')});
-    if (has(MF.stop) && !has(MF.next)) list.push({key:'st',cap:T('Stop'),glyph:'stop',run:()=>this.mediaCmd(row,'media_stop')});
-    if (has(MF.off)) list.push({key:'off',cap:T('Wyłącz'),glyph:'power',run:()=>this.mediaCmd(row,'turn_off')});
+    if (!this.mediaWritable(row)) return [open];
+    if (!this.mediaOn(row)) return [...(has(MF.on) ? [{key:'on',cap:T('Włącz'),glyph:'power',run:()=>this.mediaCmd(row.id,'turn_on')}] : []),open];
+    const playing = row.state === 'playing', list = [], playback = this.mediaPlayback(row);
+    if (playback) list.push({key:'pp',cap:T(playing ? 'Wstrzymaj' : 'Graj'),glyph:playing ? 'pause' : 'play',run:()=>this.mediaQuick(row.id)});
+    if (this.mediaStepTarget(row)) list.push({key:'vd',cap:T('Ciszej'),glyph:'minus',run:()=>this.mediaCmd(row.id,'volume_down')},{key:'vu',cap:T('Głośniej'),glyph:'plus',run:()=>this.mediaCmd(row.id,'volume_up')});
+    if (has(MF.next)) list.push({key:'nx',cap:T('Następny'),glyph:'next',run:()=>this.mediaCmd(row.id,'media_next_track')});
+    if (has(MF.prev)) list.push({key:'pv',cap:T('Poprzedni'),glyph:'prev',run:()=>this.mediaCmd(row.id,'media_previous_track')});
+    if (has(MF.stop) && !has(MF.next)) list.push({key:'st',cap:T('Stop'),glyph:'stop',run:()=>this.mediaCmd(row.id,'media_stop')});
+    if (has(MF.off)) list.push({key:'off',cap:T('Wyłącz'),glyph:'power',run:()=>this.mediaCmd(row.id,'turn_off')});
     // „Multimedia” zawsze jest w kole: najwyżej 5 poleceń i przejście do zakładki
     return [...list.slice(0,5),open];
   }
   mediaChips() {
     return this.mediaPins().map(id=>{
       const row = this.row(id), m = this.mediaInfo(row), on = this.mediaOn(row), playing = row.state === 'playing', name = this.labelFor(row);
-      const tap = !available(row) ? '' : !on ? T('Włącz') : T(playing ? 'Wstrzymaj' : 'Graj');
-      return `<button class="state-chip media-chip" data-act="media-quick" data-ring="media" data-id="${escapeHTML(id)}" data-playing="${playing}" aria-haspopup="dialog" aria-label="${escapeHTML(`${name}: ${this.stateText(row)}. ${tap ? `${T('Stuknij')}: ${tap}. ` : ''}${T('Przytrzymaj: menu')}`)}" ${this.pending.has(`${id}:media_play_pause`) ? 'disabled' : ''}>${icon(MEDIA_GLYPH[m.type])}${escapeHTML(name)}<span class="media-chip-state">${icon(playing ? 'pause' : on ? 'play' : 'power')}</span></button>`;
+      const sf = Number(row.attrs.supported_features) || 0;
+      const cmd = !this.mediaWritable(row) ? '' : on ? this.mediaPlayback(row) : sf & MF.on ? 'turn_on' : '';
+      const tap = T(!cmd ? 'Otwórz' : !on ? 'Włącz' : playing ? 'Wstrzymaj' : 'Graj');
+      const chip = `<button class="state-chip media-chip" data-act="${cmd ? 'media-quick' : 'media-open'}" data-ring="media" data-id="${escapeHTML(id)}" data-playing="${playing}" aria-haspopup="dialog" aria-label="${escapeHTML(`${name}: ${this.stateText(row)}. ${T('Stuknij')}: ${tap}. ${T('Przytrzymaj: menu')}`)}" ${cmd && this.pending.has(`${id}:${cmd}`) ? 'disabled' : ''}>${playing ? '' : icon(MEDIA_GLYPH[m.type])+escapeHTML(name)}<span class="media-chip-state">${icon(!cmd ? 'arrow' : playing ? 'pause' : on ? 'play' : 'power')}</span></button>`;
+      if (!playing) return chip;
+      const title = row.attrs.media_title || row.attrs.app_name || name;
+      const picture = safePic(row.attrs.entity_picture);
+      const artwork = picture ? `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${escapeHTML(picture)}">` : icon(MEDIA_GLYPH[m.type]);
+      return `<span class="state-chip media-now"><button class="media-open" data-act="media-open" data-id="${escapeHTML(id)}" ${cmd ? '' : 'data-ring="media" '}aria-haspopup="dialog">
+        ${artwork}<span>${escapeHTML(title)}</span></button>${cmd ? chip : ''}</span>`;
     }).join('');
   }
   mediaCard(m,pins) {
-    const row = m.row, id = escapeHTML(row.id), sf = Number(row.attrs.supported_features) || 0, has = bit=>(sf & bit) > 0, on = this.mediaOn(row), playing = row.state === 'playing', vol = this.mediaVol(row);
-    const b = (cmd,label,glyph) => `<button class="round" data-act="media" data-cmd="${cmd}" data-id="${id}" aria-label="${escapeHTML(T(label))}" ${this.pending.has(`${row.id}:${cmd}`) || !available(row) ? 'disabled' : ''}>${icon(glyph)}</button>`;
+    const row = m.row, id = escapeHTML(row.id), sf = Number(row.attrs.supported_features) || 0, has = bit=>(sf & bit) > 0, on = this.mediaOn(row), playing = row.state === 'playing';
+    const writable = this.mediaWritable(row), audio = this.mediaStepTarget(row), vol = audio ? this.mediaVol(audio) : null;
+    const b = (cmd,label,glyph) => `<button class="round" data-act="media-shortcut" data-cmd="${cmd}" data-id="${id}" aria-label="${escapeHTML(T(label))}" ${this.pending.has(`${row.id}:${cmd}`) || !available(row) ? 'disabled' : ''}>${icon(glyph)}</button>`;
     const pinned = pins.includes(row.id), name = escapeHTML(this.labelFor(row));
-    const controls = on ? `${has(MF.prev) ? b('media_previous_track','Poprzedni','prev') : ''}${has(MF.pause) || has(MF.play) ? b('media_play_pause',playing ? 'Wstrzymaj' : 'Graj',playing ? 'pause' : 'play') : ''}${has(MF.next) ? b('media_next_track','Następny','next') : ''}<span class="media-gap"></span>${has(MF.volume) || has(MF.vstep) ? `${b('volume_down','Ciszej','minus')}${vol != null ? `<span class="media-vol">${vol}%</span>` : ''}${b('volume_up','Głośniej','plus')}` : ''}` : '<span class="media-gap"></span>';
-    const power = has(on ? MF.off : MF.on) ? b(on ? 'turn_off' : 'turn_on',on ? 'Wyłącz' : 'Włącz','power') : '';
-    const title = this.tabEdit === 'media' || m.type === 'tv' ? `<span class="entity-name">${name}</span>`
+    const command = on ? this.mediaPlayback(row) : '';
+    const playback = writable && on ? [
+      has(MF.prev) && b('media_previous_track','Poprzedni','prev'),
+      command && b(command,playing ? 'Wstrzymaj' : 'Graj',playing ? 'pause' : 'play'),
+      has(MF.next) && b('media_next_track','Następny','next')
+    ].filter(Boolean).join('') : '';
+    const volume = audio ?
+      `${b('volume_down','Ciszej','minus')}${vol != null ? `<span class="media-vol">${vol}%</span>` : ''}${b('volume_up','Głośniej','plus')}` : '';
+    const power = writable && has(on ? MF.off : MF.on) ? b(on ? 'turn_off' : 'turn_on',on ? 'Wyłącz' : 'Włącz','power') : '';
+    const controls = `${playback ? `<div class="media-ctl-group">${playback}</div>` : ''}${volume || power ? `<div class="media-ctl-group">${volume}${power}</div>` : ''}`;
+    const pinLabel = escapeHTML(T(pinned ? 'Przypięte' : 'Przypnij do Domu'));
+    const title = this.tabEdit === 'media' ? `<span class="entity-name">${name}</span>`
       : `<button class="entity-name media-open" data-act="media-open" data-id="${id}" aria-haspopup="dialog">${name}${icon('arrow')}</button>`;
     return `<article class="media-card" data-playing="${playing}" data-on="${on}"><div class="media-head"><span class="entity-icon">${icon(MEDIA_GLYPH[m.type])}</span><span class="media-text">${title}<span class="entity-state">${escapeHTML(this.stateText(row))}</span>
       <button class="media-kind" data-act="media-kind" data-id="${id}" aria-haspopup="dialog">${T(m.manual ? 'Wybrano' : 'Wykryto')}: <b>${escapeHTML(T(MEDIA_LABEL[m.type]))}</b></button></span>
-      <button class="mini media-pin" data-act="media-pin" data-id="${id}" aria-pressed="${pinned}" ${!pinned && pins.length >= MEDIA_PINS ? 'disabled' : ''}>${icon('pin')}${T(pinned ? 'Przypięte' : 'Przypnij do Domu')}</button></div>
-      <div class="media-ctl">${controls}${power}</div></article>`;
+      <button class="mini media-pin" data-act="media-pin" data-id="${id}" aria-pressed="${pinned}" aria-label="${pinLabel}" title="${pinLabel}" ${!pinned && pins.length >= MEDIA_PINS ? 'disabled' : ''}>${icon('pin')}</button></div>
+      <div class="media-ctl">${controls}</div></article>`;
   }
   playerRow(id) {
-    if (this.ui.page !== 'media' || this.tabEdit === 'media') return;
-    return this.mediaRows().find(m=>m.row.id === id && !m.hidden && m.type !== 'tv')?.row;
+    if (this.tabEdit && this.tabEdit === this.ui.page) return;
+    return this.mediaRows().find(m=>m.row.id === id && !m.hidden)?.row;
   }
   openPlayer(id) {
     if (this.player || !this.playerRow(id)) return;
@@ -4589,24 +5834,32 @@ class AuraDomu extends HTMLElement {
     dlg.className = 'media-player';
     dlg.setAttribute('aria-labelledby','mp-name');
     this.root.append(dlg);
-    const player = this.player = {id,dlg,locks:[]};
+    const player = this.player = {id,dlg,locks:[],origin:this.shadowRoot.activeElement,originId:id};
     dlg.onclose = () => { if (this.player === player) this.closePlayer(); };
     dlg.addEventListener('error',ev=>{ if (ev.target.tagName === 'IMG') ev.target.remove(); },true);
     dlg.onclick = ev => {
       ev.stopPropagation();
       const cmd = ev.target.closest('button')?.dataset.cmd;
       if (cmd === 'close') this.closePlayer();
-      else if (cmd) void this.playerCommand(id,cmd);
+      else if (cmd === 'player_choice') this.openPicker('player_choice',ev.target.closest('button').dataset.val);
+      else if (cmd === 'configure_audio') {
+        this.closePlayer();
+        this.openPicker('media_audio',player.id);
+      }
+      else if (cmd) void this.playerCommand(player.id,cmd,ev.target.closest('button').dataset.val);
     };
     dlg.oninput = ev => {
       ev.stopPropagation();
+      if (ev.target.type !== 'range') return;
       this.paintPlayerRange(ev.target,ev.target.valueAsNumber);
       player.adjusting = ev.target;
     };
     dlg.onchange = ev => {
       ev.stopPropagation();
       player.adjusting = null;
-      void this.playerCommand(id,ev.target.dataset.cmd,ev.target.valueAsNumber);
+      if (ev.target.type !== 'range') return;
+      const cmd = ev.target.dataset.cmd;
+      if (cmd) void this.playerCommand(player.id,cmd,ev.target.valueAsNumber);
       this.queue();
     };
     dlg.onpointercancel = () => { player.adjusting = null; this.renderPlayer(); };
@@ -4623,13 +5876,38 @@ class AuraDomu extends HTMLElement {
     const p = this.player;
     if (!p) return;
     this.player = null;
+    if (this.picking?.kind === 'player_choice') this.closePicker();
     clearInterval(p.timer);
     for (const [el,overflow] of p.locks) el.style.overflowY = overflow;
     p.dlg.close();
     p.dlg.remove();
-    this.$('.media-open[data-id="'+p.id+'"]')?.focus({preventScroll:true});
+    const origin = p.origin?.isConnected ? p.origin : this.$(':is(.media-open,.media-chip)[data-id="'+(p.originId || p.id)+'"]');
+    origin?.focus({preventScroll:true});
   }
   // Polecenia i ich parametry wynikają z bieżącego stanu, również w chwili kliknięcia.
+  playerChoices(row,actions = this.playerActions(row)) {
+    const a = row.attrs, result = [];
+    const players = this.mediaRows().filter(m=>!m.hidden && (m.row.id === row.id || available(m.row)))
+      .map(m=>[m.row.id,this.labelFor(m.row)]);
+    if (players.length > 1) result.push({cmd:'switch_player',title:'Odtwarzacz',options:players,value:row.id});
+    for (const [field,title] of [['source','Źródło'],['sound_mode','Tryb dźwięku']]) {
+      const cmd = 'select_'+field;
+      if (actions[cmd]) result.push({cmd,title,value:a[field],options:[...new Set(strList(a[field+'_list']))].filter(Boolean).map(value=>[value,value])});
+    }
+    return result;
+  }
+  choosePlayerOption(player,cmd,value) {
+    if (this.player !== player) return;
+    if (cmd === 'switch_player') {
+      if (!available(this.playerRow(value))) return;
+      player.id = value;
+      player.marker = null;
+      player.html = null;
+      this.renderPlayer();
+    } else {
+      void this.playerCommand(player.id,cmd,value);
+    }
+  }
   playerActions(row) {
     const commands = {}, a = row.attrs, sf = Number(a.supported_features) || 0;
     if (this._hass?.connected === false || !available(row) || this.readOnly(row.id)) return commands;
@@ -4642,25 +5920,92 @@ class AuraDomu extends HTMLElement {
     if (sf & MF.next) commands.media_next_track = {};
     if (sf & MF.stop) commands.media_stop = {};
     if (sf & MF.repeat) commands.repeat_set = {repeat:a.repeat === 'all' ? 'one' : a.repeat === 'one' ? 'off' : 'all'};
-    if (sf & MF.mute) commands.volume_mute = {is_volume_muted:!a.is_volume_muted};
-    if (sf & MF.volume && Number.isFinite(a.volume_level)) commands.volume_set = {};
-    else if (sf & MF.vstep) { commands.volume_down = {}; commands.volume_up = {}; }
+    const selected = this.playerAudio(row);
+    const audio = selected === undefined ? row : selected;
+    if (this.mediaOn(audio) && !this.readOnly(audio.id)) {
+      const volumeFeatures = Number(audio.attrs.supported_features) || 0;
+      if (volumeFeatures & MF.mute) commands.volume_mute = {is_volume_muted:!audio.attrs.is_volume_muted};
+      if (volumeFeatures & MF.volume && Number.isFinite(audio.attrs.volume_level)) commands.volume_set = {};
+      else if (volumeFeatures & MF.vstep) { commands.volume_down = {}; commands.volume_up = {}; }
+    }
     if (sf & MF.seek && mediaPosition(row) != null) commands.media_seek = {};
+    if (sf & MF.source && Array.isArray(a.source_list) && a.source_list.some(value=>typeof value === 'string' && value)) commands.select_source = {};
+    if (sf & MF.sound && Array.isArray(a.sound_mode_list) && a.sound_mode_list.some(value=>typeof value === 'string' && value)) commands.select_sound_mode = {};
     return commands;
+  }
+  playerAudioOptions(row) {
+    return this.mediaRows().filter(m=>!m.hidden && m.row.id !== row.id && m.type !== 'tv' &&
+      (Number(m.row.attrs.supported_features) & (MF.volume | MF.vstep | MF.mute))).map(m=>m.row);
+  }
+  playerAudio(row) {
+    if (this.mediaInfo(row).type !== 'tv') return;
+    const configured = this.prefs().entities[row.id]?.media_audio ||
+      listOf(this.getModel().rooms.find(r=>r.id === row.room)?.cfg?.media).find(item=>item.entity === row.id)?.volume_entity;
+    if (configured === row.id) return;
+    const options = this.playerAudioOptions(row);
+    if (configured) return options.find(r=>r.id === configured) || null;
+    const entries = this._hass?.entities || {}, device = entries[row.id]?.device_id;
+    const sameDevice = options.filter(r=>device && entries[r.id]?.device_id === device && this.mediaInfo(r).type === 'soundbar');
+    if (sameDevice.length === 1) return sameDevice[0];
+    if (sameDevice.length || !row.room || row.room === '__unassigned') return;
+    const sameRoom = options.filter(r=>r.room === row.room && this.mediaInfo(r).type === 'soundbar');
+    if (sameRoom.length === 1) return sameRoom[0];
+  }
+  playerRemote(row) {
+    if (this._hass?.connected === false || !this.mediaOn(row) || this.readOnly(row.id) || this.mediaInfo(row).type !== 'tv') return;
+    const {entities = {},states = {},services = {}} = this._hass || {};
+    const tv = entities[row.id];
+    if (tv?.platform === 'webostv' && services.webostv?.button) {
+      return {id:row.id,domain:'webostv',service:'button',field:'button',keys:TV_REMOTE_KEYS.webostv};
+    }
+    if (!tv?.device_id || !services.remote?.send_command) return;
+    const matches = Object.entries(entities).filter(([id,entry])=>id.startsWith('remote.') &&
+      entry?.device_id === tv.device_id && entry.platform !== 'webostv' && Object.hasOwn(TV_REMOTE_KEYS,entry.platform) &&
+      !entry.hidden && !entry.hidden_by && !entry.disabled_by);
+    if (matches.length !== 1) return;
+    const [id,entry] = matches[0];
+    if (!available(states[id]) || states[id].state !== 'on' || this.prefs().entities[id]?.hidden || this.readOnly(id)) return;
+    return {id,domain:'remote',service:'send_command',field:'command',keys:TV_REMOTE_KEYS[entry.platform]};
+  }
+  renderPlayerRemote(row) {
+    const remote = this.playerRemote(row);
+    if (!remote) return '';
+    const keys = [
+      ['up','W górę','↑'],['left','W lewo','←'],['select','OK'],['right','W prawo','→'],
+      ['down','W dół','↓'],['back','Wstecz'],['home','Dom'],['menu','Menu'],['input','Źródło']
+    ];
+    return `<div class="mp-remote" role="group" aria-label="${escapeHTML(T('Pilot'))}">${keys.filter(([key])=>remote.keys[key]).map(([key,label,glyph])=>`
+      <button class="mini" data-cmd="tv_remote" data-val="${key}" aria-label="${escapeHTML(T(label))}">${glyph || escapeHTML(T(label))}</button>`).join('')}</div>`;
   }
   async playerCommand(id,cmd,value) {
     const row = this.playerRow(id), key = id+':'+cmd;
     if (!row || this.pending.has(key)) return;
     const commands = this.playerActions(row);
-    if (!Object.hasOwn(commands,cmd)) return;
-    const data = commands[cmd];
+    let domain = 'media_player', service = cmd, target = id, data = commands[cmd];
+    if (cmd === 'tv_remote') {
+      const remote = this.playerRemote(row);
+      if (!remote || !Object.hasOwn(remote.keys,value)) return;
+      ({id:target,domain,service} = remote);
+      data = {[remote.field]:remote.keys[value]};
+    } else if (!Object.hasOwn(commands,cmd)) return;
+    if (cmd.startsWith('volume_')) {
+      const audio = this.playerAudio(row);
+      if (audio === null) return;
+      target = audio?.id || id;
+    }
+    if (cmd === 'select_source' || cmd === 'select_sound_mode') {
+      const field = cmd === 'select_source' ? 'source' : 'sound_mode';
+      if (!strList(row.attrs[field+'_list']).includes(value)) return;
+      data[field] = value;
+    }
     if (cmd === 'media_seek' || cmd === 'volume_set') {
       if (!Number.isFinite(value)) return;
       if (cmd === 'media_seek') data.seek_position = Math.min(row.attrs.media_duration,Math.max(0,value));
       else data.volume_level = Math.min(1,Math.max(0,value / 100));
     }
-    const ok = await this.call(key,'media_player',cmd,{entity_id:id,...data},'Odtwarzacz nie przyjął polecenia.');
-    if (this.player?.id === id) this.player.dlg.querySelector('[role=status]').textContent = ok ? '' : T('Odtwarzacz nie przyjął polecenia.');
+    const p = this.player;
+    const ok = await this.call(key,domain,service,{entity_id:target,...data},'Odtwarzacz nie przyjął polecenia.');
+    if (p && this.player === p && p.id === id) p.dlg.querySelector('[role=status]').textContent = ok ? '' : T('Odtwarzacz nie przyjął polecenia.');
   }
   paintPlayerRange(input,value) {
     if (!input) return;
@@ -4675,42 +6020,60 @@ class AuraDomu extends HTMLElement {
     if (!row) return this.closePlayer();
     const {dlg} = p, a = row.attrs, actions = this.playerActions(row);
     const playing = row.state === 'playing', on = this.mediaOn(row), picture = on && safePic(a.entity_picture);
-    const title = on && a.media_title, artist = on && [a.media_artist,a.media_album_name].filter(Boolean).join(' · ');
+    const type = this.mediaInfo(row).type;
+    const app = type === 'tv' && on && a.app_name;
+    const title = on && (a.media_title || app);
+    const artist = on && [a.media_artist,a.media_album_name,app && app !== title && app].filter(Boolean).join(' · ');
     const controllable = Object.keys(actions).length > 0;
     const compact = !on || row.state === 'idle' || !controllable || (!picture && !artist);
-    const device = icon(MEDIA_GLYPH[this.mediaInfo(row).type]);
-    const progress = on && mediaPosition(row) != null, vol = this.mediaVol(row);
+    const device = icon(MEDIA_GLYPH[type]);
+    const audio = this.playerAudio(row);
+    const progress = on && mediaPosition(row) != null, vol = this.mediaVol(audio || row);
+    const muted = (audio || row).attrs.is_volume_muted;
     const button = (cmd,label,glyph,pressed,extra='') => {
       if (cmd !== 'close' && !actions[cmd]) return '';
       const name = escapeHTML(T(label)), main = ['media_play','media_pause','turn_on'].includes(cmd);
       return `<button class="round${main ? ' mp-main' : ''}" title="${name}" aria-label="${name}" data-cmd="${cmd}"${pressed == null ? '' : ' aria-pressed="'+pressed+'"'}${extra}>${icon(glyph)}</button>`;
     };
     const repeat = a.repeat === 'one' ? 'Powtarzaj utwór' : a.repeat === 'all' ? 'Powtarzaj wszystko' : 'Powtarzanie wyłączone';
-    const mute = button('volume_mute',a.is_volume_muted ? 'Włącz dźwięk' : 'Wycisz',a.is_volume_muted ? 'silent' : 'sound',!!a.is_volume_muted);
+    const mute = button('volume_mute',muted ? 'Włącz dźwięk' : 'Wycisz',muted ? 'silent' : 'sound',!!muted);
     const range = (cmd,label,max) => `<input type="range" min="0" max="${max}" step="1" data-cmd="${cmd}" title="${T(label)}" aria-label="${T(label)}" ${actions[cmd] ? '' : 'disabled'}>`;
     const volume = actions.volume_set ? range('volume_set','Głośność',100)+'<span></span>'
       : actions.volume_up ? button('volume_down','Ciszej','minus')+(vol == null ? '' : vol+'%')+button('volume_up','Głośniej','plus') : '';
-    const html = `<div class="mp-head"><div class="mp-name" id="mp-name">${device}${escapeHTML(this.labelFor(row))}</div>${button('close','Zamknij','cross')}</div>
+    const choices = this.playerChoices(row,actions).map(({cmd,title,options,value})=>{
+      const current = options.find(([v])=>v === value)?.[1];
+      return `<div class="mp-choice"><span>${escapeHTML(T(title))}</span><button class="pick" data-cmd="player_choice" data-val="${cmd}" aria-label="${escapeHTML(T(title)+' · '+(current || T('Brak')))}" aria-haspopup="dialog">
+        ${escapeHTML(current || T('Brak'))}</button></div>`;
+    }).join('');
+    const html = `${picture && !compact ? `<img class="mp-backart" alt="" referrerpolicy="no-referrer" src="${escapeHTML(picture)}">` : ''}
+      <div class="mp-head"><div class="mp-name" id="mp-name">${device}${escapeHTML(this.labelFor(row))}</div>${button('close','Zamknij','cross')}</div>
       <div class="mp-panel"><div class="mp-art">${device}${picture ? `<img alt="" referrerpolicy="no-referrer" src="${escapeHTML(picture)}">` : ''}</div>
       <div class="mp-info"><small>${escapeHTML(stl(row.state))}</small>
       ${title ? `<h2>${escapeHTML(title)}</h2>` : ''}${artist ? `<div class="mp-artist">${escapeHTML(artist)}</div>` : ''}
       ${!controllable ? `<div class="mp-artist">${T('Brak dostępnych elementów sterowania')}</div>` : ''}
       ${progress ? `<div class="mp-rail"><span></span>${range('media_seek','Pozycja',a.media_duration)}<span>${mediaTime(a.media_duration)}</span></div>` : ''}
       <div class="mp-keys">${button('shuffle_set','Odtwarzanie losowe','shuffle',!!a.shuffle)}${button('media_previous_track','Poprzedni','prev')}${button('media_play','Graj','play')}${button('media_pause','Wstrzymaj','pause')}${button('turn_on','Włącz','power')}${button('media_next_track','Następny','next')}${button('media_stop','Stop','stop')}${button('repeat_set',repeat,'repeat',a.repeat === 'one' || a.repeat === 'all',a.repeat === 'one' ? ' data-one' : '')}</div>
-      ${volume || mute ? `<div class="mp-rail">${mute}${volume}</div>` : ''}<div role="status"></div></div></div>`;
+      ${audio ? `<small>${escapeHTML(this.labelFor(audio))}</small>` : ''}
+      ${volume || mute ? `<div class="mp-rail">${mute}${volume}</div>` : ''}<div role="status"></div></div></div>${choices ? `<div class="mp-choices">${choices}</div>` : ''}${this.renderPlayerRemote(row)}${type === 'tv' && this.playerAudioOptions(row).length ?
+      `<button class="mini" data-cmd="configure_audio">${escapeHTML(T('Zewnętrzny głośnik'))}</button>` : ''}`;
     const track = JSON.stringify([a.media_content_id,title]);
     const adjusting = p.adjusting?.dataset.cmd;
     const cancelSeek = adjusting === 'media_seek' && p.track !== track;
-    if (p.html !== html || cancelSeek) {
-      if (adjusting && actions[adjusting] && !cancelSeek && p.features === a.supported_features) return;
-      const focus = this.shadowRoot.activeElement?.dataset.cmd;
+    const cancelVolume = adjusting === 'volume_set' && p.audio !== audio?.id;
+    if (p.html !== html || cancelSeek || cancelVolume) {
+      if (adjusting && actions[adjusting] && !cancelSeek && !cancelVolume && p.features === a.supported_features) return;
+      const focus = this.shadowRoot.activeElement?.dataset;
       p.html = html;
       p.adjusting = null;
       dlg.toggleAttribute('data-compact',compact);
       dlg.innerHTML = html;
-      if (focus) (dlg.querySelector('[data-cmd="'+focus+'"]') || dlg.querySelector('.mp-main') || dlg.querySelector('button')).focus({preventScroll:true});
+      if (focus?.cmd) {
+        const selector = '[data-cmd="'+CSS.escape(focus.cmd)+'"]' + (focus.val ? '[data-val="'+CSS.escape(focus.val)+'"]' : '');
+        (dlg.querySelector(selector) || dlg.querySelector('.mp-main') || dlg.querySelector('button'))?.focus({preventScroll:true});
+      }
     }
     p.track = track;
+    p.audio = audio?.id;
     p.features = a.supported_features;
     if (p.adjusting?.dataset.cmd !== 'volume_set') this.paintPlayerRange(dlg.querySelector('[data-cmd=volume_set]'),vol);
     // Bez znacznika czasu licz od ostatniej zmiany pozycji, utworu lub stanu.
@@ -4748,7 +6111,8 @@ class AuraDomu extends HTMLElement {
     blocks.push({key:'extra',label:'Dodatkowe kafelki',html:this.tabExtraBlock('media',editing)});
     const body = this.tabSections('media',blocks)
       // schowane odtwarzacze bywają dziesiątkami (Chromecast, Music Assistant, Jellyfin dla tych samych głośników, #26): domyślnie zwinięte
-      + this.block('Schowane','eye',hid.length ? !this.mediaHidOpen ? `<p class="note-line">${escapeHTML(T('Schowanych: {n}. Nie są pokazywane w Aura domu.',{n:hid.length}))}</p>` : `<p class="note-line">${T('Nie są pokazywane w Aura domu.')}</p><div class="media-hidden">${hid.map(m=>`<div class="media-hidden-row">${icon(MEDIA_GLYPH[m.type])}<span><b>${escapeHTML(this.labelFor(m.row))}</b> · ${escapeHTML(m.row.hidden ? T('schowane ręcznie') : T(why[m.autoHide]))}</span><button class="mini" data-act="media-show" data-id="${escapeHTML(m.row.id)}">${icon('eye')}${T('Pokaż')}</button></div>`).join('')}</div>` : '',hid.length ? `<button class="quiet" data-act="media-hid" aria-expanded="${Boolean(this.mediaHidOpen)}">${escapeHTML(this.mediaHidOpen ? T('Zwiń') : T('Pokaż listę ({n})',{n:hid.length}))}</button>` : '');
+      // #244: lista schowanych służy tylko do przywracania, więc jest widoczna jedynie w Dostosuj (⚙)
+      + (!editing ? '' : this.block('Schowane','eye',hid.length ? !this.mediaHidOpen ? `<p class="note-line">${escapeHTML(T('Schowanych: {n}. Nie są pokazywane w Aura domu.',{n:hid.length}))}</p>` : `<p class="note-line">${T('Nie są pokazywane w Aura domu.')}</p><div class="media-hidden">${hid.map(m=>`<div class="media-hidden-row">${icon(MEDIA_GLYPH[m.type])}<span><b>${escapeHTML(this.labelFor(m.row))}</b> · ${escapeHTML(m.row.hidden ? T('schowane ręcznie') : T(why[m.autoHide]))}</span><button class="mini" data-act="media-show" data-id="${escapeHTML(m.row.id)}">${icon('eye')}${T('Pokaż')}</button></div>`).join('')}</div>` : '',hid.length ? `<button class="quiet" data-act="media-hid" aria-expanded="${Boolean(this.mediaHidOpen)}">${escapeHTML(this.mediaHidOpen ? T('Zwiń') : T('Pokaż listę ({n})',{n:hid.length}))}</button>` : ''));
     const head = editing ? this.tabEditTools('media',hidden) : '';
     this.setHTML('#media-body',head + (body || `<p class="empty">${T('Nie znalazłem odtwarzaczy w Home Assistant.')}</p>`));
   }
@@ -4824,7 +6188,10 @@ class AuraDomu extends HTMLElement {
     return [{key:`up:${row.id}`,cap:T('Cieplej'),glyph:'chevUp',run:()=>this.stepTemp(row.id,1)},{key:`down:${row.id}`,cap:T('Chłodniej'),glyph:'chevDown',run:()=>this.stepTemp(row.id,-1)}];
   }
   ringState(kind,room) {
-    if (kind === 'media') { const vol = this.mediaVol(room); return {title:this.labelFor(room),text:`${stl(room.state)}${vol != null && this.mediaOn(room) ? ` · ${vol}%` : ''}`}; }
+    if (kind === 'media') {
+      const audio = this.mediaStepTarget(room), vol = audio ? this.mediaVol(audio) : null;
+      return {title:this.labelFor(room),text:`${stl(room.state)}${vol != null ? ` · ${vol}%` : ''}`};
+    }
     const title = this.displayText(room.name);
     if (kind === 'light') {
       const lights = this.roomLights(room), on = lights.filter(r=>r.state === 'on');
@@ -4946,6 +6313,63 @@ class AuraDomu extends HTMLElement {
     this.press.btn.classList.remove('holding');
     this.press = null;
   }
+  openSpecialTileEditor(tab,id,type) {
+    if (!OWN_TABS.includes(tab) || !this.ownTabs()[tab] || this.ui.page !== tab || this.editing) return;
+    const tc = this.tabCustom(tab), expected = id && specialId(id) && tc.special?.[id];
+    if (id && (!expected || !this.canMoveSpecial(tab,'tile:' + id))) return;
+    if (!id && (!SPECIAL_TILE_CREATION_ENABLED || this.tabEdit !== tab && tc.add.length)) return;
+    const kind = expected ? expected.type : type, editor = specialTileType(kind)?.editor;
+    if (!editor) return;
+    this.tabEdit = tab;
+    const draft = structuredClone(expected ? expected.options : editor.defaults);
+    this.openEditor({type:'special',tab,id,kind,draft,expected:expected && structuredClone(expected),account:this.localKey()});
+  }
+  specialPickerOptions(type,field,draft) {
+    const editor = specialTileType(type)?.editor;
+    const spec = editor?.picker?.(field,draft,this);
+    if (!spec || !/^[a-z][a-z0-9_]*$/.test(field) || !Object.hasOwn(draft,field)) return null;
+    const rows = this.getModel().rows.filter(r=>!r.hidden && spec.accept(r));
+    const options = this.pickerList(rows,r=>r.id);
+    const back = `.aura-dialog [data-pick="special"][data-id="${field}"]`;
+    const update = value=>{
+      if (this.editing?.draft !== draft) return;
+      draft[field] = value;
+      this.renderEditor();
+    };
+    const common = {title:spec.title,options,back,search:true};
+    if (Array.isArray(draft[field])) {
+      const known = new Set(options.map(([v])=>v));
+      for (const id of draft[field]) if (!known.has(id)) options.push([id,id]);
+      return {...common,multi:true,empty:spec.empty,selected:draft[field],max:spec.max,save:update};
+    }
+    options.unshift(['',T('Brak')]);
+    return {...common,value:draft[field],apply:update};
+  }
+  renderSpecialOptions(type,draft) {
+    const editor = specialTileType(type).editor;
+    return editor.render(draft,field=>{
+      const p = this.specialPickerOptions(type,field,draft);
+      if (!p) return '';
+      const value = p.multi ? p.selected.join(', ') : p.options.find(([id])=>id === p.value)?.[1] || p.value;
+      return `<button type="button" class="pick" data-act="pick" data-pick="special" data-id="${field}" aria-haspopup="dialog"><span>${escapeHTML(p.title)} · ${escapeHTML(value || p.empty || T('Brak'))}</span></button>`;
+    });
+  }
+  saveSpecialTile(ed) {
+    const valid = ed.account === this.localKey() && this.ui.page === ed.tab && this.tabEdit === ed.tab;
+    const instance = {type:ed.kind,options:ed.draft};
+    const result = valid ? this.editSpecialTile(ed.tab,ed.id ? 'update' : 'add',ed.id,{instance,expected:ed.expected}) : {reason:'context'};
+    if (result.ok) {
+      this.$('.aura-dialog').close();
+      this.toast(T('Zapisano'));
+      return;
+    }
+    const reason = result.reason;
+    ed.error = ['context','missing','conflict'].includes(reason) ? T('Kafelek lub zakładka zmieniły się. Otwórz edytor ponownie.')
+      : reason === 'limit' ? T('Limit: 30 kafelków na zakładkę.') : reason === 'size' ? T('Kopia ustawień jest za duża.')
+      : T('Sprawdź ustawienia kafelka i spróbuj ponownie.');
+    this.renderEditor();
+    this.$('.special-error')?.focus();
+  }
   openEditor(what) {
     this.editing = what;
     if (what?.type === 'batteries') this.batDlgAll = Boolean(what.all);
@@ -4956,19 +6380,48 @@ class AuraDomu extends HTMLElement {
   }
   editorAction(act,val) {
     const ed = this.editing, id = ed.id;
+    if (ed.type === 'special') { if (act === 'ed-special-save') this.saveSpecialTile(ed); return; }
+    if (ed.type === 'virtual-device' || ed.type === 'virtual-backup') { void this.virtualEditorAction(act,val); return; }
+    if (ed.type === 'alarmpad') { this.alarmPadAction(act,val); return; }
+    if (ed.type === 'securityAction') {
+      if (!this.securityActions()[id]) return;
+      if (act === 'ed-sec-action-confirm' || act === 'ed-sec-action-icon' || act === 'ed-sec-action-save') {
+        ed.name = this.$('.sec-action-name')?.value ?? ed.name;
+      }
+      if (act === 'ed-sec-action-confirm') { ed.confirm = !ed.confirm; this.renderEditor(); }
+      if (act === 'ed-sec-action-icon') this.openPicker('security_action_icon');
+      if (act === 'ed-sec-action-save') {
+        this.editTabTile('security','action',id,[],1,{name:ed.name,icon:ed.icon,confirm:ed.confirm});
+        this.$('.aura-dialog').close();
+      }
+      return;
+    }
     if (ed.type === 'owntab') {
-      const keep = () => { ed.name = String(this.$('.own-tab-name')?.value ?? ed.name ?? '').trim().slice(0,24); ed.q = String(this.$('.own-icon-search')?.value ?? ed.q ?? ''); ed.armDel = false; };
+      const keep = () => {
+        ed.name = String(this.$('.own-tab-name')?.value ?? ed.name ?? '').trim().slice(0,24);
+        ed.q = String(this.$('.own-icon-search')?.value ?? ed.q ?? '');
+        ed.heroText = this.$('.own-hero-text')?.value ?? ed.heroText;
+        ed.armDel = false;
+      };
       const field = sel => String(this.$(sel)?.value || '').trim();
       if (act === 'ed-owntab-pick') { keep(); ed.pick = !ed.pick; this.renderEditor(); }
       if (act === 'ed-owntab-icon' && ownIconOk(val)) { keep(); ed.icon = val; ed.pick = false; this.renderEditor(); }
       if (act === 'ed-owntab-img') { const v = field('.own-icon-img'); if (ownIconOk(v) && OWN_ICON_IMG.test(v)) { keep(); ed.icon = v; this.renderEditor(); } else this.toast(T('Podaj ścieżkę obrazka z folderu www, np. /local/ikona.png')); }
       if (act === 'ed-owntab-hero' && ownHeroOk(val)) { keep(); ed.hero = val; this.renderEditor(); }
+      if (act === 'ed-owntab-herodark' && ['blend','asis'].includes(val)) { keep(); ed.heroDark = val; this.renderEditor(); }
+      if (act === 'ed-owntab-herotext' && ownHeroTextModeOk(val)) { keep(); ed.heroTextMode = val; this.renderEditor(); }
       if (act === 'ed-owntab-heroimg') { const v = field('.own-hero-img'); if (ownHeroOk(v) && v !== 'none' && !OWN_HEROES.includes(v)) { keep(); ed.hero = v; this.renderEditor(); } else this.toast(T('Podaj ścieżkę obrazka z folderu www, np. /local/ikona.png')); }
       if (act === 'ed-owntab-save') {
         keep();
         const key = ed.key, n = ed.name, isNew = !this.ownTabs()[key];
-        // only name, icon and picture change: tiles and any setting a newer Aura added stay as they are
-        this.ownSave(q=>{ const t = {...(isObj(q.own[key]) ? q.own[key] : {}),icon:ed.icon || 'spark',hero:ed.hero || 'rooms'}; if (n) t.name = n; else delete t.name; q.own[key] = t; });
+        this.ownSave(q=>{
+          const t = {...q.own[key],icon:ed.icon || 'spark',hero:ed.hero || 'rooms'};
+          if (n) t.name = n; else delete t.name;
+          if (ed.heroDark === 'asis') t.hero_dark = 'asis'; else delete t.hero_dark;
+          if (ed.heroTextMode !== undefined) t.hero_text_mode = ed.heroTextMode;
+          if (ed.heroText !== undefined) t.hero_text = ed.heroText;
+          q.own[key] = t;
+        });
         if (isNew) {
           // a slot deleted earlier may still be hidden on this screen: a new tab is always visible
           const prefs = this.tabPrefs();
@@ -4979,7 +6432,8 @@ class AuraDomu extends HTMLElement {
         if (isNew) { this.tabEdit = key; this.navigate(key); }
       }
       if (act === 'ed-owntab-del') {
-        if (!ed.armDel) { keep(); ed.armDel = true; this.renderEditor(); return; }
+        const confirmation = this.localKey() + JSON.stringify(this.ownTabs()[ed.key]);
+        if (ed.armDel !== confirmation) { keep(); ed.armDel = confirmation; this.renderEditor(); return; }
         const key = ed.key;
         this.ownSave(q=>{
           delete q.own[key];
@@ -4991,6 +6445,18 @@ class AuraDomu extends HTMLElement {
       }
       return;
     }
+    if (ed.type === 'ownsep') {
+      if (act === 'ed-ownsep-save') {
+        const v = String(this.$('.own-sep-name')?.value || '').trim().slice(0,40);
+        if (!sepNameOk(v)) { this.toast(T('Podaj nazwę nagłówka')); return; }
+        if (this.ownSepEdit(ed.tab,ed.key ? 'rename' : 'add',ed.key,v)) { this.$('.aura-dialog').close(); this.toast(T('Zapisano')); }
+      }
+      return;
+    }
+    if (ed.type === 'ownsepmove') {
+      if (act === 'ed-ownsep-move') { this.ownSepEdit(ed.tab,'move-to',ed.key,String(val || '')); this.$('.aura-dialog').close(); }
+      return;
+    }
     if (ed.type === 'tabname') {
       if (act === 'ed-tabname') { const v = String(this.$('.tab-name')?.value || '').trim().slice(0,24); this.setPrefs(q=>{ const m = {...(isObj(q.ui.tab_names) ? q.ui.tab_names : {})}; if (v && v !== T(tabNames[ed.key])) m[ed.key] = v; else delete m[ed.key]; if (Object.keys(m).length) q.ui.tab_names = m; else delete q.ui.tab_names; }); this.$('.aura-dialog').close(); this.toast(T('Zapisano')); }
       return;
@@ -4998,7 +6464,7 @@ class AuraDomu extends HTMLElement {
     if (ed.type === 'notices') {
       const list = this.noticeList(this.getModel().rows);
       if (!list.length) { this.$('.aura-dialog')?.close?.(); return; }
-      this.setHTML('.aura-dialog',`<h2>${T('Komunikaty')}</h2><div class="notice-list">${this.noticesHTML(list)}</div>${foot('')}`);
+      this.setHTML('.aura-dialog',`<h2>${T('Komunikaty')}</h2><div class="notice-list">${this.noticesHTML(list)}</div>${foot(this.noticeClearHTML(list,'mini'))}`);
       return;
     }
     if (ed.type === 'batteries') {
@@ -5024,9 +6490,20 @@ class AuraDomu extends HTMLElement {
       // głowica pod termostatem-nakładką (#93) jest schowana sama: „Pokaż” zapisuje hidden: false, „Ukryj” wraca do domyślnego
       this.editEntity(id,o=>{ if (!now) { if (wrap) delete o.hidden; else o.hidden = true; } else if (home || wrap) o.hidden = false; else delete o.hidden; });
     }
+    if (act === 'ed-central-heat' && this.row(id)?.domain === 'climate' && ['','yes','no'].includes(val)) {
+      this.editEntity(id,o=>{ if (val) o.central_heat = val === 'yes'; else delete o.central_heat; });
+    }
     if (act === 'ed-kind') this.editEntity(id,o=>{ if (val) o.kind = val; else delete o.kind; });
     if (act === 'ed-ro') this.editEntity(id,o=>{ if (o.readonly) delete o.readonly; else o.readonly = true; });
     if (act === 'ed-preset') this.editEntity(id,o=>{ const n = Number(button.dataset.val), cur = Array.isArray(o.presets) ? o.presets : [...COVER_PRESETS]; if (button.dataset.val === 'reset') { delete o.presets; return; } const next = cur.includes(n) ? cur.filter(x=>x !== n) : cur.length >= 4 ? cur : [...cur,n]; o.presets = next.sort((a,b)=>a - b); });
+    if (['ed-chip-zero','ed-chip-warn','ed-chip-del','ed-chip-up'].includes(act)) this.editEntity(id,o=>{
+      const list = Array.isArray(o.chips) ? o.chips.map(c=>({...c})) : [], i = Number(val);
+      if (!list[i]) return;
+      if (act === 'ed-chip-del') list.splice(i,1);
+      else if (act === 'ed-chip-up') { if (i > 0) [list[i - 1],list[i]] = [list[i],list[i - 1]]; }
+      else { const k = act === 'ed-chip-zero' ? 'zero' : 'warn'; if (list[i][k]) delete list[i][k]; else list[i][k] = true; }
+      if (list.length) o.chips = list; else delete o.chips;
+    });
     if (act === 'ed-confirm') this.editEntity(id,o=>{ if (o.confirm) delete o.confirm; else o.confirm = true; });
     if (act === 'ed-nosec') this.editEntity(id,o=>{ if (o.nosec) delete o.nosec; else o.nosec = true; });
     if (act === 'ed-vehicle') { const row = this.row(id); this.editEntity(id,o=>{ if (row?.vehicle) o.vehicle = false; else delete o.vehicle; }); }
@@ -5036,6 +6513,20 @@ class AuraDomu extends HTMLElement {
       this.setPrefs(p=>{ delete p.entities[id]; if (g) delete p.cameras[g.key]; });
       this.toast(T('Przywrócono ustawienia automatyczne.'));
     }
+  }
+  // #188: lista chipów w oknie urządzenia: kolejność, „ukryj przy 0”, „+ i kolor powyżej 0”, usuń; najwyżej 3
+  chipEditor(id,chips) {
+    const list = Array.isArray(chips) ? chips : [];
+    const rows = list.map((c,i)=>{
+      const r = this.row(c.e), name = r ? this.labelFor(r) : c.e;
+      return `<div class="f1-row chip-row">${icon(r ? glyphFor[r.domain] || 'sensor' : 'device')}<div><b>${escapeHTML(name)}</b><small>${escapeHTML(r ? (available(r) ? this.stateText(r) : T('Brak odczytu')) : T('Brak encji w HA'))}</small></div>
+        <button class="round" data-act="ed-chip-up" data-val="${i}" aria-label="${escapeHTML(T('Przesuń wyżej: {n}',{n:name}))}" ${i === 0 ? 'disabled' : ''}>▲</button>
+        <button class="round" data-act="ed-chip-del" data-val="${i}" aria-label="${escapeHTML(T('Usuń: {n}',{n:name}))}">×</button></div>
+        <div class="modes chip-opts"><button class="preset" data-act="ed-chip-zero" data-val="${i}" aria-pressed="${c.zero === true}">${escapeHTML(T('Ukryj przy 0'))}</button><button class="preset" data-act="ed-chip-warn" data-val="${i}" aria-pressed="${c.warn === true}">${escapeHTML(T('Powyżej 0: „+” i kolor'))}</button></div>`;
+    }).join('');
+    return `<p class="note-line">${T('Chipy na kafelku (najwyżej 3)')}</p>${rows ? `<div class="card-list">${rows}</div>` : ''}
+      ${list.length < 3 ? `<div class="device-actions"><button class="mini chip-add" data-act="pick" data-pick="chip" data-id="${escapeHTML(id)}" aria-haspopup="dialog">+ ${escapeHTML(T('Dodaj chip'))}</button></div>` : ''}
+      <p class="note-line">${T('Chipy pokazują wartość innej encji pod wartością tego kafelka. Bez odczytu znikają.')}</p>`;
   }
   camGroupOf(id) { return [...(this.camGroups || new Map()).values()].find(g=>g.options.includes(id)) || null; }
   haAreaName(id) {
@@ -5047,9 +6538,30 @@ class AuraDomu extends HTMLElement {
     if (!ed || !dlg) return;
     const btn = (act,label,val = '',pressed = null,glyph = '') => `<button class="preset" data-act="${act}" data-val="${escapeHTML(val)}"${pressed == null ? '' : ` aria-pressed="${pressed}"`}>${glyph ? icon(glyph) : ''}${escapeHTML(label)}</button>`;
     const foot = extra => `<div class="ed-actions">${extra}<button class="mini" data-act="ed-close">${T('Zamknij')}</button></div>`;
+    if (ed.type === 'special') {
+      const editor = specialTileType(ed.kind).editor;
+      this.setHTML('.aura-dialog',`<h2>${escapeHTML(editor.title)}</h2>
+        <form class="special-form">${this.renderSpecialOptions(ed.kind,ed.draft)}<button type="submit" hidden></button></form>
+        ${ed.error ? `<p class="special-error" role="alert" tabindex="-1">${escapeHTML(ed.error)}</p>` : ''}
+        ${foot(`<button class="mini" data-act="ed-special-save">${escapeHTML(T('Zapisz'))}</button>`)}`);
+      return;
+    }
+    if (ed.type === 'virtual-device' || ed.type === 'virtual-backup') { this.renderVirtualEditor(ed,foot); return; }
     if (ed.type === 'teamtracker') { this.setHTML('.aura-dialog',this.ttDialog()); return; }
     if (ed.type === 'todo') { this.setHTML('.aura-dialog',this.todoDialog()); return; }
     if (ed.type === 'heatplan') { this.setHTML('.aura-dialog',this.hpDialog()); return; }
+    if (ed.type === 'alarmpad') { this.setHTML('.aura-dialog',this.alarmPadDialog()); return; }
+    if (ed.type === 'securityAction') {
+      const row = this.row(ed.id);
+      const autoName = row ? this.labelFor(row) : T('Brak encji w HA');
+      this.setHTML('.aura-dialog',`<h2>${escapeHTML(T('Edytuj akcję'))}</h2><p class="ed-sub">${escapeHTML(autoName)}</p>
+        <label class="note-line" for="sec-action-name">${escapeHTML(T('Nazwa (opcjonalnie)'))}</label>
+        <input id="sec-action-name" class="ed-input sec-action-name" maxlength="60" value="${escapeHTML(ed.name || '')}" placeholder="${escapeHTML(autoName)}">
+        <div class="device-actions"><button class="mini" data-act="ed-sec-action-icon" aria-haspopup="dialog">${this.securityActionGlyph(ed.id,ed,row)}${escapeHTML(T('Wybierz ikonę'))}</button>
+        ${btn('ed-sec-action-confirm',T('Pytaj przed uruchomieniem'),'',Boolean(ed.confirm),'check')}</div>
+        ${foot(`<button class="mini" data-act="ed-sec-action-save">${escapeHTML(T('Zapisz'))}</button>`)}`);
+      return;
+    }
     if (ed.type === 'owntab') {
       const saved = this.ownTabs()[ed.key], isNew = !saved, cur = ed.icon || 'spark', hero = ed.hero || 'rooms', q = ed.q || '';
       const pressed = v => `aria-pressed="${v === cur}"`;
@@ -5060,6 +6572,9 @@ class AuraDomu extends HTMLElement {
         .map(([k,l])=>`<button class="preset" data-act="ed-owntab-hero" data-val="${k}" aria-pressed="${k === hero}">${escapeHTML(T(l))}</button>`).join('');
       const ownImg = OWN_ICON_IMG.test(cur) ? cur : '', ownHero = ownHeroOk(hero) && hero !== 'none' && !OWN_HEROES.includes(hero) ? hero : '';
       const iconName = OWN_ICON_MDI.test(cur) ? cur : ownImg ? T('Własny obrazek') : T((DEVICE_ICONS.find(([g])=>g === cur) || [,'Ikona'])[1]);
+      const textMode = ed.heroTextMode || 'auto';
+      const textInput = dlg.open && this.$('.own-hero-text');
+      const textFocused = textInput && this.shadowRoot.activeElement === textInput;
       this.setHTML('.aura-dialog',`<h2>${escapeHTML(T(isNew ? 'Nowa zakładka' : 'Własna zakładka'))}</h2><p class="ed-sub">${escapeHTML(T('Nazwa i ikona w menu'))}</p>
         <form class="tab-name-form"><input class="ed-input own-tab-name" maxlength="24" value="${escapeHTML(ed.name ?? saved?.name ?? '')}" placeholder="${escapeHTML(T('Np. Ogród'))}" autocomplete="off" aria-label="${escapeHTML(T('Nazwa zakładki'))}"></form>
         <p class="note-line">${escapeHTML(T('Ikona'))}</p>
@@ -5071,9 +6586,35 @@ class AuraDomu extends HTMLElement {
         <p class="note-line">${escapeHTML(T('Własny obrazek jako ikona (plik z folderu www w Home Assistant)'))}</p>
         <div class="own-path"><input class="ed-input own-icon-img" value="${escapeHTML(ownImg)}" placeholder="/local/ikona.png" autocomplete="off" spellcheck="false" aria-label="${escapeHTML(T('Własny obrazek jako ikona (plik z folderu www w Home Assistant)'))}"><button class="mini" data-act="ed-owntab-img">${escapeHTML(T('Użyj'))}</button></div>
         <p class="note-line">${escapeHTML(T('Obrazek na górze'))}</p><div class="modes own-heroes">${heroes}</div>
-        <div class="own-path"><input class="ed-input own-hero-img" value="${escapeHTML(ownHero)}" placeholder="/local/obrazek.png" autocomplete="off" spellcheck="false" aria-label="${escapeHTML(T('Własny obrazek na górze'))}"><button class="mini" data-act="ed-owntab-heroimg" aria-pressed="${Boolean(ownHero)}">${escapeHTML(T('Użyj'))}</button></div>
+        <div class="own-path"><input class="ed-input own-hero-img" value="${escapeHTML(ownHero)}" placeholder="/local/obrazek.png" autocomplete="off" spellcheck="false" aria-label="${escapeHTML(T('Własny obrazek na górze'))}"><button class="mini" data-act="ed-owntab-heroimg" aria-pressed="${Boolean(ownHero)}">${escapeHTML(T('Użyj'))}</button></div>${ownHero ? `
+        <p class="note-line">${escapeHTML(T('Własny obrazek w ciemnym motywie'))}</p><div class="modes">${[['blend','Wtopiony w tło'],['asis','Bez zmian']].map(([k,l])=>`<button class="preset" data-act="ed-owntab-herodark" data-val="${k}" aria-pressed="${(ed.heroDark || 'blend') === k}">${escapeHTML(T(l))}</button>`).join('')}</div>` : ''}
+        ${hero !== 'none' ? `<p class="note-line">${escapeHTML(T('Tekst nagłówka'))}</p><div class="modes" role="group" aria-label="${escapeHTML(T('Tekst nagłówka'))}">${Object.entries(OWN_HERO_TEXT_MODES).map(([k,l])=>btn('ed-owntab-herotext',T(l),k,textMode === k)).join('')}</div>
+        ${textMode === 'custom' ? `<input class="ed-input own-hero-text" maxlength="${OWN_HERO_TEXT_MAX}" value="${escapeHTML(ed.heroText)}" placeholder="${escapeHTML(T('Wpisz tekst nagłówka'))}" aria-label="${escapeHTML(T('Tekst nagłówka'))}">` : ''}` : ''}
         <p class="note-line">${escapeHTML(T('Zapis: Twoje konto HA, wszystkie urządzenia.'))}</p>${foot(`${isNew ? '' : `<button class="mini${ed.armDel ? ' arm' : ''}" data-act="ed-owntab-del">${escapeHTML(T(ed.armDel ? 'Na pewno? Stuknij ponownie, aby usunąć' : 'Usuń zakładkę'))}</button>`}<button class="mini" data-act="ed-owntab-save">${escapeHTML(T(isNew ? 'Utwórz' : 'Zapisz'))}</button>`)}`);
+      const nextTextInput = textInput && this.$('.own-hero-text');
+      if (nextTextInput && nextTextInput !== textInput) {
+        nextTextInput.value = textInput.value;
+        if (textFocused) {
+          nextTextInput.focus({preventScroll:true});
+          nextTextInput.setSelectionRange(textInput.selectionStart,textInput.selectionEnd,textInput.selectionDirection);
+        }
+      }
       this.filterOwnIcons();
+      return;
+    }
+    if (ed.type === 'ownsep') {
+      const cur = this.tabCustom(ed.tab).sep.find(x=>`sep:${x.id}` === ed.key);
+      this.setHTML('.aura-dialog',`<h2>${escapeHTML(T('Nazwa nagłówka'))}</h2><form class="tab-name-form"><input class="ed-input own-sep-name" maxlength="40" value="${escapeHTML(cur?.name || '')}" placeholder="${escapeHTML(T('np. Otwarte'))}" autocomplete="off" aria-label="${escapeHTML(T('Nazwa nagłówka'))}"></form>
+        <p class="note-line">${escapeHTML(T('Nagłówek dzieli kafelki tej zakładki na grupy. Zapis: Twoje konto HA.'))}</p>${foot(`<button class="mini" data-act="ed-ownsep-save">${T('Zapisz')}</button>`)}`);
+      return;
+    }
+    if (ed.type === 'ownsepmove') {
+      const groups = this.ownLayout(ed.tab), tc = this.tabCustom(ed.tab), hide = tc.hide;
+      const item = ed.key.startsWith('tile:') && tc.special?.[ed.key.slice(5)];
+      const r = !item && this.row(String(ed.key).slice(4));
+      const label = item ? specialTileType(item.type)?.label(item.options) : r ? this.labelFor(r) : String(ed.key).slice(4);
+      const opts = groups.filter((g,i)=>!i || !hide.includes(`sep:${g.sep.id}`)).map(g=>btn('ed-ownsep-move',g.sep ? g.sep.name : T('Bez nagłówka'),g.sep ? g.sep.id : '',g.keys.includes(ed.key))).join('');
+      this.setHTML('.aura-dialog',`<h2>${escapeHTML(T('Przenieś do…'))}</h2><p class="ed-sub">${escapeHTML(label || '')}</p><div class="modes">${opts}</div>${foot('')}`);
       return;
     }
     if (ed.type === 'tabname') {
@@ -5085,16 +6626,17 @@ class AuraDomu extends HTMLElement {
     if (ed.type === 'notices') {
       const list = this.noticeList(this.getModel().rows);
       if (!list.length) { this.$('.aura-dialog')?.close?.(); return; }
-      this.setHTML('.aura-dialog',`<h2>${T('Komunikaty')}</h2><div class="notice-list">${this.noticesHTML(list)}</div>${foot('')}`);
+      this.setHTML('.aura-dialog',`<h2>${T('Komunikaty')}</h2><div class="notice-list">${this.noticesHTML(list)}</div>${foot(this.noticeClearHTML(list,'mini'))}`);
       return;
     }
     if (ed.type === 'batteries') {
       const rows = this.getModel().rows, thr = this.batteryLow(), mode = this.batteryChipMode();
       const all = this.allBatteries(rows), weak = all.filter(r=>this.batteryWeak(r,thr));
       const showAll = Boolean(this.batDlgAll || mode === 'all' && !weak.length), shown = showAll ? all : weak;
+      const names = this.batteryNames(all,true);
       const line = r => {
         const isLow = this.isBinBattery(r) ? r.state === 'on' : Math.round(Number(r.state)) < thr, muted = isLow && this.batteryMuted(r.id);
-        return `<div class="bat-line" data-warn="${isLow}" data-muted="${muted}">${icon('battery')}<span><b>${escapeHTML(this.labelFor(r))}</b><small>${escapeHTML(`${this.batteryText(r)} · ${this.displayText(r.roomName || this.haAreaName(r.id))}`)}</small></span>${isLow ? `<button class="mini" data-act="ed-batmute" data-val="${escapeHTML(r.id)}" aria-pressed="${muted}">${icon('eye')}${T(muted ? 'Wyciszona' : 'Wycisz')}</button>` : ''}</div>`;
+        return `<div class="bat-line" data-warn="${isLow}" data-muted="${muted}">${icon('battery')}<span><b>${escapeHTML(names.get(r.id))}</b><small>${escapeHTML(`${this.batteryText(r)} · ${this.displayText(r.roomName || this.haAreaName(r.id))}`)}</small></span>${isLow ? `<button class="mini" data-act="ed-batmute" data-val="${escapeHTML(r.id)}" aria-pressed="${muted}">${icon('eye')}${T(muted ? 'Wyciszona' : 'Wycisz')}</button>` : ''}</div>`;
       };
       const toggleAll = all.length > weak.length ? `<div class="modes"><button class="mini" data-act="ed-batall" aria-pressed="${showAll}">${icon('battery')}${escapeHTML(showAll ? T('Pokaż tylko słabe') : T('Pokaż wszystkie ({n})',{n:all.length}))}</button></div>` : '';
       this.setHTML('.aura-dialog',`<h2>${T(showAll ? 'Baterie' : 'Słabe baterie')}</h2><p class="ed-sub">${escapeHTML(showAll ? T('Wszystkie ({n}) · próg {p}%',{n:all.length,p:thr}) : T('Poniżej {n}%',{n:thr}))}</p>
@@ -5136,8 +6678,10 @@ class AuraDomu extends HTMLElement {
     const hint = text => `<p class="ed-need" role="status">${escapeHTML(T(text))}</p>`;
     this.setHTML('.aura-dialog',`<h2>${escapeHTML(this.labelFor(row))}</h2><p class="ed-sub">${escapeHTML(row.id)}${now ? ` · ${escapeHTML(T('Rozpoznane: {k}',{k:T(KIND_LABEL[now] || now)}))}` : ''}</p>
       <p class="note-line">${T('Nazwa w Aura domu')}</p><input class="ed-input ed-name" data-id="${escapeHTML(row.id)}" value="${escapeHTML(own.name || '')}" placeholder="${escapeHTML(row.name)}" maxlength="60" aria-label="${escapeHTML(T('Nazwa w Aura domu'))}">
+      ${this.canHeat(row) || own.central_heat != null ? `<p class="note-line">${T('Część centralnego ogrzewania')}</p><div class="modes">${btn('ed-central-heat',T('Automatycznie'),'',own.central_heat == null)}${btn('ed-central-heat',T('Tak'),'yes',own.central_heat === true)}${btn('ed-central-heat',T('Nie'),'no',own.central_heat === false)}</div>` : ''}
       ${kinds.length ? `<p class="note-line">${T('Kategoria')}</p><div class="modes">${btn('ed-kind',T('Automatycznie'),'',!row.kind)}${kinds.map(k=>btn('ed-kind',T(KIND_LABEL[k]),k,row.kind === k)).join('')}</div>${cover && now === 'vehicle' && row.kind ? hint('Części samochodu są zawsze chronione. Jeśli to nie jest część samochodu, wybierz „To nie jest samochód”.') : ''}${cover && ['gate','door'].includes(now) && row.kind && row.kind !== now ? hint('Dla bezpieczeństwa Aura nadal chroni to urządzenie jak bramę lub drzwi. Wskazuje na to Home Assistant albo konfiguracja karty. Jeśli to na pewno roleta, popraw klasę w Home Assistant, listę „locks” albo „type”.') : ''}${needs === 'kind' ? hint('Aura nie wie, czym jest to urządzenie. Wybierz kategorię „Światło” albo „Wentylator”, żeby pokazać je w pokoju.') : ''}` : ''}
       <p class="note-line">${T('Ikona')}</p>${this.pickButton('devicon','devicon-pick',row.id)}
+      ${this.isAddedTile(row.id) || Array.isArray(own.chips) || this.energyDeviceIds().has(row.id) ? this.chipEditor(row.id,own.chips) : ''}
       ${row.domain === 'switch' && this.socketPowerOptions(row.id).length > 1 ? `<p class="note-line">${T('Czujnik mocy')}</p>${this.pickButton('sockpow','sockpow-pick',row.id)}` : ''}
       ${rooms.length ? `<p class="note-line">${T('Pokój')}</p>${needs === 'room' ? hint('Wybierz pokój. Bez niego to urządzenie nie pojawi się na pulpicie.') : ''}${this.pickButton('room',`ed-room${needs === 'room' ? ' need' : ''}`,row.id)}` : ''}
       ${cover && this.coverKindOf(row) === 'shade' && (Number(row.attrs.supported_features) & 4) > 0 ? `<p class="note-line">${T('Przyciski pozycji na kafelku (najwyżej 4)')}</p><div class="modes">${COVER_PRESET_OPTIONS.map(n=>btn('ed-preset',`${n}%`,String(n),this.coverPresets(row.id).includes(n))).join('')}${Array.isArray(own.presets) ? btn('ed-preset',T('Domyślne'),'reset',false) : ''}</div>` : ''}
@@ -5163,16 +6707,244 @@ class AuraDomu extends HTMLElement {
     const list = Array.isArray(this.config?.rooms) ? this.config.rooms : this.auto?.rooms || [];
     return String(list.find(r=>r && String(r.id) === String(id))?.[kind] || '');
   }
-  roomEditTools(room) {
+  roomEditTools(room,hiddenVirtual = []) {
     const cfg = room.cfg || {}, E = this.prefs().entities, tabKey = `room:${room.id}`, tc = this.tabCustom(tabKey);
-    const hasCustom = Boolean(tc.order.length || tc.add.length);
+    const hasCustom = Boolean(tc.order.length || tc.add.length || tc.hide.length);
     const sensor = (kind,label,glyph) => { const ref = String(cfg[kind] || ''), r = this.row(ref.split('#')[0]); return `<button class="mini" data-act="edit-room-sensor" data-kind="${kind}">${icon(glyph)}<span>${escapeHTML(T(label))}: ${escapeHTML(r ? this.labelFor(r) : '—')}${ref ? `<small>${escapeHTML(ref)}</small>` : ''}</span></button>`; };
     const listed = new Set(this.hiddenByRoom?.get(String(room.id)) || []);
     const hidden = this.getModel().rows.filter(r=>r.hidden && (listed.has(r.id) || String(E[r.id]?.room ?? r.room) === String(room.id)));
     return `<div class="edit-tools"><p class="edit-hint">${T('Stuknij urządzenie, aby je ukryć, zmienić nazwę, kategorię albo pokój. Zmiany działają tylko w Aura domu.')}</p>
       <div class="device-actions">${sensor('temperature','Czujnik temperatury','thermo')}${sensor('humidity','Czujnik wilgotności','water')}<button class="mini" data-act="tab-add" data-val="${escapeHTML(tabKey)}" aria-haspopup="dialog">+ ${escapeHTML(T('Dodaj kafelek'))}</button>${hasCustom ? `<button class="mini" data-act="tab-reset" data-val="${escapeHTML(tabKey)}">${icon('arrow')}${escapeHTML(T('Przywróć domyślne'))}</button>` : ''}</div>
-      ${hidden.length ? `<p class="note-line">${T('Ukryte w tym pokoju')}</p><div class="device-actions">${hidden.map(r=>`<button class="mini" data-act="edit" data-id="${escapeHTML(r.id)}">${icon('power')}${escapeHTML(this.labelFor(r))}</button>`).join('')}</div>` : ''}</div>`;
+      ${this.canManageVirtual() ? `<div class="device-actions"><button class="mini" data-act="virtual-new" data-val="${escapeHTML(room.id)}" aria-haspopup="dialog">+ ${T('Dodaj wirtualne urządzenie')}</button></div>` : ''}
+      ${hidden.length ? `<p class="note-line">${T('Ukryte w tym pokoju')}</p><div class="device-actions">${hidden.map(r=>`<button class="mini" data-act="edit" data-id="${escapeHTML(r.id)}">${icon('power')}${escapeHTML(this.labelFor(r))}</button>`).join('')}</div>` : ''}
+      ${hiddenVirtual.length ? `<p class="note-line">${T('Ukryte kafelki')}</p><div class="device-actions">${hiddenVirtual.map(d=>`<button class="mini" data-act="tab-tile-show" data-tab="${escapeHTML(tabKey)}" data-val="${escapeHTML(d.key)}">+ ${escapeHTML(d.label)}</button>`).join('')}</div>` : ''}</div>`;
   }
+  virtualDashboardKey() {
+    return Array.isArray(this.config?.rooms) ? null : virtualStorage.key();
+  }
+  canManageVirtual() {
+    return Boolean(this.virtualDashboardKey() && this.virtualStorageKey === this.virtualDashboardKey() &&
+      this.virtualStorageStatus === 'ready' && this._hass?.user?.is_admin === true && this._hass.connected !== false &&
+      this.prefsConn && this._hass.connection === this.prefsConn && typeof this._hass.callWS === 'function');
+  }
+  virtualEditorScope() { return JSON.stringify([this.virtualStorageKey,this._hass?.user?.id]); }
+  receiveVirtualDevices(value) {
+    const data = virtualStorage.data(value);
+    this.virtualStorageStatus = data ? 'ready' : 'unavailable';
+    this.virtualRecords = data?.devices || null;
+    this.virtualDefinitions = Object.fromEntries(Object.entries(this.virtualRecords || {}).slice(0,VIRTUAL_DEVICE_LIMIT)
+      .map(([id,device])=>[id,virtualIdOk(id) ? cleanVirtualDevice(device) : null]).filter(([,device])=>device));
+    this.invalidate();
+    this.queue();
+  }
+  virtualSettings() {
+    if (!this.virtualDashboardKey()) return '';
+    const manage = this.canManageVirtual();
+    const available = this.virtualStorageKey === this.virtualDashboardKey() && this.virtualStorageStatus === 'ready';
+    const rows = available ? Object.entries(this.virtualDefinitions || {}) : [];
+    if (!manage && available && !rows.length && this._hass?.connected !== false) return '';
+    const title = T('Wirtualne urządzenia');
+    const listing = rows.map(([id,d])=>{
+      const room = this._hass?.areas?.[d.room];
+      return `<div class="f1-row">${icon(d.icon)}<div><b>${escapeHTML(d.name)}</b><small>${escapeHTML(room ? this.displayText(room.name || d.room) : T('Ten pokój nie istnieje'))}</small></div>
+        ${manage ? `<button class="mini" data-act="virtual-edit" data-val="${escapeHTML(id)}" aria-haspopup="dialog">${T('Edytuj')}</button>` : ''}</div>`;
+    }).join('');
+    const message = available && this._hass?.connected !== false ? T('Wirtualne urządzenia zmienia tylko administrator.')
+      : T('Do konfiguracji wirtualnych urządzeń potrzebny jest dostęp do wspólnego magazynu Home Assistant (od wersji 2025.12).');
+    return `<p class="note-line set-label">${escapeHTML(title)}</p>${listing ? `<div class="card-list">${listing}</div>` : ''}
+      ${manage ? `<div class="device-actions"><button class="mini" data-act="virtual-new" aria-haspopup="dialog">+ ${T('Dodaj wirtualne urządzenie')}</button><button class="mini" data-act="virtual-backup" aria-haspopup="dialog">${T('Kopia ustawień')}</button></div>`
+        : `<p class="note-line">${escapeHTML(message)}</p>`}`;
+  }
+  openVirtualEditor(id,room = '') {
+    if (!this.canManageVirtual()) return;
+    if (id && (!virtualIdOk(id) || !Object.hasOwn(this.virtualDefinitions,id))) return;
+    if (!id && Object.keys(this.virtualRecords).length >= VIRTUAL_DEVICE_LIMIT) {
+      this.toast(T('Najwyżej {n} pozycji.',{n:VIRTUAL_DEVICE_LIMIT})); return;
+    }
+    const areas = this._hass.areas || {}, rooms = Object.keys(areas);
+    const draft = id ? structuredClone(this.virtualDefinitions[id])
+      : {name:'',room:Object.hasOwn(areas,room) ? room : rooms.length === 1 ? rooms[0] : '',icon:'device',status:'',rows:[]};
+    const newId = () => `virtual:${Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')}`;
+    this.openEditor({type:'virtual-device',scope:this.virtualEditorScope(),id:id || newId(),base:id ? this.virtualRecords[id] : undefined,draft});
+  }
+  virtualPickOptions(field) {
+    const ed = this.editing;
+    if (ed?.type !== 'virtual-device' || ed.saving || !this.canManageVirtual()) return null;
+    const d = ed.draft, back = `[data-act="ed-virtual-pick"][data-val="${CSS.escape(field)}"]`;
+    let title, value, options, apply;
+    if (field === 'room') {
+      title = T('Pokój');
+      value = d.room;
+      options = Object.entries(this._hass.areas || {}).map(([id,a])=>[id,this.displayText(a.name || id)]).sort((a,b)=>collator.compare(a[1],b[1]));
+      apply = next=>{ d.room = next; };
+    } else if (field === 'icon') {
+      title = T('Ikona');
+      value = d.icon;
+      options = [['device',T('Urządzenie')],...DEVICE_ICONS.map(([key,label])=>[key,T(label)])];
+      apply = next=>{ d.icon = next; };
+    } else {
+      const index = /^row:\d+$/.test(field) ? Number(field.slice(4)) : -1;
+      if (field !== 'status' && field !== 'add' && !d.rows[index]) return null;
+      if (field === 'add' && d.rows.length >= VIRTUAL_ROW_LIMIT) return null;
+      const used = new Set(d.rows.map(row=>row.entity));
+      if (field !== 'status' && d.status) used.add(d.status);
+      value = field === 'status' ? d.status : d.rows[index]?.entity || '';
+      used.delete(value);
+      title = T(field === 'status' ? 'Główny stan' : field === 'add' ? 'Dodaj encję' : 'Zmień encję');
+      options = this.pickerList(this.getModel().rows.filter(r=>virtualEntityOk(r.id) && !used.has(r.id)),r=>this.displayText(r.roomName));
+      if (field === 'status') options.unshift(['',T('Brak')]);
+      apply = next=>{
+        if (field === 'status') d.status = next;
+        else if (field === 'add') d.rows.push({entity:next,label:''});
+        else d.rows[index].entity = next;
+      };
+    }
+    return {title,value,options,back,search:true,apply:next=>{
+      apply(next);
+      ed.arm = false;
+      this.renderEditor();
+    }};
+  }
+  captureVirtualDraft() {
+    const ed = this.editing;
+    if (ed?.type !== 'virtual-device' || ed.saving) return;
+    const name = this.$('.virtual-name'), labels = this.$('.virtual-fields')?.querySelectorAll('[data-virtual-label]');
+    if (name) ed.draft.name = name.value;
+    for (const input of labels || []) {
+      const row = ed.draft.rows[Number(input.dataset.virtualLabel)];
+      if (row) row.label = input.value;
+    }
+  }
+  renderVirtualPreview() {
+    if (!this.$('#virtual-preview')) return;
+    const d = this.editing.draft;
+    this.setHTML('#virtual-preview',this.deviceCard({...d,name:d.name.trim() || T('Urządzenie'),[VIRTUAL_DEVICE]:this.editing.id},{preview:true}));
+  }
+  renderVirtualEditor(ed,foot) {
+    const message = ed.message ? `<p class="note-line" role="status">${escapeHTML(T(ed.message))}</p>` : '';
+    const button = (action,text,value = '',disabled = false) => `<button class="mini" data-act="ed-virtual-${action}" data-val="${escapeHTML(value)}"${disabled ? ' disabled' : ''}>${escapeHTML(T(text))}</button>`;
+    const saveDisabled = ed.saving || Boolean(ed.conflict);
+    const save = button('save',ed.arm === 'restore' ? 'Stuknij ponownie' : 'Zapisz','',saveDisabled);
+    const retry = ed.conflict ? button('rebase','Zachowaj mój szkic') : '';
+    if (ed.type === 'virtual-backup') {
+      this.setHTML('.aura-dialog',`<h2>${T('Kopia ustawień')} · ${T('Wirtualne urządzenia')}</h2>${message}
+        <label class="ed-label">${T('Kopia ustawień')}<textarea class="ed-input gen-yaml virtual-backup" rows="8" spellcheck="false"${ed.saving ? ' disabled' : ''}>${escapeHTML(ed.text)}</textarea></label>
+        ${foot(`${retry}${button('copy','Kopiuj')}${button('restore',ed.arm === 'restore' ? 'Stuknij ponownie' : 'Wczytaj kopię','',saveDisabled)}`)}`);
+      return;
+    }
+    const d = ed.draft, area = this._hass.areas?.[d.room];
+    const labelOf = id => {
+      const row = this.row(id);
+      return row ? this.labelFor(row) : `${T('Brak encji')} · ${id}`;
+    };
+    const pick = (field,label,disabled = false) => `<button class="preset" data-act="ed-virtual-pick" data-val="${field}" aria-haspopup="dialog"${disabled || ed.saving ? ' disabled' : ''}>${escapeHTML(label)}</button>`;
+    const roomLabel = area ? this.displayText(area.name || d.room) : d.room ? T('Ten pokój nie istnieje') : T('Wybierz pokój…');
+    const iconLabel = DEVICE_ICONS.find(([key])=>key === d.icon)?.[1] || 'Urządzenie';
+    const rows = d.rows.map((row,i)=>`<div class="card-list"><div class="modes">
+        ${pick(`row:${i}`,labelOf(row.entity))}${this.sectionArrows('ed-virtual',String(i),labelOf(row.entity),i,d.rows.length)}
+        ${button('remove','Usuń',String(i),ed.saving)}</div>
+        <label class="ed-label">${T('Etykieta wiersza')}<input class="ed-input" data-virtual-label="${i}" maxlength="${VIRTUAL_NAME_LIMIT}" value="${escapeHTML(row.label)}" autocomplete="off"${ed.saving ? ' disabled' : ''}></label>
+      </div>`).join('');
+    this.setHTML('.aura-dialog',`<h2>${T(ed.base ? 'Wirtualne urządzenia' : 'Dodaj wirtualne urządzenie')}</h2>${message}
+      <div class="card-list virtual-fields">
+        <label class="ed-label">${T('Nazwa')}<input class="ed-input virtual-name" maxlength="${VIRTUAL_NAME_LIMIT}" value="${escapeHTML(d.name)}" autocomplete="off"${ed.saving ? ' disabled' : ''}></label>
+        <p class="note-line">${T('Pokój')}</p>${pick('room',roomLabel)}
+        <p class="note-line">${T('Ikona')}</p>${pick('icon',T(iconLabel))}
+        <p class="note-line">${T('Główny stan')}</p>${pick('status',d.status ? labelOf(d.status) : T('Brak'))}
+        ${rows}${pick('add',T('Dodaj encję'),d.rows.length >= VIRTUAL_ROW_LIMIT)}
+      </div><div id="virtual-preview"></div>
+      ${foot(`${retry}${ed.base ? button('delete',ed.arm === 'delete' ? 'Stuknij ponownie' : 'Usuń','',saveDisabled) : ''}${save}`)}`);
+    delete this.signatures['#virtual-preview'];
+    this.renderVirtualPreview();
+  }
+  async virtualEditorAction(act,val) {
+    const ed = this.editing;
+    if (!ed || !act.startsWith('ed-virtual-') || ed.saving) return;
+    if (ed.type === 'virtual-device') this.captureVirtualDraft();
+    else {
+      const typed = this.$('.virtual-backup')?.value ?? ed.text;
+      if (typed !== ed.text) ed.arm = '';
+      ed.text = typed;
+    }
+    if (!this.canManageVirtual() || ed.scope !== this.virtualEditorScope()) {
+      ed.message = 'Nie udało się zapisać wirtualnych urządzeń. Szkic został zachowany.';
+      this.renderEditor();
+      return;
+    }
+    const action = act.slice('ed-virtual-'.length), arm = ed.arm;
+    ed.arm = '';
+    if (action === 'pick') { this.openPicker('virtual-device',val); return; }
+    if (action === 'copy') { void this.copyText(ed.text,'Skopiowano kopię ustawień do schowka',()=>{}); return; }
+    if (action === 'rebase' && ed.conflict) {
+      ed.base = ed.conflict.current;
+      ed.conflict = null;
+      ed.message = '';
+      this.renderEditor();
+      return;
+    }
+    if (['remove','up','down'].includes(action)) {
+      const i = Number(val), rows = ed.draft.rows;
+      if (!Number.isInteger(i) || i < 0 || i >= rows.length) return;
+      if (action === 'remove') rows.splice(i,1);
+      else {
+        const to = i + (action === 'up' ? -1 : 1);
+        if (to < 0 || to >= rows.length) return;
+        [rows[i],rows[to]] = [rows[to],rows[i]];
+      }
+      this.renderEditor();
+      return;
+    }
+    if (ed.conflict || !['save','delete','restore'].includes(action)) return;
+    let next;
+    if (action === 'save') {
+      const source = this.row(ed.draft.status || ed.draft.rows[0]?.entity);
+      const name = ed.draft.name.trim() || (this.labelFor(source) || T('Wirtualne urządzenie')).slice(0,VIRTUAL_NAME_LIMIT);
+      next = cleanVirtualDevice({...ed.draft,name});
+      if (!next || !Object.hasOwn(this._hass.areas || {},next.room)) {
+        ed.message = 'Wybierz pokój i co najmniej jedną encję.';
+        this.renderEditor();
+        return;
+      }
+    }
+    if (action === 'restore') {
+      let backup;
+      try { if (ed.text.length <= 256000) backup = JSON.parse(ed.text); } catch {}
+      const values = backup?.v === 1 && isObj(backup.devices) ? Object.entries(backup.devices) : null;
+      if (values && values.length <= VIRTUAL_DEVICE_LIMIT) {
+        const cleaned = values.map(([id,value])=>[id,virtualIdOk(id) ? cleanVirtualDevice(value) : null]);
+        if (cleaned.every(([,value])=>value)) next = Object.fromEntries(cleaned);
+      }
+      if (!next) {
+        ed.message = 'Nieprawidłowa kopia wirtualnych urządzeń.';
+        this.renderEditor();
+        return;
+      }
+    }
+    if ((action === 'delete' || action === 'restore') && arm !== action) {
+      ed.arm = action;
+      this.renderEditor();
+      return;
+    }
+    const hass = this._hass, key = this.virtualStorageKey, user = hass.user.id, conn = hass.connection;
+    const active = () => this.editing === ed && this.canManageVirtual() && this.virtualStorageKey === key &&
+      this._hass.user.id === user && this._hass.connection === conn;
+    ed.saving = true;
+    ed.message = '';
+    this.renderEditor();
+    const result = await virtualStorage.update(hass,key,ed.id,ed.base,next,active);
+    ed.saving = false;
+    if (this.editing !== ed) return;
+    if (result.status === 'saved') {
+      this.$('.aura-dialog')?.close();
+      this.toast(T(action === 'delete' ? 'Usunięto' : 'Zapisano'));
+      return;
+    }
+    if (result.status === 'conflict') ed.conflict = result;
+    ed.message = result.status === 'conflict' ? 'Wspólna konfiguracja się zmieniła. Szkic nie został zapisany.'
+      : 'Nie udało się zapisać wirtualnych urządzeń. Szkic został zachowany.';
+    this.renderEditor();
+  }
+
   // Ustawienia → Urządzenia w Aura: zmienione / ukryte / do sprawdzenia albo wyszukiwanie po nazwie
   renderDevList() {
     if (!this.$('#dev-list')) return;
@@ -5389,7 +7161,7 @@ class AuraDomu extends HTMLElement {
     const sec = {windows:[],leaks:[],co:[],motion:[],batteries:[]}, secDevices = new Set();
     const heat = [];
     const rooms = [], spare = [];
-    const isAC = row => (row.attrs.hvac_modes || []).some(m=>['cool','dry','fan_only'].includes(m));
+    const entities = this.prefs().entities;
     const list = [...areas.values()].sort((a,b)=>collator.compare(a.name,b.name));
     const cams = [], locks = [];
     const floors = this._hass?.floors || {};
@@ -5424,13 +7196,14 @@ class AuraDomu extends HTMLElement {
         if (toggleDomains.has(row.domain) && (['light','fan','other'].includes(row.kind) || row.kind === 'socket' && row.domain !== 'switch')) { if (row.kind !== 'other') cfg.lights.push(row.kind === 'fan' ? {...item,type:'fan'} : item); continue; }
         if (row.domain === 'light') cfg.lights.push(item);
         else if (row.domain === 'fan' && isFanName(row)) cfg.lights.push({...item,type:'fan'});
-        else if (row.domain === 'fan' || row.domain === 'humidifier') (cfg.devices ||= []).push({type:/purif|oczysz|air|powietrz|core/.test(fold(`${row.name} ${row.id}`)) ? 'purifier' : 'fan',name:item.name,entity:row.id});
+        else if (row.domain === 'fan' || row.domain === 'humidifier') (cfg.devices ||= []).push({type:fanDeviceType(row),name:item.name,entity:row.id});
         else if (row.domain === 'switch' && (lightSwitches.has(row.id) || isLightName(row) || isLightDevice(row,devices[registry[row.id]?.device_id]))) cfg.lights.push(item);
         else if (row.domain === 'switch' && isFanName(row) && row.kind !== 'socket') cfg.lights.push({...item,type:'fan'});
         else if (row.domain === 'switch' && (row.kind === 'socket' || isSocketName(row,devices[registry[row.id]?.device_id]))) cfg.sockets.push(item);
         else if (row.domain === 'climate') {
           cfg.climate.push(item);
-          if ((row.attrs.hvac_modes || []).includes('heat') && !isAC(row)) heat.push({row,area});
+          const central = entities[row.id]?.central_heat;
+          if (central == null ? (row.attrs.hvac_modes || []).includes('heat') && !this.isAC(row) : central && this.canHeat(row)) heat.push({row,area});
         }
         else if (row.domain === 'media_player') { if (!camDevs.has(registry[row.id]?.device_id)) cfg.media.push(item); }
         else if (row.domain === 'vacuum') (cfg.devices ||= []).push({type:'vacuum',name:item.name,entity:row.id});
@@ -5466,7 +7239,8 @@ class AuraDomu extends HTMLElement {
         const d = devs[dev] || {}, label = fold(`${d.name_by_user || ''} ${d.name || ''} ${d.model || ''} ${list.map(r=>r.id).join(' ')}`);
         const hc = list.some(r=>/^home_connect/.test(registry[r.id]?.platform || ''));
         const kind = APPLIANCE_KINDS.find(([re])=>re.test(label))?.[1] || (hc ? HC_MODELS.find(([re])=>re.test(fold(d.model || '').replace(/\s+/g,'')))?.[1] : '');
-        if (!kind) continue;
+        // #219: robot sprzątający ze stacją myjącą (Dreame: „wash”, „washing”) to nie pralka
+        if (!kind || cleaners.has(dev)) continue;
         const tk = r => String(registry[r.id]?.translation_key || '');
         const sens = list.filter(r=>r.domain === 'sensor');
         const pick = re => sens.find(r=>re.test(fold(`${r.id.split('.')[1]} ${tk(r)} ${r.name}`)));
@@ -5486,7 +7260,7 @@ class AuraDomu extends HTMLElement {
         // sterowanie (Home Connect i podobne): wybór programu, start przez „aktywny program”, stop, drzwi, zgoda na zdalny start
         const by = (domain,keys,re,not) => list.find(r=>r.domain === domain && r !== not && keys.includes(tk(r))) || (re ? list.find(r=>r.domain === domain && r !== not && re.test(fold(`${r.id.split('.')[1]} ${tk(r)} ${r.name}`))) : null);
         const start = by('select',['active_program'],/active_program|aktives_programm|aktywny_program/) || by('button',['start','start_program','start_stop'],/(^|_)(start|starten|uruchom)(_program|_programm)?$/);
-        const program = by('select',['selected_program','program','programs','program_select','washer_program','dryer_program','dishwasher_program'],/selected_program|ausgewahltes_programm|wybrany_program|(^|_)(program|programm|programme)(_|$)/,start);
+        const program = by('select',['selected_program','program','programs','program_select','washer_program','dryer_program','dishwasher_program'],/selected_program|ausgewahltes_programm|wybrany_program|(^|[_ ])(program|programm|programme)([_ ]|$)/,start);
         const stop = by('button',['stop_program','stop','cancel_program'],/stop_program|programm_stoppen|zatrzymaj_program|(^|_)(stop|stopp|stoppen|cancel|abbrechen)$/);
         const pause = by('button',['pause_program'],/pause_program|programm_pausieren/), resume = by('button',['resume_program'],/resume_program|programm_fortsetzen/);
         const door = list.find(r=>r.domain === 'binary_sensor' && (tk(r) === 'door' || r.attrs.device_class === 'door'));
@@ -5548,6 +7322,9 @@ class AuraDomu extends HTMLElement {
         const room = rooms.find(r=>r.id === area.id);
         return {name:area.name,climate:main.row.id,sub:short(main.row,area.name),...(fl ? {floor_climate:fl.row.id} : {}),...(room?.humidity ? {humidity:room.humidity} : {})};
       });
+      for (const {row,area} of heat) {
+        if (entities[row.id]?.central_heat && !hRooms.some(r=>r.climate === row.id || r.floor_climate === row.id)) hRooms.push({name:area.name,climate:row.id,sub:short(row,area.name)});
+      }
       heating = {source:pick.row.id,source_name:short(pick.row,pick.area.name),rooms:hRooms};
       // w HA nie ma kotła ani innego źródła ciepła (mieszkanie, ciepło sieciowe): zakładka bez karty kotła.
       // Zapisane w `system`, żeby skopiowany YAML działał tak samo; z kotłem YAML zostaje bez zmian
@@ -5559,10 +7336,14 @@ class AuraDomu extends HTMLElement {
   // konfiguracja, która faktycznie działa: własna albo dobrana automatycznie
   effective() {
     const m = this.getModel(), a = this.auto || {};
-    const out = {rooms:m.roomsCfg};
+    const out = {rooms:m.roomsCfg.filter(r=>!r[VIRTUAL_DEVICE]).map(r=>{
+      if (!r.devices?.some(d=>d[VIRTUAL_DEVICE])) return r;
+      const {devices,...room} = r, physical = devices.filter(d=>!d[VIRTUAL_DEVICE]);
+      return physical.length ? {...room,devices:physical} : room;
+    })};
     if (this.config?.labels) out.labels = this.config.labels;
     const sec = this.config?.security_page || this.config?.security || a.security_page;
-    const heat = this.config?.heating_page || a.heating_page;
+    const heat = this.heatCfg();
     if (sec) out.security_page = sec;
     if (heat) out.heating_page = heat;
     return out;
@@ -5834,6 +7615,35 @@ class AuraDomu extends HTMLElement {
   // kolejność: słabe bez procentów na początku, potem procenty rosnąco, w porządku bez procentów na końcu
   batteryRank(r) { if (this.isBinBattery(r)) return r.state === 'on' ? -1 : 101; const v = Number(r?.state); return Number.isFinite(v) ? v : 999; }
   batteryText(r) { return this.isBinBattery(r) ? T(r.state === 'on' ? 'Niska' : 'OK') : `${Math.round(Number(r.state))}%`; }
+  batteryNames(rows, showRoom = false) {
+    const groups = new Map(), names = new Map();
+    for (const r of rows) {
+      const room = showRoom ? fold(this.displayText(r.roomName || this.haAreaName(r.id))) : '';
+      if (!groups.has(room)) groups.set(room,[]);
+      groups.get(room).push(r);
+    }
+    for (const group of groups.values()) {
+      const counts = new Map();
+      for (const r of group) {
+        const label = this.labelFor(r), key = fold(label);
+        names.set(r.id,label);
+        counts.set(key,(counts.get(key) || 0) + 1);
+      }
+      const options = group.map(r=>{
+        const entry = this._hass.entities?.[r.id], label = names.get(r.id), key = fold(label);
+        const device = this._hass.devices?.[entry?.device_id];
+        const generic = batteryLabels.has(key.replace(/ \d+$/,'')) || entry?.translation_key === 'battery' && !entry.name?.trim();
+        if (label === r.id && !device) return {...r,alias:label};
+        if (generic && device && key === fold(r.attrs.friendly_name)) {
+          return {...r,attrs:{...r.attrs,friendly_name:null}};
+        }
+        if (generic || counts.get(key) > 1 || label === r.id) return r;
+        return {...r,alias:label};
+      });
+      for (const [id,name] of this.pickerNames(options)) names.set(id,name);
+    }
+    return names;
+  }
   allBatteries(rows) {
     const reg = this._hass?.entities || {}, phones = new Set(this.personCards().map(p=>p.battery).filter(Boolean));
     const energySoc = new Set((this.energySources()?.battery || []).map(b=>b.soc).filter(Boolean));
@@ -5977,7 +7787,7 @@ class AuraDomu extends HTMLElement {
   overview(rows,rooms) {
     const lights = rows.filter(row => this.isLight(row));
     const lightsOn = lights.filter(row=>row.state === 'on');
-    const climate = rows.filter(row=>row.domain === 'climate' && available(row) && !row.vehicle);
+    const climate = rows.filter(row=>row.domain === 'climate' && available(row) && !row.vehicle && this.prefs().entities[row.id]?.central_heat !== false);
     const climateRow = this.mainClimate();
     const energy = this.powerRow(rows);
     const priceId = this.config?.price_entity || this.config?.energy_page?.el_rate;
@@ -6001,13 +7811,14 @@ class AuraDomu extends HTMLElement {
       const batMeta = [batKwh,batPower].filter(Boolean).join(' · ');
       homeBat = `<div class="home-bat" style="--bat:${batPct.toFixed(1)}%;--bat-c:${batTone}"><div class="home-bat-row"><span>${escapeHTML(`${T('magazyn')} ${format(flow.soc)}%`)}</span>${batMeta ? `<small>${escapeHTML(batMeta)}</small>` : ''}</div><span class="home-bat-bar" role="img" aria-label="${escapeHTML(`${T('magazyn')} ${format(flow.soc)}%`)}"><i></i></span></div>`;
     }
-    const security = this.securityRows(rows);
+    const security = this.securityRows(rows), secConfig = this.securityConfig();
     const urgent = [...new Set([...security.filter(row=>(criticalClasses.has(row.attrs.device_class) && row.state === 'on') || row.state === 'triggered'),...this.lifeAlarms(rows)])];
-    const alarmPanels = security.filter(row=>row.domain === 'alarm_control_panel' && available(row)), alarmState = alarmCombined(alarmPanels);
-    const configuredOpenings = listOf(this.securityConfig()?.windows).map(item=>this.row(item.entity));
+    const alarmPanels = secConfig ? secConfig.alarms.map(item=>this.row(item.entity)) : security.filter(row=>row.domain === 'alarm_control_panel');
+    const alarmState = alarmCombined(alarmPanels);
+    const configuredOpenings = listOf(secConfig?.windows).map(item=>this.row(item.entity));
     const openings = configuredOpenings.length ? configuredOpenings : security.filter(row=>row.domain === 'binary_sensor' && openingClasses.has(row.attrs.device_class));
     const open = openings.filter(row=>openingReading(row) === 'open');
-    const weather = rows.find(row=>row.id === this.config?.weather_entity && row.domain === 'weather' && available(row)) || rows.find(row=>row.domain === 'weather' && available(row));
+    const weatherId = this.weatherChoice(), weather = rows.find(row=>row.id === weatherId && row.domain === 'weather' && available(row)) || rows.find(row=>row.domain === 'weather' && available(row));
     const heating = climate.some(row=>row.attrs.hvac_action === 'heating');
     const unit = this.tempUnit();
     const temperature = climateRow?.attrs.current_temperature;
@@ -6028,11 +7839,11 @@ class AuraDomu extends HTMLElement {
       if (srcT.length) avg = srcT.reduce((a,b)=>a + b,0) / srcT.length;
     }
     const h = this.hour();
-    const mood = urgent.length ? 'alert' : (h >= 23 || h < 6) && !lightsOn.length ? 'night' : climateRow?.attrs.hvac_action === 'heating' || (watts ?? 0) > 1500 ? 'active' : 'calm';
+    const mainHeats = climateRow?.attrs.hvac_action === 'heating' && this.prefs().entities[climateRow.id]?.central_heat !== false;
+    const mood = urgent.length ? 'alert' : (h >= 23 || h < 6) && !lightsOn.length ? 'night' : mainHeats || (watts ?? 0) > 1500 ? 'active' : 'calm';
     const chips = [];
     if (urgent.length) chips.push(['shield',`${T('Wykryto alarm')}: ${urgent.slice(0,3).map(r=>this.labelFor(r)).join(', ')}${urgent.length > 3 ? ` ${T('i {n} więcej',{n:urgent.length - 3})}` : ''}`]);
     if (lights.some(available)) chips.push(['light',`${lightsOn.length} ${T('wł.')}`]);
-    const mainHeats = climateRow?.attrs.hvac_action === 'heating';
     const roomsCall = !mainHeats && climate.some(row=>row !== climateRow && (row.attrs.hvac_action === 'heating' || Number(row.attrs.valve_open_percent) > 0));
     if (houseT.mode === 'thermostat') { if (temperature != null) chips.push(['thermo',`${format(temperature,unit)}${mainHeats ? ` · ${T('grzeje')}` : roomsCall ? ` · ${T('pokoje proszą o ciepło')}` : ''}`]); }
     else if (houseT.value != null) chips.push(['thermo',`${format(houseT.value,unit)} · ${houseT.mode === 'room' ? houseT.room.name : T('średnia')}${mainHeats ? ` · ${T('grzeje')}` : roomsCall ? ` · ${T('pokoje proszą o ciepło')}` : ''}`]);
@@ -6054,12 +7865,12 @@ class AuraDomu extends HTMLElement {
     if (binNext && binNext.n <= 1) chips.push(['bin',`${T(binNext.n === 0 ? 'Kosze dziś' : 'Kosze jutro')}: ${andList(binNext.bins.map(b=>b.adj))}`]);
     const chipMode = this.batteryChipMode(), weak = chipMode !== 'off' ? this.lowBatteries(rows).filter(r=>!this.batteryMuted(r.id)) : [], allBat = chipMode === 'all' && !weak.length ? this.allBatteries(rows) : [];
     const deaf = [...new Set([...security.filter(row=>!available(row)),...listOf(this.securityConfig()?.locks).map(i=>this.row(i.entity)).filter(r=>r && !available(r))])];
-    const few = list => `${list.slice(0,3).map(r=>this.labelFor(r)).join(', ')}${list.length > 3 ? ` ${T('i {n} więcej',{n:list.length - 3})}` : ''}`;
+    const few = (list,names) => `${list.slice(0,3).map(r=>names?.get(r.id) || this.labelFor(r)).join(', ')}${list.length > 3 ? ` ${T('i {n} więcej',{n:list.length - 3})}` : ''}`;
     if (weak.length) chips.push(['bolt',plN(weak.length,'słaba bateria','słabe baterie','słabych baterii'),'battery-list']);
     else if (allBat.length) chips.push(['battery',`${T('Baterie')} · ${this.batteryText(allBat[0])}`,'battery-list']);
     if (deaf.length) chips.push(['sensor',T('{n} bez odczytu',{n:deaf.length})]);
     const brief = [lights.some(available) && `${T('Światła')} · ${lightsOn.length} ${T('wł.')}`,mainHeats ? T('Ogrzewanie pracuje') : roomsCall && T('Pokoje proszą o ciepło'),urgent.length && T('Wykryto alarm'),
-      weak.length && `${cap(plN(weak.length,'słaba bateria','słabe baterie','słabych baterii'))}: ${few(weak)}`,deaf.length && `${T('Brak odczytu')}: ${few(deaf)}`].filter(Boolean).join(' / ');
+      weak.length && `${cap(plN(weak.length,'słaba bateria','słabe baterie','słabych baterii'))}: ${few(weak,this.batteryNames(weak))}`,deaf.length && `${T('Brak odczytu')}: ${few(deaf)}`].filter(Boolean).join(' / ');
     this.snapshot = {
       brief:brief || T('Stan urządzeń i pomieszczeń'), weather:weather ? [this.stateText(weather),(()=>{ const a = this.airSummary(); return a?.level != null ? `${T('jakość powietrza')}: ${T(AQ_LEVELS[a.level]).toLowerCase()}` : ''; })()].filter(Boolean).join(' · ') : '', power, chips, mood,
       hue:mood === 'alert' ? 6 : Math.round(210 + Math.min(1,Math.max(0,(avg - 16) / 6)) * 175) % 360,
@@ -6082,28 +7893,30 @@ class AuraDomu extends HTMLElement {
     // a niedostępny czujnik ruchu nie daje „Niepełne dane”
     const quiet = row => row.domain === 'binary_sensor' && ['motion','occupancy','presence'].includes(row.attrs.device_class);
     const missing = security.filter(row=>!available(row) && !quiet(row));
-    const configuredEntrances = listOf(this.securityConfig()?.locks);
-    const entranceRows = configuredEntrances.map(item=>this.row(item.entity));
+    const entranceRows = secConfig ? listOf(secConfig.locks).map(item=>this.row(item.entity)) : security.filter(securityLock);
     const entrances = entranceRows.filter(Boolean);
-    const entrancesMissing = entranceRows.some(row=>['unknown','unavailable'].includes(entranceReading(row)));
-    missing.push(...entrances.filter(r=>['unknown','unavailable'].includes(entranceReading(r)) && !missing.includes(r)));
-    const openingsMissing = openings.filter(row=>['unknown','unavailable'].includes(openingReading(row))).length;
-    const nameOf = row => this.labelFor(row), names = list => this.distinctNames(list).join(', ');
+    const entrancesMissing = entranceRows.some(row=>incompleteSecurityReading(entranceReading(row)));
+    missing.push(...entrances.filter(row=>incompleteSecurityReading(entranceReading(row)) && !missing.includes(row)));
+    const openingsMissing = openings.some(row=>incompleteSecurityReading(openingReading(row)));
+    const names = list => this.distinctNames(list).join(', ');
     // jak w zakładce Ochrona: kamery i czujniki zamiast samej liczby encji
     const camCount = this.securityConfig() ? listOf(this.securityConfig().cameras).length : security.filter(row=>row.domain === 'camera').length;
     const sensorCount = security.filter(row=>row.domain === 'binary_sensor').length;
     const securityCount = [camCount && plN(camCount,'kamera','kamery','kamer'),sensorCount && plN(sensorCount,'czujnik','czujniki','czujników')].filter(Boolean).join(' · ') || plN(security.length,'czujnik','czujniki','czujników');
-    const securityNote = urgent.length ? names(urgent) : open.length ? `${T('Otwarte')}: ${names(open)}`
-      : !openings.length ? securityCount : T(openingsMissing ? 'Brak odczytu okien' : 'Okna zamknięte');
+    const securityNote = urgent.length ? names(urgent) : openings.length ? openingSummary(openings,openingsMissing,names(open)) : securityCount;
     const missingNote = missing.length ? `<small class="warn">${T('Brak odczytu')}: ${escapeHTML(this.distinctNames(missing).slice(0,3).join(', '))}${this.distinctNames(missing).length > 3 ? ` ${T('i {n} więcej',{n:this.distinctNames(missing).length - 3})}` : ''}</small>` : '';
-    const guard = this.row(this.securityConfig()?.guard);
-    const guardName = guard && available(guard) ? this.displayText(this.securityConfig()?.guard_options?.[guard.state]?.name || guard.state) : '';
-    const unlocked = entrances.filter(r=>r.domain === 'lock' ? ['unlocked','open','jammed'].includes(r.state) : ['open','opening'].includes(r.state));
-    const lockedAll = entranceRows.length > 0 && entranceRows.every(row=>entranceReading(row) === 'closed');
-    const securityValue = urgent.length ? 'Alarm!' : entrancesMissing ? T('Niepełne dane') : guardName || ((!alarmState || alarmState === 'disarmed') && lockedAll ? T('Zaryglowane') : alarmState ? this.alarmLabel(alarmState,alarmPanels) : security.length ? T(missing.length ? 'Niepełne dane' : 'Spokój') : '—');
-    const lockNote = !unlocked.length || urgent.length ? '' : [[unlocked.filter(r=>r.domain === 'lock'),'Odryglowane'],[unlocked.filter(r=>r.domain !== 'lock'),'Otwarte']]
+    const guard = this.row(secConfig?.guard);
+    const guardName = guard && available(guard) ? this.displayText(secConfig.guard_options?.[guard.state]?.name || guard.state) : '';
+    const unsecured = entrances.filter(row=>entranceReading(row) === 'open');
+    const alarmText = alarmState ? this.alarmLabel(alarmState,alarmPanels.filter(Boolean)) : '';
+    const securityGaps = entrancesMissing || openingsMissing || alarmPanels.some(row=>!available(row)) || Boolean(secConfig?.guard && !available(guard)) || missing.length > 0;
+    const securityValue = securityStatus({
+      alert:urgent.length,open:open.length,unsecured,guard:guardName,alarm:alarmText,entrances,missing:securityGaps,
+      fallback:security.length ? T('Spokój') : '—'
+    });
+    const lockNote = !unsecured.length || urgent.length ? '' : [[unsecured.filter(unlockedReading),'Odryglowane'],[unsecured.filter(row=>!unlockedReading(row)),'Otwarte']]
       .filter(([list])=>list.length).map(([list,label])=>`<small class="warn">${T(label)}: ${escapeHTML(names(list))}</small>`).join('');
-    const alarmNote = alarmState === 'disarmed' && lockedAll && !urgent.length && !guardName ? `<small>${escapeHTML(`${T('Alarm')}: ${T(alarmShort.disarmed).toLowerCase()}`)}</small>` : '';
+    const alarmNote = alarmText && alarmState !== 'triggered' && alarmText !== securityValue ? `<small>${escapeHTML(`${T('Alarm')}: ${alarmText}`)}</small>` : '';
     const securityBody = `<span class="value">${escapeHTML(securityValue)}</span><small>${escapeHTML(securityNote)}</small>${alarmNote}${lockNote}${missingNote}`;
 
     const shadesOpen = cs ? cs.list.filter(r=>r.state !== 'closed').length : 0;
@@ -6114,17 +7927,20 @@ class AuraDomu extends HTMLElement {
       lights:lights.length ? this.card('lights',lightsOn.length > 0,lightsBody,drawing('light'),true) : '',
       climate:this.card('climate',heating,houseT.mode === 'thermostat' ? this.climateBody(climateRow) : this.houseTempBody(houseT,true),drawing('climate'),true),
       energy:this.card('energy',available(energy) || flowHome != null,energyBody,'',true),
-      security:security.some(row=>!quiet(row)) || camCount > 0 || entranceRows.length > 0 || urgent.length ? this.card('security',urgent.length > 0 || open.length > 0 || missing.length > 0 || openingsMissing > 0 || entrancesMissing || unlocked.length > 0,securityBody,drawing('shield'),true) : '',
+      security:security.some(row=>!quiet(row)) || camCount > 0 || entranceRows.length > 0 || openings.length || alarmPanels.length || urgent.length ? this.card('security',urgent.length > 0 || open.length > 0 || securityGaps || unsecured.length > 0,securityBody,drawing('shield'),true) : '',
       covers:cs ? this.card('covers',shadesOpen > 0,coversBody,drawing('blinds'),true) : '',
       bins:binsVisible ? this.binHomeCard(binNext) : '',
       football:this.tabVisible('football') ? this.footballHomeCard() : '',
       shopping:this.todoHomeCard(),
       calendar:this.tabVisible('calendar') ? this.calendarHomeCard() : '',
+      calendar_month:this.tabVisible('calendar') ? this.calendarMonthCard() : '',
     };
     const items = baseCards.map(({key})=>cards[key] ? {key,label:this.cardLabel(key),html:cards[key],on:homeCardOn(key),canShow:true} : null).filter(Boolean);
     const {visible,hidden} = this.resolveTabGroup('home',items,{includeAdd:true});
     this.homeHidden = hidden;
     this.overviewCount = visible.length;
+    // #211: a full-width card takes its own row, so it does not count for the number of columns
+    this.overviewNarrow = visible.filter(it=>!/^<article class="tile wide-tile/.test(it.html)).length;
     if (this.tabEdit === 'home') {
       const groupKeys = visible.map(x=>x.key);
       return visible.map((it,i)=>this.wrapEditableTile('home',it,i,visible.length,groupKeys)).join('');
@@ -6209,7 +8025,7 @@ class AuraDomu extends HTMLElement {
     if (!available(row) || modes.length < 2 || this.readOnly(row.id)) return '';
     const id = escapeHTML(row.id), cur = row.attrs.preset_mode, busy = this.pending.has(`${row.id}:set_preset_mode`);
     return `<div class="modes preset-modes">${modes.map(pm=>{
-      const k = pm.toLowerCase(), label = acValueLabels[k] ? T(acValueLabels[k]) : cap(pm.replace(/_/g,' '));
+      const k = pm.toLowerCase(), known = thermoPresetLabels[k] || acValueLabels[k], label = known ? T(known) : cap(pm.replace(/_/g,' '));
       return `<button class="preset" data-act="preset" data-val="${escapeHTML(pm)}" data-id="${id}" aria-pressed="${cur === pm}" ${busy || cur === pm ? 'disabled' : ''}>${icon(presetGlyph[k] || 'spark')}${escapeHTML(label)}</button>`;
     }).join('')}</div>`;
   }
@@ -6244,35 +8060,56 @@ class AuraDomu extends HTMLElement {
     if (!status.length && room.cfg?.devices?.length) {
       const device = room.cfg.devices.find(d=>this.row(d.status)) || room.cfg.devices[0];
       const st = this.row(device.status);
-      const name = this.displayText(device.name || T('Urządzenie'));
+      const name = this.displayText(this.row(device.entity)?.alias || device.name || T('Urządzenie'));
       status.push(st ? `${name}: ${this.stateText(st)}` : name);
     }
-    // pokój ma urządzenia, ale chwilowo nic nie odpowiada (np. bramka po aktualizacji): „brak odczytu”, a nie „brak urządzeń”
+    // pokój ma urządzenia, ale chwilowo nic nie odpowiada (np. bramka po aktualizacji): „brak odczytu”; pusty pokój (#94) nie brzmi jak błąd
     const silent = room.cfg && (room.cfg.temperature || room.cfg.humidity || listOf(room.cfg.lights).length || listOf(room.cfg.covers).length || listOf(room.cfg.climate).length);
-    return {lights,on,text:status.join(' · ') || (room.cfg ? T(silent ? 'Brak odczytu' : 'Brak urządzeń') : plN(room.rows.length,'encja','encje','encji'))};
+    return {lights,on,text:status.join(' · ') || (room.cfg ? T(silent ? 'Brak odczytu' : 'Gotowy na pierwsze urządzenie') : plN(room.rows.length,'encja','encje','encji'))};
   }
 
-  // piętra: z obszarów HA (Ustawienia → Obszary → piętra) albo `floor:` w konfiguracji pokoju
+  floorIdsByName() {
+    const byName = new Map();
+    for (const [id,floor] of Object.entries(this._hass?.floors || {})) {
+      if (floor?.name) byName.set(floor.name,byName.has(floor.name) ? null : id);
+    }
+    return byName;
+  }
+
+  roomFloorGroups(rooms) {
+    const floors = this._hass?.floors || {}, areas = this._hass?.areas || {};
+    const byName = this.floorIdsByName(), groups = new Map();
+    const auto = !Array.isArray(this.config?.rooms);
+    for (const room of rooms) {
+      const name = room.cfg?.floor ? String(room.cfg.floor) : '';
+      const id = auto && name ? areas[room.id]?.floor_id : null;
+      const floor = id ? floors[id] : floors[byName.get(name)];
+      const key = id && floor?.name ? `floor-id:${id}` : `floor:${name}`;
+      if (!groups.has(key)) {
+        const label = name ? this.displayText(name) : T('Pozostałe');
+        groups.set(key,{key,name,label:id && byName.get(name) === null ? `${label} · ${id}` : label,level:Number(floor?.level ?? 99),rooms:[]});
+      }
+      groups.get(key).rooms.push(room);
+    }
+    return [...groups.values()].sort((a,b)=>(a.name === '') - (b.name === '') || a.level - b.level);
+  }
+
   floorGroups(rooms) {
-    const editing = this.tabEdit === 'rooms', named = rooms.filter(r=>r.id !== '__unassigned');
-    const groups = new Map();
-    for (const room of named) { const f = room.cfg?.floor ? String(room.cfg.floor) : ''; if (!groups.has(f)) groups.set(f,[]); groups.get(f).push(room); }
+    const editing = this.tabEdit === 'rooms';
+    const groups = this.roomFloorGroups(rooms.filter(r=>r.id !== '__unassigned'));
     const item = room => ({key:`room:${room.id}`,label:this.displayText(room.name),html:this.roomTile(room)});
-    if (groups.size < 2) {
+    if (groups.length < 2) {
       const g = this.tabGridItems('rooms',rooms.map(item),'rooms',{includeAdd:true,editing});
       return {html:g.html || (!rooms.length ? `<p class="empty">${T('Brak pomieszczeń. Dodaj listę „rooms” w konfiguracji karty.')}</p>` : ''),hidden:g.hidden};
     }
-    const levels = Object.fromEntries(Object.values(this._hass?.floors || {}).map(f=>[f.name,Number(f.level ?? 0)]));
-    const order = [...groups.keys()].sort((a,b)=>(a === '') - (b === '') || (levels[a] ?? 99) - (levels[b] ?? 99));
     const hidden = [];
-    const blocks = order.map(f=>{
-      const list = groups.get(f), lights = list.flatMap(r=>this.roomLights(r)), on = lights.filter(r=>r.state === 'on').length;
+    const blocks = groups.map(({key,label,rooms:list})=>{
+      const lights = list.flatMap(r=>this.roomLights(r)), on = lights.filter(r=>r.state === 'on').length;
       const temps = list.map(r=>this.roomTemp(r)).filter(Number.isFinite);
       const sum = [lights.length && (on ? T('{n} wł.',{n:on}) : T('Zgaszone')),temps.length && (Math.min(...temps) === Math.max(...temps) ? format(temps[0],this.tempUnit()) : `${format(Math.min(...temps))}–${format(Math.max(...temps),this.tempUnit())}`)].filter(Boolean).join(' · ');
       const g = this.tabGridItems('rooms',list.map(item),'rooms',{editing});
       hidden.push(...g.hidden);
-      const label = f ? this.displayText(f) : T('Pozostałe');
-      return {key:`floor:${f}`,label,html:this.block(label,'home',g.html,sum ? `<span class="floor-sum">${escapeHTML(sum)}</span>` : '')};
+      return {key,label,html:this.block(label,'home',g.html,sum ? `<span class="floor-sum">${escapeHTML(sum)}</span>` : '')};
     });
     blocks.push({key:'extra',label:'Dodatkowe kafelki',html:this.tabExtraBlock('rooms',editing)});
     return {html:this.tabSections('rooms',blocks),hidden};
@@ -6372,6 +8209,25 @@ class AuraDomu extends HTMLElement {
     const c = Number(this.noticeCfg().silent_hours);
     return Number.isFinite(c) && c >= 1 && c <= 168 ? Math.round(c) : 24;
   }
+  // #189: urządzenia, które mają pracować stale (pompa, zamrażarka): czujnik mocy i czas w minutach (domyślnie 30)
+  stoppedDevices() {
+    const U = this.uiPrefs(), m = isObj(U.stopped_min) ? U.stopped_min : {};
+    return strList(U.stop_devices).slice(0,30).map(id=>({id,min:STOP_MINUTES.includes(m[id]) ? m[id] : 30}));
+  }
+  // urządzenia stojące (moc do STOP_WATTS) dłużej niż ich czas; brak odczytu nie liczy się jako postój.
+  // Początek postoju pamiętany od pierwszego odczytu bliskiego 0 (drobne wahania 0,0–0,4 W go nie przesuwają).
+  stoppedList(now = Date.now()) {
+    const memo = this.stopSince ||= {}, picked = new Set(), out = [], soon = [];
+    for (const d of this.stoppedDevices()) {
+      picked.add(d.id);
+      const row = this.row(d.id), w = this.watts(d.id);
+      if (!row || w == null || w > STOP_WATTS) { delete memo[d.id]; continue; }
+      const at = memo[d.id] ||= this.changedAt(d.id) || now, left = at + d.min * 6e4 - now;
+      if (left > 0) soon.push(left); else out.push({row,at,w});
+    }
+    for (const id of Object.keys(memo)) if (!picked.has(id)) delete memo[id];
+    return {list:out.sort((a,b)=>a.at - b.at),soon};
+  }
   silentSensors(rows,now = Date.now()) {
     const limit = this.silentHours() * 36e5, reg = this._hass?.entities || {}, done = new Set(), out = [];
     for (const r of this.allBatteries(rows)) {
@@ -6425,10 +8281,26 @@ class AuraDomu extends HTMLElement {
     }
     this.setPrefs(q=>{ q.ui.notice_seen = [...strList(q.ui.notice_seen).filter(k=>k !== key),key].slice(-40); });
   }
+  // #199: „Wyczyść wszystkie” przy co najmniej 2 komunikatach z ×; pierwsze stuknięcie uzbraja (5 s), drugie czyści
+  noticeDismissKeys(list) { return (Array.isArray(list) ? list : []).filter(n=>n?.dismiss).map(n=>typeof n.dismiss === 'string' ? n.dismiss : n.key); }
+  noticeClearHTML(list,cls = 'quiet') {
+    if (this.noticeDismissKeys(list).length < 2) return '';
+    const armed = this.lockArm === 'notices-clear';
+    return `<button type="button" class="${cls} notice-clear${armed ? ' arm' : ''}" data-act="notice-clear">${escapeHTML(T(armed ? 'Stuknij ponownie' : 'Wyczyść wszystkie'))}</button>`;
+  }
+  // komunikaty HA usuwane pojedynczo (persistent_notification.dismiss), nie dismiss_all: Aura nie kasuje tych, których nie pokazuje
+  clearNotices() {
+    const keys = this.noticeDismissKeys(this.noticeList(this.getModel().rows));
+    if (!keys.length) return;
+    const own = keys.filter(k=>!k.startsWith('ha:'));
+    for (const k of keys) if (k.startsWith('ha:')) this.dismissNotice(k);
+    if (own.length) this.setPrefs(q=>{ const set = new Set(own); q.ui.notice_seen = [...strList(q.ui.notice_seen).filter(k=>!set.has(k)),...own].slice(-Math.max(40,own.length)); });
+    this.toast(T('Wyczyszczono komunikaty: {n}',{n:keys.length}));
+  }
   noticeList(rows) {
     const out = [], seen = new Set(strList(this.uiPrefs().notice_seen)), now = Date.now();
     const since = t => { const m = Math.max(0,Math.floor((now - t) / 6e4)); return m < 60 ? T('od {n} min',{n:Math.max(1,m)}) : T('od {n} godz.',{n:Math.floor(m / 60)}); };
-    const few = list => `${list.slice(0,3).map(r=>this.labelFor(r)).join(', ')}${list.length > 3 ? ` ${T('i {n} więcej',{n:list.length - 3})}` : ''}`;
+    const few = (list,names) => `${list.slice(0,3).map(r=>names?.get(r.id) || this.labelFor(r)).join(', ')}${list.length > 3 ? ` ${T('i {n} więcej',{n:list.length - 3})}` : ''}`;
     if (this.noticeOn('open')) {
       const configured = listOf(this.securityConfig()?.windows).map(item=>this.row(item.entity)).filter(Boolean);
       const openings = configured.length ? configured : this.securityRows(rows).filter(row=>row.domain === 'binary_sensor' && openingClasses.has(row.attrs.device_class));
@@ -6497,9 +8369,19 @@ class AuraDomu extends HTMLElement {
         if (!seen.has(key)) {
           // najsłabsza w %, a gdy są tylko baterie bez procentów: „słaba” (ostrzeżenie, nie alarm)
           const pctBat = weakBat.find(r=>!this.isBinBattery(r)), minPct = pctBat ? Math.round(Number(pctBat.state)) : null;
-          out.push({key,glyph:'battery',title:`${cap(plN(weakBat.length,'słaba bateria','słabe baterie','słabych baterii'))} · ${minPct != null ? `${minPct}%` : T('Niska')}`,text:few(weakBat),at:first,kind:'battery',sev:minPct != null && minPct <= 10 ? 'alert' : 'warn',act:'battery-list',dismiss:true});
+          out.push({key,glyph:'battery',title:`${cap(plN(weakBat.length,'słaba bateria','słabe baterie','słabych baterii'))} · ${minPct != null ? `${minPct}%` : T('Niska')}`,text:few(weakBat,this.batteryNames(weakBat)),at:first,kind:'battery',sev:minPct != null && minPct <= 10 ? 'alert' : 'warn',act:'battery-list',dismiss:true});
         }
       }
+    }
+    clearTimeout(this.stopNoticeTimer);
+    if (this.noticeOn('stopped')) {
+      const {list,soon} = this.stoppedList(now);
+      if (list.length) {
+        const first = list[0].at, key = `stopped:${hashText(list.map(x=>`${x.row.id}@${x.at}`).join('|'))}`;
+        if (!seen.has(key)) out.push({key,glyph:'plug',title:`${T(list.length > 1 ? 'Nie pracują' : 'Nie pracuje')}: ${few(list.map(x=>x.row))}`,text:`${fmtW(Math.max(...list.map(x=>x.w)))} · ${since(first)}`,at:first,kind:'stopped',sev:'alert',dismiss:true});
+      }
+      // przekroczenie czasu nie zmienia stanu w HA: odświeżenie w chwili, gdy komunikat ma się pojawić
+      if (soon.length && this.isConnected) this.stopNoticeTimer = setTimeout(()=>this.queue(),Math.min(...soon) + 1000);
     }
     if (this.noticeOn('silent')) {
       const hrs = this.silentHours(), silent = this.silentSensors(rows,now);
@@ -6512,7 +8394,7 @@ class AuraDomu extends HTMLElement {
     for (const e of this.noticeEntities()) out.push(...this.ownNotices(e,seen,since));
     // kolejność w trzech stopniach bez ustawiania: alarm, ostrzeżenie, informacja; w stopniu wg rodzaju, potem najnowsze.
     // Długo otwarte okno i słaba bateria to ostrzeżenie, komunikat HA i koniec programu to informacja, własne źródło wg severity.
-    const level = n => ({alert:0,warn:1}[n.sev || (n.kind === 'open' ? 'warn' : '')] ?? 2), rank = {open:0,battery:1,silent:2,ha:3,done:4,updates:5,own:6};
+    const level = n => ({alert:0,warn:1}[n.sev || (n.kind === 'open' ? 'warn' : '')] ?? 2), rank = {open:0,stopped:1,battery:2,silent:3,ha:4,done:5,updates:6,own:7};
     return out.sort((a,b)=>level(a) - level(b) || rank[a.kind] - rank[b.kind] || b.at - a.at);
   }
   // własne źródło: włącznik/pomocnik (gdy włączony), czujnik z tekstem w stanie albo lista w atrybucie
@@ -6563,10 +8445,10 @@ class AuraDomu extends HTMLElement {
       case 'f1': return Boolean(this.row(this.f1E().next));
       case 'football': return this.footballTeams().length > 0;
       case 'plan3d': return Boolean(this.config?.neonplan);
-      case 'security': return Boolean(this.securityConfig());
+      case 'security': return Boolean(this.securityConfig()) || Object.keys(this.securityActions()).length > 0;
       case 'persons': return this.personCards().length > 0 || this.petCards().length > 0;
       case 'own1': case 'own2': case 'own3': case 'own4': case 'own5': return Boolean(this.ownTabs()[key]);
-      case 'energy': return Boolean(this.config?.energy_page || this.config?.energy || this.config?.power_entity || this.energySources() || this.pvForecast() || this.evList().length || this.energyExtras().gas.length || this.energyExtras().water.length || this.energyExtras().devices.length);
+      case 'energy': return Boolean(this.config?.energy_page || this.config?.energy || this.config?.power_entity || this.peakConfig() || this.energySources() || this.pvForecast() || this.evList().length || this.energyExtras().gas.length || this.energyExtras().water.length || this.energyExtras().devices.length);
       default: return true;
     }
   }
@@ -6597,6 +8479,7 @@ class AuraDomu extends HTMLElement {
   climateMerged(prefs = this.tabPrefs(),base = Array.isArray(this.config?.hidden_tabs) ? this.config.hidden_tabs : []) {
     if (!this.tabAvailable('heating') || (typeof prefs.heating === 'boolean' ? prefs.heating : base.includes('heating'))) return false;
     return this.memo('climateMerged',()=>{
+      if (this.climateFans().size) return false;
       const heat = new Set([...this.heatRooms().flatMap(r=>[r.climate,r.floor_climate]),this.heatCfg()?.source].filter(Boolean));
       return !this.getModel().rows.some(r=>r.domain === 'climate' && !r.vehicle && !r.hidden && (this.isAC(r) || !heat.has(r.id)));
     });
@@ -6622,7 +8505,7 @@ class AuraDomu extends HTMLElement {
     const binsMerged = this.binsInCalendar();
     // old links and bookmarks to the Bins tab open the Calendar tab, where the bins are now
     if (this.ui.page === 'bins' && binsMerged) { Object.assign(this.ui,{page:'calendar',area:''}); if (location.hash !== `#${pages.calendar}`) history.replaceState(null,'',`#${pages.calendar}`); }
-    const tabKey = this.ui.page === 'room' ? 'rooms' : this.ui.page;
+    const tabKey = this.ui.page;
     // an own tab opened from a link waits for the saved settings from HA before falling back to Home
     if (tabNames[tabKey] && !this.tabVisible(tabKey) && !(OWN_TABS.includes(tabKey) && !this.prefsSeen && this.prefsConn)) {
       this.stopSectionEnter();
@@ -6640,6 +8523,12 @@ class AuraDomu extends HTMLElement {
     this.root.dataset.theme = this.theme;
     this.root.dataset.nav = this.navMode();
     this.root.toggleAttribute('data-nav-row',this.navStyle() === 'row');
+    const icons = this.navIcons();
+    if (('navIcons' in this.root.dataset) !== icons) {
+      this.root.toggleAttribute('data-nav-icons',icons);
+      this.observeNavLabels();
+      this.revealedTab = null;
+    }
     this.applyScreen();
     this.$('#brand').textContent = this.displayText(this.config?.title || 'Aura domu');
     const online = Boolean(this._hass && this._hass.connected !== false);
@@ -6682,7 +8571,7 @@ class AuraDomu extends HTMLElement {
       more.toggleAttribute('aria-current',inMore && !this.navOpen);
       if (inMore && !this.navOpen) more.setAttribute('aria-current','page');
       more.setAttribute('aria-expanded',String(Boolean(this.navOpen)));
-      more.querySelector('.nav-txt').textContent = this.navOpen ? T('Zwiń') : inMore ? OWN_TABS.includes(tab) ? this.tabLabel(tab) : T({...tabNames,home:'Dom',settings:'Ustawienia'}[tab] || 'Więcej') : T('Więcej');
+      more.title = more.querySelector('.nav-txt').textContent = this.navOpen ? T('Zwiń') : inMore ? OWN_TABS.includes(tab) ? this.tabLabel(tab) : T({...tabNames,home:'Dom',settings:'Ustawienia'}[tab] || 'Więcej') : T('Więcej');
     }
     const activeTab = this.$(`.nav [data-go=${tab}]`);
     if (activeTab !== this.revealedTab) {
@@ -6696,8 +8585,7 @@ class AuraDomu extends HTMLElement {
     if (page === 'home') {
       const homeEditing = this.tabEdit === 'home';
       this.setHTML('.overview',this.overview(rows,named));
-      this.$('.overview').dataset.n = String(this.overviewCount || 4);
-      this.$('.overview').parentElement.hidden = !this.overviewCount && !homeEditing;
+      this.$('.overview').dataset.n = String(this.overviewNarrow || 4);
       const editBtn = this.$('#home [data-act=tab-edit][data-val=home]');
       if (editBtn) {
         const label = T(homeEditing ? 'Zakończ' : 'Dostosuj');
@@ -6705,7 +8593,12 @@ class AuraDomu extends HTMLElement {
         editBtn.setAttribute('aria-label',label);
         editBtn.setAttribute('title',label);
       }
-      this.setHTML('#home-edit',homeEditing ? this.tabEditTools('home',this.homeHidden || []) : '');
+      // pokoje na Domu: wybór i kolejność z Ustawień (zakładka Pokoje dalej pokazuje wszystkie); całą sekcję chowa „Dostosuj”
+      const roomsBlock = this.homeRoomsBlock(rooms,named,homeEditing);
+      // #200: sekcja „Teraz” znika tylko wtedy, gdy nie ma czego pokazać ani przywrócić; trybik zostaje, gdy wszystko ukryto
+      const homeHiddenAll = [...(this.homeHidden || []),...roomsBlock.hidden];
+      this.$('.overview').parentElement.hidden = !this.overviewCount && !homeEditing && !homeHiddenAll.length;
+      this.setHTML('#home-edit',homeEditing ? this.tabEditTools('home',homeHiddenAll) : !this.overviewCount && homeHiddenAll.length ? `<p class="note-line home-all-hidden">${escapeHTML(T('Wszystkie kafelki są ukryte. Stuknij trybik, aby je pokazać.'))}</p>` : '');
       const presets = this.presets(rows);
       this.$('#presets').hidden = !presets;
       this.setHTML('#presets',presets);
@@ -6715,10 +8608,9 @@ class AuraDomu extends HTMLElement {
       this.homeNotices = notes;
       this.$('#notices').hidden = !notes.length;
       this.setHTML('.notice-list',this.noticesHTML(notes));
-      // pokoje na Domu: wybór i kolejność z Ustawień (zakładka Pokoje dalej pokazuje wszystkie)
-      const pick = strList(this.uiPrefs().home_rooms), pool = named.length ? named : rooms;
-      const homeRooms = pick.length ? pick.map(id=>pool.find(r=>String(r.id) === id)).filter(Boolean) : pool;
-      this.setHTML('#home-rooms',this.roomTiles(homeRooms.length ? homeRooms : pool));
+      this.setHTML('.notice-clear-slot',this.noticeClearHTML(notes));
+      this.$('#home-rooms-sec').hidden = !roomsBlock.html;
+      this.setHTML('#home-rooms-sec',roomsBlock.html);
       this.setHTML('#room-signals',this.roomSignals(named));
       this.$('#activity').hidden = this.events.length === 0;
       this.setHTML('.activity',this.events.slice(0,6).map((event,i)=>`<button data-index="${i}"><span class="led"></span><span class="entry">${escapeHTML(event.title)}</span><time>${escapeHTML(this.time(event.at))}</time></button>`).join(''));
@@ -6748,6 +8640,7 @@ class AuraDomu extends HTMLElement {
       this.setHTML('#all-rooms',fg.html);
     }
     if (page === 'room') this.renderRoom(rooms);
+    if (page === 'home') this.bloomDay();
     if (page === 'settings') this.renderSettings(named,rows);
     if (page === 'covers') this.renderCovers();
     if (OWN_TABS.includes(page)) this.renderOwnTab(page);
@@ -6763,12 +8656,15 @@ class AuraDomu extends HTMLElement {
     if (page === 'f1') this.renderF1();
     if (page === 'football') this.renderFootball();
     if (page === 'plan3d') this.renderPlan3d();
-    if (this.editing) this.renderEditor();
+    if (this.editing?.type === 'virtual-device') this.renderVirtualPreview();
+    else if (this.editing && !['virtual-backup','special'].includes(this.editing.type)) this.renderEditor();
     if (this.saverOn) this.drawSaver();
     this.shadowRoot.querySelectorAll('[data-act="covers"]').forEach(b=>b.classList.toggle('arm',this.lockArm === `covers:${b.dataset.cmd}`));
+    // dopasuj piktogramy synchronicznie przed namalowaniem klatki i przed animacją wejścia,
+    // żeby odświeżenie np. watów na Energii nie powodowało 1-klatkowego mignięcia ukrytych rysunków (#175)
+    cancelAnimationFrame(this.artFrame); this.artFrame = null; this.fitArt();
     if (this.playEnter) { this.playEnter = false; this.playSectionEnter(page); }
     if (this.idle) this.shadowRoot.querySelectorAll('svg').forEach(svg=>{ try { svg.pauseAnimations?.(); } catch {} });
-    cancelAnimationFrame(this.artFrame); this.artFrame = requestAnimationFrame(()=>this.fitArt());
   }
 
   // czy w poziomym pasku coś jest schowane z lewej / prawej (strzałki na komputerze)
@@ -6792,7 +8688,7 @@ class AuraDomu extends HTMLElement {
         target.parentElement.toggleAttribute('data-clipped',Boolean(fits && intersectionRatio < 1));
       }
     },{root:nav,rootMargin:'0px -10px',threshold:1});
-    nav.querySelectorAll('[data-go] .nav-txt').forEach(label=>this.navLabels.observe(label));
+    nav.querySelectorAll(this.navIcons() ? '[data-go] .nav-ico' : '[data-go] .nav-txt').forEach(label=>this.navLabels.observe(label));
   }
   // aktywna zakładka zawsze widoczna w przewijanym pasku (także po obróceniu ekranu)
   revealTab(again = false) {
@@ -6863,7 +8759,8 @@ class AuraDomu extends HTMLElement {
       return `<div class="notice sn" data-kind="${n.kind}"${n.sev ? ` data-sev="${n.sev}"` : ''}>${body}${close}</div>`;
     }).join('');
     const more = notes.length > 2 ? `<button type="button" class="quiet sn-more${notes.length <= 4 ? ' mini-only' : ''}" data-act="stage-notices-all" aria-haspopup="dialog">${escapeHTML(T('Pokaż wszystkie ({n})',{n:notes.length}))}</button>` : '';
-    return items + more;
+    const clear = this.noticeClearHTML(notes,'quiet sn-more');
+    return items + (more || clear ? `<div class="sn-tools">${more}${clear}</div>` : '');
   }
 
   renderStage() {
@@ -6995,8 +8892,8 @@ class AuraDomu extends HTMLElement {
     const warn = item.warn ?? (!available(row) || (row.domain === 'binary_sensor' && row.state === 'on' && (criticalClasses.has(row.attrs.device_class) || row.attrs.device_class === 'problem')));
     const glyph = this.prefs().entities[row.id]?.icon || item.glyph || (item.type && sensorGlyph[item.type]) || classGlyph(row) || glyphFor[row.domain];
     const off = !available(row);
-    return `<article class="entity${dimmable ? ' has-dim' : ''}${item.tileClass ? ' ' + item.tileClass : ''}" data-on="${isOn}" data-warn="${Boolean(warn) && !off}" data-off="${off}"><button class="entity-main" data-act="details" data-id="${id}" title="${id}">
-      <span class="entity-icon">${icon(glyph)}</span><span class="entity-text"><span class="entity-name">${label}</span><span class="entity-state">${escapeHTML(item.state || this.stateText(row))}</span></span></button>
+    return `<article class="entity${dimmable ? ' has-dim' : ''}${item.tileClass ? ' ' + item.tileClass : ''}" data-on="${isOn}" data-warn="${Boolean(warn) && !off}" data-off="${off}"><button class="entity-main" data-act="details" data-id="${item.open ? escapeHTML(item.open) : id}" title="${id}">
+      <span class="entity-icon">${icon(glyph)}</span><span class="entity-text"><span class="entity-name">${label}</span><span class="entity-state">${escapeHTML(item.state || this.stateText(row))}</span>${item.chips || ''}</span></button>
       ${extra}${canToggle ? `<button class="toggle" data-act="toggle" data-id="${id}" aria-label="${T('Zasilanie')} · ${label}" aria-pressed="${row.state === 'on'}" ${this.pending.has(row.id) ? 'disabled' : ''}>${icon('power')}</button>` : ''}
       ${dimmable ? `<input class="dim" type="range" min="1" max="100" value="${Math.round(row.attrs.brightness / 2.55)}" data-id="${id}" aria-label="${T('Jasność')} · ${label}">` : ''}</article>`;
   }
@@ -7098,6 +8995,89 @@ class AuraDomu extends HTMLElement {
         + (canOpen ? lockBtn('open',armedOpen ? 'Stuknij ponownie' : 'Otwórz drzwi',st === 'open',armedOpen ? ' arm' : '') : '');
     return this.entityTile(row,{...item,glyph:'lock',toggle:false,warn:['unlocked','open','jammed'].includes(row.state)},`<span class="entity-extra lock-btns">${btn}</span>`);
   }
+  // #15: kod potrzebny, gdy centrala ma code_format: zawsze przy rozbrajaniu, przy uzbrajaniu chyba że code_arm_required = false
+  alarmNeedsCode(row,service) { return Boolean(row?.attrs?.code_format) && (service === 'alarm_disarm' || row.attrs.code_arm_required !== false); }
+  alarmModes(row) {
+    const sf = Number(row?.attrs?.supported_features) || 0, list = ALARM_MODES.filter(m=>(sf & m[2]) > 0);
+    // starsze integracje bez supported_features: „W domu” i „Poza domem”
+    return list.length ? list : ALARM_MODES.slice(0,2);
+  }
+  alarmTile(item) {
+    const row = this.row(item.entity);
+    if (!row || !available(row)) return this.entityTile(row,{...item,glyph:'shield',toggle:false});
+    const id = escapeHTML(row.id), st = row.state, busy = this.pending.has(`${row.id}:alarm`), armed = this.lockArm === `${row.id}:disarm`;
+    const name = item.name ? this.displayText(item.name) : this.labelFor(row), hot = st === 'triggered', moving = ['arming','pending','disarming'].includes(st);
+    const since = this.changedAt(row.id);
+    const note = [since && T('od {t}',{t:this.when(since)}),row.attrs.changed_by && T('Zmienione przez: {n}',{n:String(row.attrs.changed_by)})].filter(Boolean).join(' · ');
+    const btn = (service,glyph,label,pressed,cls = '') => `<button class="preset${cls}" data-act="alarm-mode" data-id="${id}" data-mode="${service}" aria-pressed="${pressed}" ${busy || pressed ? 'disabled' : ''}>${icon(glyph)}<span>${escapeHTML(T(label))}</span></button>`;
+    const modes = btn('alarm_disarm','power',armed ? 'Stuknij ponownie' : 'Rozbrój',st === 'disarmed',armed ? ' arm' : '')
+      + this.alarmModes(row).map(([state,service,,glyph,label])=>btn(service,glyph,label,st === state)).join('');
+    const code = this.alarmNeedsCode(row,'alarm_disarm') ? `<p class="note-line">${icon('lock')}${escapeHTML(T('Kod wpiszesz w okienku. Aura go nie zapisuje.'))}</p>` : '';
+    return `<article class="alarm-panel" data-entity="${id}" data-state="${escapeHTML(st)}" data-bad="${hot}" data-warn="${moving}">
+      <div class="alarm-head"><span class="alarm-ico">${icon('shield')}</span><span class="alarm-text"><b>${escapeHTML(name)}</b><span class="alarm-state">${escapeHTML(this.alarmLabel(st,[row]))}</span>${note ? `<small>${escapeHTML(note)}</small>` : ''}</span></div>
+      <div class="modes alarm-modes">${modes}</div>${code}</article>`;
+  }
+  async alarmMode(id,service) {
+    const row = this.row(id);
+    if (row?.domain !== 'alarm_control_panel' || !available(row) || this.pending.has(`${id}:alarm`)) return;
+    if (service !== 'alarm_disarm' && !this.alarmModes(row).some(m=>m[1] === service)) return;
+    if (this.secEdit && this.ui.page === 'security') return;
+    if (this.readOnly(id)) { this.toast(T('To urządzenie jest w Aurze tylko do podglądu.')); return; }
+    if (this.alarmNeedsCode(row,service)) {
+      this.padCode = '';
+      this.openEditor({type:'alarmpad',id,service});
+      this.$('.pin-text')?.focus?.();
+      // klawiatura fizyczna: cyfry, Backspace, Enter (na całym oknie: po przerysowaniu przycisków fokus wraca do strony)
+      this.padKeys ||= ev => {
+        const target = ev.composedPath?.()[0] || ev.target;
+        if (this.editing?.type !== 'alarmpad' || target?.matches?.('.pin-text') || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        if (ev.key === 'Enter' && target?.closest?.('button:not(.pin-key)')) return;
+        const act = /^\d$/.test(ev.key) ? 'ed-pin' : ev.key === 'Backspace' ? 'ed-pin-del' : ev.key === 'Enter' ? 'ed-pin-ok' : '';
+        if (!act) return;
+        ev.preventDefault();
+        this.alarmPadAction(act,ev.key);
+      };
+      if (typeof window !== 'undefined') window.addEventListener('keydown',this.padKeys);
+      return;
+    }
+    // bez kodu rozbrojenie wymaga drugiego stuknięcia (5 s)
+    if (service === 'alarm_disarm' && !this.armTap(`${id}:disarm`)) return;
+    await this.call(`${id}:alarm`,'alarm_control_panel',service,{entity_id:id},'Centrala alarmowa nie przyjęła polecenia.');
+  }
+  // okienko z klawiaturą: kod tylko w pamięci (this.padCode), na ekranie same kropki; czyszczony po wysłaniu i zamknięciu
+  alarmPadDialog() {
+    const ed = this.editing, row = this.row(ed.id), close = `<button class="mini" data-act="ed-close">${T('Zamknij')}</button>`;
+    if (!row) return `<h2>${T('Centrala alarmowa')}</h2><div class="ed-actions">${close}</div>`;
+    const mode = ALARM_MODES.find(m=>m[1] === ed.service), action = mode ? T('Uzbrój: {n}',{n:T(mode[4])}) : T('Rozbrój');
+    const text = row.attrs.code_format !== 'number', n = String(this.padCode || '').length, busy = this.pending.has(`${ed.id}:alarm`);
+    const key = (act,val,label,aria = '') => `<button class="pin-key" data-act="${act}" data-val="${val}"${aria ? ` aria-label="${escapeHTML(aria)}"` : ''} ${busy ? 'disabled' : ''}>${label}</button>`;
+    const pad = text
+      ? `<form class="pin-form"><input class="ed-input pin-text" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32" placeholder="${escapeHTML(T('Wpisz kod'))}" aria-label="${escapeHTML(T('Wpisz kod'))}" ${busy ? 'disabled' : ''}></form>`
+      : `<div class="pin-show" aria-live="polite" data-empty="${!n}">${n ? '●'.repeat(n) : escapeHTML(T('Wpisz kod'))}</div>
+        <div class="pin-pad" role="group" aria-label="${escapeHTML(T('Wpisz kod'))}">${[1,2,3,4,5,6,7,8,9].map(d=>key('ed-pin',d,d)).join('')}${key('ed-pin-clear','','C',T('Wyczyść'))}${key('ed-pin',0,0)}${key('ed-pin-del','','⌫',T('Usuń cyfrę'))}</div>`;
+    return `<h2>${escapeHTML(this.labelFor(row))}</h2><p class="ed-sub">${escapeHTML(action)}</p>${pad}
+      <p class="note-line">${escapeHTML(T('Kod nie jest nigdzie zapisywany.'))}</p>
+      <div class="ed-actions"><button class="mini pin-ok${mode ? '' : ' arm'}" data-act="ed-pin-ok" ${busy || !text && !n ? 'disabled' : ''}>${icon(mode ? mode[3] : 'power')}${escapeHTML(busy ? T('Chwilę…') : action)}</button>${close}</div>`;
+  }
+  alarmPadAction(act,val) {
+    const code = String(this.padCode || '');
+    if (act === 'ed-pin' && /^\d$/.test(String(val)) && code.length < 16) this.padCode = code + val;
+    if (act === 'ed-pin-del') this.padCode = code.slice(0,-1);
+    if (act === 'ed-pin-clear') this.padCode = '';
+    if (act === 'ed-pin-ok') { void this.alarmSend(); return; }
+    this.renderEditor();
+  }
+  async alarmSend() {
+    const ed = this.editing, row = this.row(ed?.id);
+    if (ed?.type !== 'alarmpad' || !row || this.pending.has(`${ed.id}:alarm`)) return;
+    const field = this.$('.pin-text'), code = row.attrs.code_format === 'number' ? String(this.padCode || '') : String(field?.value || '');
+    this.padCode = '';
+    if (field) field.value = '';
+    if (!code) { this.renderEditor(); return; }
+    const ok = await this.call(`${ed.id}:alarm`,'alarm_control_panel',ed.service,{entity_id:ed.id,code},'Centrala alarmowa nie przyjęła polecenia. Sprawdź kod.');
+    if (this.editing !== ed) return;
+    if (ok) this.$('.aura-dialog').close(); else this.renderEditor();
+  }
   // domownicy: encje person.* (albo lista `people`), zdjęcie z profilu HA, stan: w domu / poza domem / strefa
   peopleRows() {
     const P = this.config?.people, own = strList(this.uiPrefs().people);
@@ -7136,21 +9116,39 @@ class AuraDomu extends HTMLElement {
     if (typeof src === 'string' && src.startsWith('device_tracker.') && !trackers.includes(src)) trackers.unshift(src);
     // najpierw tracker aplikacji (GPS), potem pozostałe (np. router)
     trackers.sort((a,b)=>Number(R[b]?.platform === 'mobile_app') - Number(R[a]?.platform === 'mobile_app'));
-    const out = {tracker:trackers[0] || ''};
-    const sensors = id => Object.values(R).filter(e=>e?.device_id === id && typeof e.entity_id === 'string' && e.entity_id.startsWith('sensor.') && S[e.entity_id] && !e.disabled_by).map(e=>e.entity_id);
-    const pick = (list,test) => list.find(test) || '';
+    const auto = {tracker:trackers[0] || ''}, groups = new Map(), sensorGroups = new Map();
     for (const t of trackers) {
-      const dev = R[t]?.device_id, list = dev ? sensors(dev) : [], obj = t.split('.')[1];
-      const named = suffix => S[`sensor.${obj}_${suffix}`] ? `sensor.${obj}_${suffix}` : '';
-      const battery = pick(list,id=>/_battery_level$/.test(id)) || pick(list,id=>S[id].attributes?.device_class === 'battery' && S[id].attributes?.unit_of_measurement === '%') || named('battery_level');
-      const state = pick(list,id=>/_battery_state$/.test(id)) || named('battery_state');
-      const location = pick(list,id=>/_geocoded_location$/.test(id)) || pick(list,id=>{ const a = S[id].attributes || {}; return 'Thoroughfare' in a || 'Locality' in a; }) || named('geocoded_location');
-      if (!out.battery && battery) out.battery = battery;
-      if (!out.battery_state && state) out.battery_state = state;
-      if (!out.location && location) out.location = location;
-      if (out.battery && out.location) break;
+      const dev = R[t]?.device_id, id = dev ? `device:${dev}` : t;
+      if (!groups.has(id)) groups.set(id,{id,dev,tracker:t,trackers:[]});
+      const device = groups.get(id);
+      if (!device.trackers.includes(t)) device.trackers.push(t);
+      if (dev && !sensorGroups.has(dev)) {
+        const index = this.memo('personDeviceSensors',()=>{
+          const byDevice = new Map();
+          for (const e of Object.values(R)) {
+            if (!e?.device_id || e.disabled_by || typeof e.entity_id !== 'string' || !e.entity_id.startsWith('sensor.')) continue;
+            if (!byDevice.has(e.device_id)) byDevice.set(e.device_id,[]);
+            byDevice.get(e.device_id).push(e.entity_id);
+          }
+          return byDevice;
+        });
+        const list = (index.get(dev) || []).filter(id=>S[id]);
+        sensorGroups.set(dev,{
+          battery:list.find(id=>/_battery_level$/.test(id)) || list.find(id=>S[id].attributes?.device_class === 'battery' && S[id].attributes?.unit_of_measurement === '%'),
+          battery_state:list.find(id=>/_battery_state$/.test(id)),
+          location:list.find(id=>/_geocoded_location$/.test(id)) || list.find(id=>personLocationAttrs(S[id].attributes)),
+        });
+      }
+      const detected = sensorGroups.get(dev);
+      // Automatic used to stop at the first combination of battery and location, even without a charging sensor.
+      const automatic = !(auto.battery && auto.location);
+      for (const [field,suffix] of [['battery','battery_level'],['battery_state','battery_state'],['location','geocoded_location']]) {
+        const sensor = `sensor.${t.split('.')[1]}_${suffix}`, found = detected?.[field] || (S[sensor] ? sensor : '');
+        if (automatic && !auto[field] && found) auto[field] = found;
+        if (!device[field] && found && !R[found]?.disabled_by && (!R[found]?.device_id || R[found].device_id === dev)) device[field] = found;
+      }
     }
-    return out;
+    return {...auto,devices:[...groups.values()]};
   }
   personAddressOn(item) {
     if (item?.location === false) return false;
@@ -7161,23 +9159,59 @@ class AuraDomu extends HTMLElement {
   personInfo(item) {
     const row = this.row(item.entity);
     if (!row || (row.hidden && !Array.isArray(this.config?.persons))) return null;
-    const auto = this.personPhone(row);
-    const ref = key => item[key] === false ? '' : typeof item[key] === 'string' ? item[key] : auto[key] || '';
+    const {devices,...auto} = this.personPhone(row);
+    const useDevice = key => item[key] !== false && typeof item[key] !== 'string';
+    const savedDevice = row.domain === 'person' && this.uiPrefs()[personDevicePref(row.id)];
+    const selectedDevice = savedDevice ? devices.find(d=>d.id === savedDevice || d.trackers.includes(savedDevice)) : undefined;
+    const source = selectedDevice || auto;
+    const candidates = devices.filter(d=>personDeviceIdOk(d.id) && (
+      d === selectedDevice || useDevice('battery') && (d.battery || d.trackers.some(id=>this.personTrackerBattery(this.row(id),true))) ||
+      item.battery !== false && useDevice('battery_state') && (d.battery_state || d.battery) || useDevice('location') && d.location
+    ));
+    const devicePicker = row.domain === 'person' && (useDevice('battery') || item.battery !== false && useDevice('battery_state') || useDevice('location')) &&
+      (candidates.length > 1 || Boolean(savedDevice));
+    const ref = key => item[key] === false ? '' : typeof item[key] === 'string' ? item[key] : source[key] || '';
     const health = listOf(item.health).filter(h=>this.row(h.entity));
     return {row,item,name:typeof item.name === 'string' && item.name ? this.displayText(item.name) : row.alias ? this.displayText(row.alias) : this.displayText(row.attrs.friendly_name || this.labelFor(row)),
-      battery:ref('battery'),battery_state:ref('battery_state'),location:ref('location'),tracker:auto.tracker,health};
+      battery:ref('battery'),battery_state:ref('battery_state'),location:ref('location'),tracker:source.tracker,health,
+      savedDevice,selectedDevice,devicePicker,devices:candidates};
+  }
+  personTrackerBattery(t,strict = false) {
+    const pct = personTrackerBatteryValue(t?.attrs,strict);
+    return t && pct != null ? {pct,id:t.id} : null;
   }
   // bateria w %: czujnik, a bez niego atrybut battery_level trackera
   personBattery(p) {
     if (p.item.battery === false) return null;
     const b = this.row(p.battery);
-    if (b && available(b) && Number.isFinite(Number(b.state))) return {pct:Math.round(Number(b.state)),id:b.id};
-    const t = this.row(p.tracker), v = Number(t?.attrs?.battery_level ?? t?.attrs?.battery);
-    return t && Number.isFinite(v) && (t.attrs.battery_level ?? t.attrs.battery) !== '' ? {pct:Math.round(v),id:t.id} : null;
+    if (b && available(b) && Number.isFinite(Number(b.state)) && (!p.selectedDevice || String(b.state ?? '').trim())) return {pct:Math.round(Number(b.state)),id:b.id};
+    if (!p.selectedDevice) return this.personTrackerBattery(this.row(p.tracker));
+    for (const id of p.selectedDevice.trackers) {
+      const row = this.row(id), fallback = available(row) && this.personTrackerBattery(row,true);
+      if (fallback) return fallback;
+    }
+    return null;
   }
   personCharging(p) {
-    const s = this.row(p.battery_state)?.state, b = this.row(p.battery)?.attrs || {};
-    return s === 'charging' || s === 'full' || b.is_charging === true || b['Is Charging'] === true;
+    const s = this.row(p.battery_state)?.state, charging = s === 'charging' || s === 'full';
+    if (p.selectedDevice && (p.item.battery_state === false || typeof p.item.battery_state === 'string')) return charging;
+    const battery = this.row(p.selectedDevice ? p.selectedDevice.battery : p.battery);
+    const b = (!p.selectedDevice || available(battery) ? battery?.attrs : null) || {};
+    return charging || b.is_charging === true || b['Is Charging'] === true;
+  }
+  personDeviceName(d) {
+    const device = this._hass?.devices?.[d.dev], tracker = this.row(d.tracker);
+    return this.displayText(device?.name_by_user || device?.name || (tracker ? this.labelFor(tracker) : d.tracker));
+  }
+  personDeviceLabel(d) {
+    const platform = this._hass?.entities?.[d.tracker]?.platform;
+    const battery = this.personBattery({item:{},battery:d.battery,selectedDevice:d});
+    const location = this.row(d.location);
+    const online = battery || available(location) || [d.battery_state,...d.trackers].some(id=>available(this.row(id)));
+    return [this.personDeviceName(d),platform === 'mobile_app' ? T('Aplikacja Companion') : platform,
+      battery && `${T('Bateria')} ${format(Math.max(0,Math.min(100,battery.pct)),'%')}`,
+      available(location) ? T('Lokalizacja dostępna') : d.location ? T('Brak odczytu lokalizacji') : T('Brak czujnika lokalizacji'),
+      !online && T('Urządzenie niedostępne')].filter(Boolean).join(' · ');
   }
   // adres „Ulica 12, Miasto” z atrybutów czujnika geokodowania (Android i iOS), a bez nich jego stan
   personAddress(p) {
@@ -7243,6 +9277,11 @@ class AuraDomu extends HTMLElement {
     const since = this.config?.persons_since === true ? this.personSince(row) : '';
     const head = `<button class="person-head" data-act="details" data-id="${escapeHTML(row.id)}" title="${escapeHTML(row.id)}"><span class="entity-icon person-ava">${ava}</span><span class="person-txt"><span class="person-name">${escapeHTML(p.name)}</span></span></button>`;
     const lines = [];
+    if (p.devicePicker) {
+      const title = T('Preferowane urządzenie');
+      const choice = p.selectedDevice ? this.personDeviceName(p.selectedDevice) : T('Automatycznie');
+      lines.push(`<button class="person-line" data-act="pick" data-pick="person-device" data-id="${escapeHTML(row.id)}" aria-haspopup="dialog" aria-label="${escapeHTML(`${title}: ${choice}`)}">${icon('device')}<span class="pl-txt"><b>${escapeHTML(title)}</b><small>${escapeHTML(choice)}</small></span></button>`);
+    }
     const bat = this.personBattery(p);
     if (bat) {
       const pct = Math.max(0,Math.min(100,bat.pct)), level = pct <= 15 ? 'low' : pct <= 35 ? 'mid' : 'ok', charging = this.personCharging(p);
@@ -7291,7 +9330,7 @@ class AuraDomu extends HTMLElement {
     if (own.length) return own.map(entity=>({...(yaml.find(y=>y.entity === entity) || {}),entity}));
     if (yaml.length) return yaml;
     const R = this._hass?.entities || {}, S = this._hass?.states || {};
-    return Object.values(R).filter(e=>PET_PLATFORMS.includes(e?.platform) && !e.disabled_by && !e.hidden_by && S[e.entity_id]
+    return Object.values(R).filter(e=>PET_PLATFORMS.includes(e?.platform) && !e.hidden && !e.disabled_by && !e.hidden_by && S[e.entity_id]
       && (e.entity_id.startsWith('device_tracker.') || e.entity_id.startsWith('binary_sensor.') && S[e.entity_id].attributes?.device_class === 'presence'))
       .map(e=>e.entity_id).sort().map(entity=>({entity}));
   }
@@ -7386,26 +9425,24 @@ class AuraDomu extends HTMLElement {
     this.renderPageScene('covers','Pozycja',cs ? cap(this.shadesText(cs.list)) : T('Brak odczytu'),'',[
       ['blinds',cs ? plN(cs.list.length,'roleta','rolety','rolet') : '']
     ],Boolean(cs?.list.some(row=>row.state === 'open' || row.state === 'opening')));
-    const editing = this.tabEdit === 'covers', levels = Object.fromEntries(Object.values(this._hass?.floors || {}).map(f=>[f.name,Number(f.level ?? 0)]));
-    const rooms = this.getModel().rooms.filter(r=>listOf(r.cfg?.covers).some(i=>shades.has(i.entity)))
-      .sort((x,y)=>(levels[x.cfg?.floor] ?? 99) - (levels[y.cfg?.floor] ?? 99));
+    const editing = this.tabEdit === 'covers', hidden = [];
+    const rooms = this.getModel().rooms.filter(r=>listOf(r.cfg?.covers).some(i=>shades.has(i.entity)));
+    const groups = this.roomFloorGroups(rooms);
     // jedna siatka na piętro (bez pustych miejsc przy pokoju z jedną roletą), pokój podpisany na kafelku
-    const floors = [...new Set(rooms.map(r=>r.cfg?.floor ? String(r.cfg.floor) : ''))], hidden = [];
     const tileItems = list => list.flatMap(r=>listOf(r.cfg.covers).filter(i=>shades.has(i.entity)).map(i=>{
       const row = this.row(i.entity);
       return {key:`cov:${i.entity}`,label:i.name ? this.displayText(i.name) : row ? this.labelFor(row) : i.entity,html:this.blindTile(i,this.displayText(r.name))};
     }).filter(x=>x.html));
     let body = '';
-    if (floors.length <= 1 && !floors[0]) {
+    if (groups.length <= 1 && !groups[0]?.name) {
       const g = this.tabGridItems('covers',tileItems(rooms),'cards blind-cards',{includeAdd:true,editing});
       hidden.push(...g.hidden);
       body = g.html;
     } else {
-      const blocks = floors.map(f=>{
-        const g = this.tabGridItems('covers',tileItems(rooms.filter(r=>(r.cfg?.floor ? String(r.cfg.floor) : '') === f)),'cards blind-cards',{editing});
+      const blocks = groups.map(({key,label,rooms:list})=>{
+        const g = this.tabGridItems('covers',tileItems(list),'cards blind-cards',{editing});
         hidden.push(...g.hidden);
-        const label = f ? this.displayText(f) : T('Pozostałe');
-        return {key:`floor:${f}`,label,html:this.block(label,'blinds',g.html)};
+        return {key,label,html:this.block(label,'blinds',g.html)};
       });
       blocks.push({key:'extra',label:'Dodatkowe kafelki',html:this.tabExtraBlock('covers',editing)});
       body = this.tabSections('covers',blocks);
@@ -7446,7 +9483,7 @@ class AuraDomu extends HTMLElement {
     const roomEditLabel = escapeHTML(T(this.editMode ? 'Zakończ' : 'Dostosuj'));
     this.setHTML('.room-banner',`${room.cfg ? `<button class="mini cog room-edit" data-act="edit-mode" aria-pressed="${Boolean(this.editMode)}" aria-label="${roomEditLabel}" title="${roomEditLabel}">${icon('settings')}</button>` : ''}<button class="quiet back" data-go="rooms">← ${T('Pokoje')}</button><h1 class="page-title">${escapeHTML(this.displayText(room.name))}</h1><p>${escapeHTML(this.displayText(cfg.subtitle || ''))}</p><div class="chips">${chips}</div>${drawing(roomTileArt(room.name,roomIcon(room.name)),true)}`);
 
-    let body = '';
+    let body = '', hiddenVirtual = [];
     if (room.cfg) {
       const lightItems = listOf(cfg.lights);
       const allBtn = lights.length ? `<button class="mini" data-act="room" data-id="${escapeHTML(room.id)}" aria-pressed="${on > 0}" ${this.pending.has(`room:${room.id}`) ? 'disabled' : ''}>${icon('power')}${T(on ? 'Zgaś wszystkie' : 'Zapal wszystkie')}</button>` : '';
@@ -7464,8 +9501,12 @@ class AuraDomu extends HTMLElement {
       const others = this.getModel().rows.filter(r=>r.kind === 'other' && toggleDomains.has(r.domain) && !shown.has(r.id) && !(isObj(E[r.id]) && E[r.id].hidden)
         && String(isObj(E[r.id]) && E[r.id].room ? E[r.id].room : r.room) === String(room.id));
       body += this.block('Inne','power',this.lampAsk(others.map(r=>({entity:r.id}))) + this.grid(others.map(r=>({entity:r.id})),item=>this.entityTile(this.row(item.entity),{...item,glyph:'power'})));
-      const devices = (cfg.devices || []).map(device=>this.deviceCard(device)).join('');
-      body += this.block('Urządzenia','device',devices ? `<div class="cards">${devices}</div>` : '');
+      const editing = Boolean(this.editMode), tab = `room:${room.id}`;
+      const devices = (cfg.devices || []).filter(device=>!device[VIRTUAL_DEVICE]).map(device=>this.deviceCard(device)).join('');
+      const virtual = this.tabGridItems(tab,(cfg.devices || []).filter(d=>d[VIRTUAL_DEVICE])
+        .map(d=>({key:d[VIRTUAL_DEVICE],label:d.name,html:this.deviceCard(d,{editing})})),'cards',{editing});
+      body += this.block('Urządzenia','device',`${devices ? `<div class="cards">${devices}</div>` : ''}${virtual.html}`);
+      hiddenVirtual = virtual.hidden;
       body += this.tabExtraBlock(`room:${room.id}`,Boolean(this.editMode));
       if (!body) body = `<p class="empty">${T('Ten pokój nie ma jeszcze przypisanych urządzeń w konfiguracji karty.')}</p>`;
     } else {
@@ -7475,7 +9516,7 @@ class AuraDomu extends HTMLElement {
       body += this.block('Kamery','shield',this.cams(this.pickCameras(room.rows.filter(row=>row.domain === 'camera')).map(({row,name})=>({entity:row.id,name}))));
       if (!body) body = `<p class="empty">${T('Dodaj listę „rooms” w konfiguracji karty, aby wybrać urządzenia tego pokoju.')}</p>`;
     }
-    if (room.cfg && this.editMode) body = this.roomEditTools(room) + body;
+    if (room.cfg && this.editMode) body = this.roomEditTools(room,hiddenVirtual) + body;
     this.setHTML('#room-body',body);
     this.setHTML('.room-strip',rooms.filter(r=>r.id !== '__unassigned').map(r=>{
       const lit = this.roomLights(r).some(row=>row.state === 'on');
@@ -7497,9 +9538,39 @@ class AuraDomu extends HTMLElement {
     },2200);
   }
 
+  // otwarta sekcja Ustawień: kafelki wyrastają z wklęsłego kółka jak na zakładkach (tylko po stuknięciu w nagłówek)
+  playFoldEnter(fold) {
+    const body = fold?.querySelector?.('.settings-fold-body');
+    if (!body || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    this.stopSectionEnter();
+    [...body.querySelectorAll('.tile')].forEach((el,i)=>el.style.setProperty('--i',Math.min(i,8)));
+    body.classList.add('enter');
+    this.enterSection = body;
+    this.enterTimer = setTimeout(()=>{ this.stopSectionEnter(); this.queue(); },1800);
+  }
+
+  playFoldLeave(fold) {
+    const body = fold?.querySelector?.('.settings-fold-body');
+    if (!body || matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    if (body.classList.contains('leave')) return true;
+    this.stopSectionEnter();
+    const tiles = [...body.querySelectorAll('.tile')];
+    tiles.forEach((el,i)=>el.style.setProperty('--i',Math.min(tiles.length - 1 - i,8)));
+    body.classList.add('leave');
+    this.enterSection = body;
+    this.enterTimer = setTimeout(()=>{
+      body.classList.remove('leave');
+      this.enterSection = null;
+      fold.open = false;
+      this.setOpen?.delete(fold.dataset.fold);
+      this.queue();
+    },Math.min(tiles.length - 1,8) * 40 + 520);
+    return true;
+  }
+
   stopSectionEnter() {
     clearTimeout(this.enterTimer);
-    this.enterSection?.classList.remove('enter');
+    this.enterSection?.classList.remove('enter','leave');
     this.enterSection = null;
   }
 
@@ -7510,6 +9581,7 @@ class AuraDomu extends HTMLElement {
     if (rows.length && ac === rows.length) { const on = rows.filter(row=>available(row) && row.state !== 'off'); if (on.length && on.every(row=>row.state === 'heat')) return 'Ogrzewanie'; }
     return !rows.length ? 'Klimat' : !ac ? 'Ogrzewanie' : ac === rows.length ? 'Klimatyzacja' : 'Ogrzewanie i klimatyzacja';
   }
+  canHeat(row) { return row?.domain === 'climate' && (row.attrs.hvac_modes || []).some(m=>m === 'heat' || m === 'heat_cool'); }
   isAC(row) { return row?.domain === 'climate' && (row.attrs.hvac_modes || []).some(m=>['cool','dry','fan_only'].includes(m)); }
   // klimatyzacja: przyciski powstają z tego, co HA podaje dla danej encji (tryby, nawiew, kierunki, presety)
   acControls(row) {
@@ -7578,7 +9650,7 @@ class AuraDomu extends HTMLElement {
     const cmd = (svc,label,glyph,ok = true) => `<button class="mini" data-act="vacuum" data-cmd="${svc}" data-id="${id}" ${!on || !ok || this.pending.has(`${row.id}:${svc}`) ? 'disabled' : ''}>${icon(glyph)}${escapeHTML(T(label))}</button>`;
     const actions = (row.state === 'cleaning' ? (can(4) ? cmd('pause','Wstrzymaj','power') : '') : can(8192) ? cmd('start','Sprzątaj','arrow') : '')
       + (can(16) ? cmd('return_to_base','Do stacji','home',row.state !== 'docked' && row.state !== 'returning') : '');
-    return `<article class="tile${busy ? ' active' : ''}"><span class="label">${icon('vacuum')}${escapeHTML(device.name ? this.displayText(device.name) : this.labelFor(row))}</span>
+    return `<article class="tile${busy ? ' active' : ''}"><span class="label">${icon('vacuum')}${escapeHTML(row.alias ? this.displayText(row.alias) : device.name ? this.displayText(device.name) : this.labelFor(row))}</span>
       <div class="card-body"><span class="big-value">${escapeHTML(this.stateText(row))}</span>${rows ? `<div class="device-rows">${rows}</div>` : ''}${actions ? `<div class="device-actions">${actions}</div>` : ''}</div></article>`;
   }
 
@@ -7590,22 +9662,28 @@ class AuraDomu extends HTMLElement {
     }
     return this.stateText(row);
   }
-  deviceCard(device) {
+  deviceCard(device,{editing = false,preview = false} = {}) {
     if (device.type === 'vacuum') return this.vacuumCard(device);
     const status = this.row(device.status) || this.row(device.entity);
     const main = this.row(device.entity);
     const appliance = ['washer','dryer','dishwasher','coffee','oven'].includes(device.type);
     const valve = main?.domain === 'valve' ? main : null;
     // AGD: „on” (Miele), „programmed”, „initial” (LG) itp. to gotowość, nie praca
-    const busy = valve ? ['open','opening'].includes(valve.state) : status && available(status) && !/^(off|idle|standby|finished|zakonczony|gotowa|gotowy|ready|none|unknown|inactive|program_ended|end|delayedstart|delayed_start|stop|stopped|power_off|poweroff)$/i.test(fold(status.state))
-      && !(appliance && /^(on|programmed|waiting_to_start|initial|reservation|not_connected|failure|service|program_interrupted)$/.test(fold(status.state)));
-    const rowsHTML = Object.entries(device).filter(([key,value])=>!deviceSkip.has(key) && key !== 'status' && key !== 'entity' && !deviceActions[key] && typeof value === 'string').map(([key,id])=>{
+    const busy = !device[VIRTUAL_DEVICE] && (valve ? ['open','opening'].includes(valve.state) : status && available(status) && !/^(off|idle|standby|finished|zakonczony|gotowa|gotowy|ready|none|unknown|inactive|program_ended|end|delayedstart|delayed_start|stop|stopped|power_off|poweroff)$/i.test(fold(status.state))
+      && !(appliance && /^(on|programmed|waiting_to_start|initial|reservation|not_connected|failure|service|program_interrupted)$/.test(fold(status.state))));
+    const line = (label,state) => `<div><span>${escapeHTML(label)}</span><b>${escapeHTML(state)}</b></div>`;
+    const rowsHTML = device[VIRTUAL_DEVICE] ? device.rows.map(({entity,label})=>{
+      const row = this.row(entity);
+      return line(label || (row ? this.labelFor(row) : T('Brak encji')),available(row) ? this.stateText(row) : T('Brak odczytu'));
+    }).join('') : Object.entries(device).filter(([key,value])=>!deviceSkip.has(key) && key !== 'status' && key !== 'entity' && !deviceActions[key] && typeof value === 'string').map(([key,id])=>{
       const row = this.row(id);
       if (!row || ['button','switch','light','select'].includes(row.domain)) return '';
       // AGD w spoczynku: koniec, pozostały czas i postęp są niedostępne do startu programu, więc ich nie pokazujemy
       if (appliance && !busy && !available(row)) return '';
       const text = row.domain === 'binary_sensor' && openingClasses.has(row.attrs.device_class) ? this.stateText(row) : row.domain === 'binary_sensor' ? T(row.state === 'on' ? (key === 'bin_full' ? 'Pełny' : key === 'water_full' ? 'Pełny' : 'Tak') : (key === 'bin_full' || key === 'water_full') ? 'OK' : 'Nie') : this.stateText(row);
-      return `<div><span>${escapeHTML(deviceLabels[key] ? T(deviceLabels[key]) : key)}</span><b>${escapeHTML(text)}</b></div>`;
+      // #219: kuweta ma własny opis czasu (wizyta), AGD — czas trwania programu
+      const name = key === 'duration' && device.type === 'litter_box' ? 'Czas wizyty' : deviceLabels[key];
+      return line(name ? T(name) : key,text);
     }).join('');
     const problems = listOf(device.problems).map(item=>this.row(item.entity)).filter(row=>row?.state === 'on');
     const actions = [
@@ -7618,11 +9696,17 @@ class AuraDomu extends HTMLElement {
       if (powerDomains.has(row.domain)) return `<button class="mini" data-act="toggle" data-id="${id}" aria-pressed="${row.state === 'on'}" ${!['on','off'].includes(row.state) || this.pending.has(row.id) ? 'disabled' : ''}>${icon('power')}${escapeHTML(this.displayText(name))}</button>`;
       return '';
     }).join('') + (valve ? this.valveButton(valve) : '') + (main && !appliance ? `<button class="mini" data-act="details" data-id="${escapeHTML(main.id)}">${icon('more')}${escapeHTML(T('Więcej'))}</button>` : '');
-    const glyph = deviceGlyph[device.type] || (main?.domain === 'humidifier' ? 'water' : 'device');
+    const glyph = device[VIRTUAL_DEVICE] ? device.icon : deviceGlyph[device.type] || (main?.domain === 'humidifier' ? 'water' : 'device');
     const program = appliance && !busy ? this.programPicker(device) : '';
-    return `<article class="tile${busy ? ' active' : ''}"><span class="label">${icon(glyph)}${escapeHTML(this.displayText(device.name || T('Urządzenie')))}</span>
-      <div class="card-body"><span class="big-value">${escapeHTML(status ? this.applianceState(status) : '—')}</span>${problems.length ? `<small class="warn">Problem: ${escapeHTML(problems.map(r=>this.labelFor(r)).join(', '))}</small>` : ''}
-      ${rowsHTML ? `<div class="device-rows">${rowsHTML}</div>` : ''}${program}${actions ? `<div class="device-actions">${actions}</div>` : ''}</div></article>`;
+    const statusText = device[VIRTUAL_DEVICE] ? (device.status ? (available(status) ? this.stateText(status) : T('Brak odczytu')) : '') : status ? this.applianceState(status) : '—';
+    const virtualAction = device[VIRTUAL_DEVICE] && !preview && (editing && this.canManageVirtual() ?
+      `<button class="mini" data-act="virtual-edit" data-val="${escapeHTML(device[VIRTUAL_DEVICE])}">${icon('settings')}${T('Edytuj')}</button>` :
+      status ? `<button class="mini" data-act="details" data-id="${escapeHTML(status.id)}">${icon('more')}${T('Więcej')}</button>` : '');
+    const controls = actions || virtualAction;
+    const name = device[VIRTUAL_DEVICE] ? device.name : this.displayText(main?.alias || device.name || T('Urządzenie'));
+    return `<article class="tile${busy ? ' active' : ''}"><span class="label">${icon(glyph)}${escapeHTML(name)}</span>
+      <div class="card-body">${statusText || !device[VIRTUAL_DEVICE] ? `<span class="big-value">${escapeHTML(statusText)}</span>` : ''}${problems.length ? `<small class="warn">Problem: ${escapeHTML(problems.map(r=>this.labelFor(r)).join(', '))}</small>` : ''}
+      ${rowsHTML ? `<div class="device-rows">${rowsHTML}</div>` : ''}${program}${controls ? `<div class="device-actions">${controls}</div>` : ''}</div></article>`;
   }
   // zawór (valve.*): jeden przycisk otwórz/zamknij, zawsze na dwa stuknięcia (zawór wody lub gazu nie przełącza się przypadkiem)
   valveButton(row) {
@@ -7680,6 +9764,30 @@ class AuraDomu extends HTMLElement {
       const note = [temp == null && humidity == null && T('Brak odczytu'),target != null && `${T('cel')} ${format(target,'°')}`,humidity != null && `${T('wilgotność')} ${format(humidity)}%`,heating && T('grzeje'),open.length && T('okno otwarte')].filter(Boolean).join(' · ');
       return `<button class="tile room${heating ? ' active' : ''}" data-room="${escapeHTML(room.id)}"><span class="label">${icon(glyph)}${escapeHTML(this.displayText(room.name))}</span><span><span class="value">${temp != null ? escapeHTML(format(temp,unit)) : '—'}</span>${note ? `<span class="note">${escapeHTML(note)}</span>` : ''}</span>${drawing(roomTileArt(room.name,glyph),true)}<span class="arrow">${icon('arrow')}</span></button>`;
   }
+  climateFans() {
+    return this.memo('climateFans',()=>{
+      const m = this.getModel(), items = new Map(), fans = new Map();
+      for (const room of m.roomsCfg) {
+        for (const item of [...listOf(room.lights),...listOf(room.devices)]) {
+          if (item.type === 'fan') items.set(item.entity,item);
+        }
+      }
+      for (const row of m.rows) {
+        if (row.domain !== 'fan' && row.domain !== 'switch') continue;
+        if (row.hidden || row.vehicle || row.kind && row.kind !== 'fan') continue;
+        const item = items.get(row.id);
+        if (!item) {
+          const e = this._hass.entities?.[row.id];
+          if (e?.entity_category || e?.hidden || e?.hidden_by || e?.disabled_by) continue;
+          if (!row.kind && m.autoRooms && row.room !== '__unassigned' && e) continue;
+          const detected = row.domain === 'fan' ? isFanName(row) || fanDeviceType(row) === 'fan' : isFanName(row) && !this.isLight(row);
+          if (!row.kind && !detected) continue;
+        }
+        fans.set(row.id,item || {entity:row.id});
+      }
+      return fans;
+    });
+  }
   renderClimate(rooms) {
     const unit = this.tempUnit(), editing = this.tabEdit === 'climate';
     const roomItems = rooms.map(room=>{ const html = this.climateRoomTile(room); return html ? {key:`room:${room.id}`,label:this.displayText(room.name),html,on:true,canShow:true} : null; }).filter(Boolean);
@@ -7706,7 +9814,7 @@ class AuraDomu extends HTMLElement {
     this.renderPageScene('climate',label,average ?? T('Brak odczytów temperatury'),'',[
       ['rooms',count && h.mode !== 'room' ? plN(count,'pomieszczenie','pomieszczenia','pomieszczeń') : '']
     ],average != null);
-    const weather = this.getModel().rows.find(row=>row.domain === 'weather' && available(row) && (!this.config?.weather_entity || row.id === this.config.weather_entity));
+    const weather = this.weatherRow(true);
     const head = `${weather ? `<span class="state-chip">${icon('weather')}${T('Na zewnątrz')} · ${escapeHTML(this.stateText(weather))}</span>` : ''}<button class="mini" data-act="clim-settings">${icon('settings')}${T('Temperatura domu')}</button>`;
     // termostaty grzejników są w zakładce Ogrzewanie: tu zostaje odnośnik, żeby nie pokazywać ich dwa razy.
     // Ukryta albo niedostępna zakładka Ogrzewanie = wszystko jak dotąd
@@ -7717,11 +9825,16 @@ class AuraDomu extends HTMLElement {
     const cardGroup = this.resolveTabGroup('climate',climItems,{includeAdd:true});
     const acN = rest.filter(item=>this.isAC(this.row(item.entity))).length, rowsN = climItems.length;
     const cardsHTML = cardGroup.visible.length ? `<div class="cards">${(editing ? cardGroup.visible.map((it,i)=>this.wrapEditableTile('climate',it,i,cardGroup.visible.length,cardGroup.visible.map(x=>x.key))) : cardGroup.visible.map(it=>it.html)).join('')}</div>` : '';
-    const tools = editing ? this.tabEditTools('climate',[...roomGroup.hidden,...cardGroup.hidden]) : '';
+    const fans = this.tabGridItems('climate',[...this.climateFans()].map(([id,item])=>{
+      const row = this.row(id);
+      return {key:`fan:${id}`,label:this.labelFor(row),html:this.entityTile(row,{...item,glyph:'fan'})};
+    }),'entity-grid');
+    const tools = editing ? this.tabEditTools('climate',[...roomGroup.hidden,...cardGroup.hidden,...fans.hidden]) : '';
     const block2Title = rowsN ? (!acN ? 'Termostaty' : acN === rowsN ? 'Klimatyzacja' : 'Termostaty i klimatyzacja') : 'Dodatkowe kafelki';
     this.setHTML('#climate-body',tools + this.tabSections('climate',[
       {key:'rooms',label:'Pomieszczenia',html:this.block('Pomieszczenia','rooms',(tiles ? `<div class="rooms">${tiles}</div>` : '') + link,head)},
-      {key:'devices',label:block2Title,html:this.block(block2Title,'thermo',cardsHTML)}
+      {key:'devices',label:block2Title,html:this.block(block2Title,'thermo',cardsHTML)},
+      {key:'fans',label:'Wentylatory',html:this.block('Wentylatory','fan',fans.html)}
     ]));
   }
 
@@ -8074,6 +10187,7 @@ class AuraDomu extends HTMLElement {
   renderEnergyCosts(e) {
     const plan = this.energyCostPlan(e);
     if (e.costs === false) {
+      this.costSettingsHidden = [];
       this.setHTML('#energy-cost-settings','');
       this.setHTML('#energy-cost-results','');
       return;
@@ -8088,8 +10202,8 @@ class AuraDomu extends HTMLElement {
       return `<div class="cost-stat"><span>${T(label)}</span><div class="modes">${opt('',haGrid && key !== 'cost' ? T('Z panelu Energia HA') : autoName ? `${T('Automatycznie')}: ${autoName}` : T('Automatycznie'))}${opt('none',T('Brak'))}${ids.map(id=>opt(id,this.row(id)?.name || id)).join('')}</div></div>`;
     };
     // przerysowanie (np. „Stuknij ponownie, aby wyzerować”) nie może zwijać otwartych ustawień
-    const costOpen = Boolean(this.$('#energy-cost-settings > details')?.open);
-    this.setHTML('#energy-cost-settings',`<details class="tile wide-tile"${costOpen ? ' open' : ''}><summary>${T('Ustawienia kosztów energii')}</summary>
+    const costOpen = Boolean(this.$('#energy-cost-settings details')?.open);
+    const settings = `<details class="tile wide-tile"${costOpen ? ' open' : ''}><summary>${T('Ustawienia kosztów energii')}</summary>
       <p class="note-line">${T('Najprościej: wskaż czujniki kosztu z Home Assistant, np. koszt miesiąca z opustem albo prognozę rachunku. Zapis: Twoje konto HA.')}</p>
       <div class="cost-sensors">${Object.entries(COST_SENSORS).map(([key,label])=>`<div class="ui-pref"><p>${escapeHTML(T(label))}</p>${this.pickButton('cost',`cost-pick`,key)}</div>`).join('')}</div>
       <p class="note-line">${T('Bez czujników Aura liczy koszt sama: z ceny za kWh albo ze statystyk Home Assistant.')}</p>
@@ -8102,7 +10216,11 @@ class AuraDomu extends HTMLElement {
       <small>${T('Stała cena daje szacunek. Do taryf dynamicznych użyj statystyki kosztu z HA.')}</small>
       <div class="cost-reset"><p class="note-line">${escapeHTML(plan.cfg.since ? T('Liczone od: {d}',{d:`${this.f1Day(plan.cfg.since)} ${this.time(plan.cfg.since)}`}) : T('Liczone od początku dnia i miesiąca.'))}</p>
       <p class="note-line">${T('Reset zaczyna liczenie kosztów i zużycia od teraz. Ceny, czujniki i historia w Home Assistant zostają.')}</p>
-      <div class="device-actions"><button class="mini${this.lockArm === 'cost-reset' ? ' arm' : ''}" type="button" data-act="cost-reset">${icon('arrow')}${T(this.lockArm === 'cost-reset' ? 'Stuknij ponownie, aby wyzerować' : 'Zeruj naliczanie')}</button>${plan.cfg.since ? `<button class="mini" type="button" data-act="cost-reset-undo">${T('Przywróć pełne okresy')}</button>` : ''}</div></div></details>`);
+      <div class="device-actions"><button class="mini${this.lockArm === 'cost-reset' ? ' arm' : ''}" type="button" data-act="cost-reset">${icon('arrow')}${T(this.lockArm === 'cost-reset' ? 'Stuknij ponownie, aby wyzerować' : 'Zeruj naliczanie')}</button>${plan.cfg.since ? `<button class="mini" type="button" data-act="cost-reset-undo">${T('Przywróć pełne okresy')}</button>` : ''}</div></div></details>`;
+    // #94: po ustawieniu kosztów panel można schować w trybie „Dostosuj” (i przywrócić z listy ukrytych kafelków)
+    const sg = this.tabStackItems('energy',[{key:'eng:costsettings',label:T('Ustawienia kosztów energii'),html:settings}]);
+    this.costSettingsHidden = sg.hidden;
+    this.setHTML('#energy-cost-settings',sg.html);
     if (!plan.enabled) { this.setHTML('#energy-cost-results',''); return; }
     void this.loadEnergyCosts(plan);
     const result = this.energyCostSummary(plan,e);
@@ -8134,6 +10252,21 @@ class AuraDomu extends HTMLElement {
         .map(x=>({stat:text(x?.stat_consumption),name:text(x?.name),rate:text(x?.stat_rate)}))
         .filter(x=>x.stat && !this.row(x.stat)?.hidden && !seen.has(x.stat) && seen.add(x.stat));
       return {gas,water,devices};
+    });
+  }
+  // #40: odbiorniki na diagramie przepływu: `energy_page.flow_devices` ({name, power, icon} albo sama encja) i wybór
+  // w Ustawieniach → Czujniki energii. Ta sama encja w obu: nazwa i ikona z YAML.
+  flowDevices() {
+    return this.memo('flowDevices',()=>{
+      const e = this.config?.energy_page || this.config?.energy || {}, seen = new Set(), out = [];
+      const ref = v => typeof v === 'string' && /^(sensor|input_number|number)\.[a-z0-9_]+$/.test(v) ? v : null;
+      const add = (id,name,glyph) => { if (!id || seen.has(id)) return; seen.add(id); out.push({id,name:typeof name === 'string' && name.trim() ? name.trim().slice(0,60) : null,icon:typeof glyph === 'string' && ownIconOk(glyph) ? glyph : null}); };
+      for (const d of Array.isArray(e.flow_devices) ? e.flow_devices : []) isObj(d) ? add(ref(d.power || d.entity),d.name,d.icon) : add(ref(d));
+      for (const id of strList(this.prefs().energy.flow_devices)) add(ref(id));
+      return out.slice(0,FLOW_DEVICES_MAX).map(d=>{
+        const row = this.row(d.id);
+        return {...d,name:d.name || (row ? this.labelFor(row) : d.id),icon:d.icon || this.prefs().entities[d.id]?.icon || 'bolt'};
+      });
     });
   }
   // liczniki wody z panelu Energia HA (bez duplikatów)
@@ -8173,12 +10306,25 @@ class AuraDomu extends HTMLElement {
       const state = [`${T('dziś')} ${d.today == null ? '—' : format(d.today,'kWh')}`,d.now !== undefined && fmtW(d.now)].filter(Boolean).join(' · ');
       const label = d.row ? (d.name || this.energyName(d.row)) : (d.name || d.stat);
       const html = d.row
-        ? this.entityTile(d.row,{name:label,glyph:'bolt',toggle:false,state})
+        ? this.entityTile(d.row,{name:label,glyph:'bolt',toggle:false,state,chips:this.energyChips(d.row.id)})
         : `<article class="entity"><div class="entity-main"><span class="entity-icon">${icon('bolt')}</span><span class="entity-text"><span class="entity-name">${escapeHTML(label)}</span><span class="entity-state">${escapeHTML(state)}</span></span></div></article>`;
       return {key:`edev:${d.stat}`,label:this.displayText(label),html};
     });
   }
   energyDeviceTiles(day) { return this.energyDeviceItems(day).map(x=>x.html).join(''); }
+  // #40: YAML `extra` (encja albo lista, do 3) najpierw, potem chipy z okna urządzenia; bez odczytu znikają
+  energyChips(id,extra) {
+    const own = Array.isArray(this.prefs().entities[id]?.chips) ? this.prefs().entities[id].chips : [];
+    const yaml = (Array.isArray(extra) ? extra : [extra]).filter(v=>typeof v === 'string' && ENTITY_REF.test(v) && !v.includes('#')).map(e=>({e}));
+    const seen = new Set();
+    return this.chipsHTML([...yaml,...own].filter(c=>!seen.has(c.e) && seen.add(c.e)).slice(0,3));
+  }
+  // encje kafelków urządzeń energii: w ich oknie są chipy (dodatkowy odczyt) jak na kafelkach Domu
+  energyDeviceIds() {
+    const e = this.config?.energy_page || this.config?.energy || {};
+    const ids = (Array.isArray(e.devices) ? e.devices : []).map(d=>this.row(d?.today) ? d.today : this.row(d?.power) ? d.power : null);
+    return new Set([...ids,...this.energyExtras().devices.map(d=>d.stat)].filter(Boolean));
+  }
   watts(id) {
     const row = this.row(id), unit = fold(row?.attrs.unit_of_measurement || 'W');
     if (!available(row) || !(unit in POWER_UNIT) || !Number.isFinite(Number(row.state))) return null;
@@ -8191,6 +10337,81 @@ class AuraDomu extends HTMLElement {
     if (p.from) { const a = this.watts(p.from), b = this.watts(p.to); return a == null || b == null ? null : a - b; }
     const w = this.watts(p.rate);
     return w == null ? null : p.inv ? -w : w;
+  }
+  // #42: szczyt mocy: encje z Ustawień albo z YAML `energy_page.peak`; bez bieżącego okresu i prognozy kafelka nie ma
+  peakConfig() {
+    const e = this.config?.energy_page || this.config?.energy || {};
+    if (!isObj(e) || e.peak === false) return null;
+    const yaml = isObj(e.peak) ? e.peak : {}, E = this.prefs().energy;
+    const cfg = {};
+    for (const k of Object.keys(PEAK_KEYS)) {
+      if (k !== 'limit_entity') cfg[k] = E[`peak_${k}`] || peakRef(yaml[k],k);
+    }
+    if (!cfg.current && !cfg.forecast) return null;
+    // Błędne odwołanie nie może udawać celowego braku prognozy lub czasu końca.
+    cfg.hasCurrent = !!(cfg.current || yaml.current);
+    cfg.hasForecast = !!(cfg.forecast || yaml.forecast);
+    cfg.invalidEnd = !!yaml.interval_end && !cfg.interval_end;
+    const field = k => {
+      const n = E[`peak_${k}`] ?? peakNumber(yaml[k]);
+      return PEAK_FIELDS[k].valid(n) ? n : PEAK_FIELDS[k].default;
+    };
+    cfg.limit = E.peak_limit_entity || E.peak_limit || peakRef(yaml.limit) || field('limit');
+    cfg.warn = field('warn_at');
+    cfg.interval = field('interval');
+    return cfg;
+  }
+  peakW(v) {
+    if (typeof v === 'number') return peakLimitOk(v) ? v * 1000 : null;
+    const row = this.row(peakRef(v)), unit = peakUnit(row);
+    if (!available(row) || !unit) return null;
+    const watts = peakNumber(row.state) * unit;
+    return Number.isFinite(watts) ? watts : null;
+  }
+  peakLeft(p,now) {
+    if (!p || p.invalidEnd) return '—';
+    let left;
+    if (p.interval_end) {
+      left = Math.ceil((peakEnd(this.row(p.interval_end)) - now) / 60000);
+      if (!(left > 0 && left <= p.interval)) return '—';
+    } else {
+      const timeZone = this._hass?.config?.time_zone || 'UTC';
+      try {
+        if (this.peakClock?.zone !== timeZone) {
+          const fmt = new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone});
+          this.peakClock = {zone:timeZone,fmt};
+        }
+        const [h,m] = this.peakClock.fmt.format(now).split(':').map(Number);
+        const minutes = h * 60 + m;
+        left = Math.min(1440 - minutes,p.interval - minutes % p.interval);
+      } catch { return '—'; }
+    }
+    return T('{n} min',{n:number.format(left)});
+  }
+  // kafelek „Szczyt mocy”: duża liczba = prognoza (albo bieżący okres), pasek do limitu z kreską progu ostrzeżenia
+  peakTile(now = Date.now()) {
+    const p = this.peakConfig();
+    if (!p) return '';
+    const cur = this.peakW(p.current), fc = p.forecast ? this.peakW(p.forecast) : null, limit = p.limit == null ? null : this.peakW(p.limit);
+    const forecast = fc != null || !p.hasCurrent, main = forecast ? fc : cur;
+    // Zachowaj znak przepływu. Brak prognozy lub ujemna moc nie potwierdzają bezpiecznego poboru.
+    let level = '';
+    if (main != null && main >= 0 && limit > 0) {
+      if (main > limit) level = 'alert';
+      else if (main / limit >= p.warn) level = 'warn';
+      else if ((!p.hasForecast || fc != null) && (!p.hasCurrent || cur != null)) level = 'ok';
+    }
+    const what = T(forecast ? 'Prognoza na koniec okresu' : 'Bieżący okres'), state = {ok:'w normie',warn:'blisko limitu',alert:'powyżej limitu'}[level];
+    const lines = [
+      p.hasForecast && !forecast && ['Prognoza na koniec okresu','—'],
+      forecast && p.hasCurrent && ['Bieżący okres',fmtW(cur)],
+      p.last && ['Poprzedni okres',fmtW(this.peakW(p.last))],
+      p.month_max && ['Najwyższy w miesiącu',fmtW(this.peakW(p.month_max))],
+      p.limit != null && ['Limit mocy',limit > 0 ? fmtW(limit) : '—'],
+      ['Do końca okresu',this.peakLeft(p,now),'peak-left'],
+    ].filter(Boolean);
+    const bar = level ? `<span class="peak-bar" role="img" aria-label="${escapeHTML(`${what}: ${fmtW(main)} / ${fmtW(limit)} · ${T(state)}`)}"><i style="width:${Math.min(100,Math.max(0,main / limit * 100)).toFixed(1)}%"></i><b style="left:${(p.warn * 100).toFixed(1)}%"></b></span>` : '';
+    return `<article class="tile peak-tile${level ? ` peak-${level}` : ''}"><span class="label">${icon('pylon')}${escapeHTML(T('Szczyt mocy'))}</span><div class="card-body"><span class="big-value">${escapeHTML(fmtW(main))}</span><small class="note-line peak-what">${escapeHTML(`${what} · ${T('{n} min',{n:number.format(p.interval)})}`)}${state ? ` · <b>${escapeHTML(T(state))}</b>` : ''}</small>${bar}<div class="device-rows">${lines.map(([k,v,cls])=>`<div><span>${escapeHTML(T(k))}</span><b${cls ? ` class="${cls}"` : ''}>${escapeHTML(v)}</b></div>`).join('')}</div></div></article>`;
   }
   // samochody elektryczne: `energy_page.ev` (lista {name, soc, power, range, charging}), ustawienia Aura (energy.ev),
   // a domyślnie rozpoznane auta (czujnik baterii %, moc ładowania, zasięg, stan ładowania) i ładowarki znanych integracji.
@@ -8321,7 +10542,8 @@ class AuraDomu extends HTMLElement {
       const mixed = withPower.some(e=>e.charger) && withPower.some(e=>!e.charger);
       ev = mixed || withPower.some(e=>e.power == null) ? null : withPower.reduce((a,e)=>a + e.power,0);
     }
-    return {grid:gridNow,solar,battery,batteries,home:home ?? null,soc:soc ?? null,evs,ev,src};
+    const devices = this.flowDevices().map(d=>({...d,power:this.watts(d.id)}));
+    return {grid:gridNow,solar,battery,batteries,home:home ?? null,soc:soc ?? null,evs,ev,devices,src};
   }
   // energia dziś: zmiana statystyk HA od północy (recorder/statistic_during_period), odświeżana co 5 min
   async loadEnergyDay() {
@@ -8436,10 +10658,17 @@ class AuraDomu extends HTMLElement {
     if (!now || this.config?.energy_flow === false) return null;
     const src = now.src;
     const hasEv = now.ev !== undefined;
-    if (!src.solar.length && !src.battery.length && !hasEv) return null;
+    // #40: odbiorniki jako gałęzie domu (najwyżej FLOW_DIAGRAM_MAX, kolejne tylko na kafelkach)
+    const devs = (now.devices || []).slice(0,FLOW_DIAGRAM_MAX);
+    if (!src.solar.length && !src.battery.length && !hasEv && !devs.length) return null;
     const C = {grid:'var(--accent)',solar:'var(--warn)',battery:'var(--good)',home:'var(--hot)',ev:'var(--accent)'};
     const pos = {grid:[52,118],home:[288,118],solar:[170,34],battery:[170,202],ev:[288,206]}, hub = [170,118];
     const seg = {grid:`M74 118H162`,home:`M178 118H266`,solar:`M170 56V110`,battery:`M170 180V126`,ev:`M288 140V184`};
+    devs.forEach((d,i)=>{
+      const k = `d${i}`, y = Math.round(118 + (i - (devs.length - 1) / 2) * 64);
+      C[k] = 'var(--hot)'; pos[k] = [400,y];
+      seg[k] = y === 118 ? `M310 118H382` : `M309 ${118 + Math.sign(y - 118) * 6}C346 ${118 + Math.sign(y - 118) * 6} 348 ${y} 383 ${y}`;
+    });
     const tempo = w => Math.round(Math.max(.8,Math.min(5,6 - Math.log10(Math.max(1,Math.abs(w))) * 1.2)) * 4) / 4;
     // kierunek względem ścieżki: +1 = jak narysowana (do środka / do domu), −1 = odwrotnie, 0 = brak przepływu, null = brak odczytu
     const flows = {home:now.home};
@@ -8447,6 +10676,7 @@ class AuraDomu extends HTMLElement {
     if (src.solar.length) flows.solar = now.solar;
     if (src.battery.length) flows.battery = now.battery;
     if (hasEv) flows.ev = now.ev;
+    devs.forEach((d,i)=>{ flows[`d${i}`] = d.power; });
     const line = key => {
       const w = flows[key], dir = w == null ? null : Math.abs(w) < 5 ? 0 : w > 0 ? 1 : -1;
       if (!dir) return `<path class="ln${dir === null ? ' off' : ''}" d="${seg[key]}"/>`;
@@ -8455,18 +10685,29 @@ class AuraDomu extends HTMLElement {
       return `<path class="ln" d="${seg[key]}" style="stroke:${C[key]};stroke-opacity:.35"/>${dots}`;
     };
     const glyph = {grid:'pylon',home:'home',solar:'sun',battery:'battery',ev:'car'};
-    const node = key => { const [x,y] = pos[key]; return `<circle class="nd" cx="${x}" cy="${y}" r="21"/><g transform="translate(${x - 10.8} ${y - 10.8}) scale(.9)" style="color:${C[key]}"><path class="ic" d="${glyphs[glyph[key]]}"/></g>`; };
+    devs.forEach((d,i)=>{ glyph[`d${i}`] = d.icon; });
+    const node = key => {
+      const [x,y] = pos[key], dev = key[0] === 'd' && key !== 'home', r = dev ? 16 : 21, g = glyph[key];
+      // ikona MDI z YAML rysuje Home Assistant (<ha-icon>), reszta to własne symbole karty
+      const ic = OWN_ICON_MDI.test(g) ? `<foreignObject x="${x - 9}" y="${y - 9}" width="18" height="18"><ha-icon icon="${escapeHTML(g)}" style="--mdc-icon-size:18px;display:flex;color:${C[key]}"></ha-icon></foreignObject>`
+        : `<g transform="translate(${x - r * .514} ${y - r * .514}) scale(${(r * .0428).toFixed(3)})" style="color:${C[key]}"><path class="ic" d="${glyphs[g] || glyphs.bolt}"/></g>`;
+      return `<circle class="nd" cx="${x}" cy="${y}" r="${r}"/>${ic}`;
+    };
     const keys = Object.keys(flows);
     const labelAt = {grid:[52,156],home:hasEv ? [288,74] : [288,156],solar:[226,30],battery:hasEv ? [170,238] : [226,198],ev:[288,244]};
-    const html = `<svg class="flow-svg" viewBox="0 0 340 ${hasEv ? 266 : 236}" role="img" aria-label="">${keys.map(line).join('')}<circle cx="${hub[0]}" cy="${hub[1]}" r="4" fill="currentColor" fill-opacity=".3"/>${keys.map(node).join('')}
+    devs.forEach((d,i)=>{ labelAt[`d${i}`] = [400,pos[`d${i}`][1] + 29]; });
+    const height = Math.max(hasEv ? 266 : 236,...devs.map((d,i)=>pos[`d${i}`][1] + 48));
+    const html = `<svg class="flow-svg${devs.length ? ' has-devs' : ''}" viewBox="0 0 ${devs.length ? 452 : 340} ${height}" role="img" aria-label="">${keys.map(line).join('')}<circle cx="${hub[0]}" cy="${hub[1]}" r="4" fill="currentColor" fill-opacity=".3"/>${keys.map(node).join('')}
       ${keys.map(k=>{ const [x,y] = labelAt[k]; return `<text class="lb" x="${x}" y="${y}" data-k="${k}"></text><text class="sub" x="${x}" y="${y + 14}" data-k="${k}-s"></text>`; }).join('')}</svg>`;
     const name = {grid:'Sieć',home:'Dom',solar:'Fotowoltaika',battery:'Magazyn energii',ev:'Samochód'};
     const sub = {grid:now.grid == null || Math.abs(now.grid) < 5 ? T('Sieć') : T(now.grid > 0 ? 'pobór z sieci' : 'oddawanie do sieci'),home:T('Dom'),solar:T('Fotowoltaika'),
       battery:now.soc != null ? `${format(now.soc)}% · ${T(now.battery == null || Math.abs(now.battery) < 5 ? 'Magazyn energii' : now.battery > 0 ? 'rozładowanie' : 'ładowanie')}` : T('Magazyn energii'),
       ev:(()=>{ const e = (now.evs || []).find(x=>x.soc != null); return e ? `${format(e.soc)}% · ${T(e.charging ? 'ładuje' : 'Samochód')}` : T('Samochód'); })()};
+    const cut = t => { const a = Array.from(t); return a.length > 14 ? `${a.slice(0,13).join('')}…` : t; };
+    devs.forEach((d,i)=>{ name[`d${i}`] = d.name; sub[`d${i}`] = cut(this.displayText(d.name)); });
     const labels = {};
     for (const k of keys) { labels[k] = fmtW(flows[k] == null ? null : Math.abs(flows[k])); labels[`${k}-s`] = sub[k]; }
-    labels.aria = keys.map(k=>`${T(name[k])} ${labels[k]}${labels[`${k}-s`] !== T(name[k]) ? ` (${labels[`${k}-s`]})` : ''}`).join(', ');
+    labels.aria = keys.map(k=>`${k[0] === 'd' && k !== 'home' ? this.displayText(name[k]) : T(name[k])} ${labels[k]}${labels[`${k}-s`] !== T(name[k]) ? ` (${labels[`${k}-s`]})` : ''}`).join(', ');
     return {html,labels};
   }
   // wpisanie liczb do narysowanego diagramu
@@ -8502,6 +10743,11 @@ class AuraDomu extends HTMLElement {
         now.battery !== undefined && ['Moc',now.battery == null ? '—' : `${fmtW(Math.abs(now.battery))}${dir ? ` · ${T(dir)}` : ''}`],
         day.charge !== undefined && ['Naładowano dziś',kwh(day.charge)],day.discharge !== undefined && ['Oddano z magazynu dziś',kwh(day.discharge)],
         ...(now.batteries.length > 1 ? now.batteries.map((b,i)=>[b.name || T('Magazyn {n}',{n:i + 1}),`${b.soc == null ? '—' : `${format(b.soc)}%`}${b.power != null && b.power !== undefined ? ` · ${fmtW(b.power)}` : ''}`]) : [])],dir === 'ładowanie')});
+    }
+    // #40: odbiorniki z diagramu (i te, które się na nim nie mieszczą)
+    for (const d of now.devices || []) {
+      const label = this.displayText(d.name), active = d.power != null && d.power >= 5;
+      out.push({key:`flow:dev:${d.id}`,label,html:`<article class="tile flow-dev${active ? ' active' : ''}"><span class="label">${ownIcon(d.icon)}${escapeHTML(label)}</span><div class="card-body"><span class="big-value">${escapeHTML(d.power == null ? '—' : fmtW(Math.abs(d.power)))}</span></div></article>`});
     }
     return [...out,...evFlow(now.evs)];
   }
@@ -8631,6 +10877,8 @@ class AuraDomu extends HTMLElement {
     let slots = [...parse(list('raw_today')),...parse(list('raw_tomorrow'))];
     if (!slots.length) slots = [...parse(list('prices_today')),...parse(list('prices_tomorrow'))];
     if (!slots.length) slots = parse(list('prices'));
+    // Ostrom (#183): prices jako słownik {czas ISO: cena}
+    if (!slots.length && isObj(a.prices)) slots = parse(Object.entries(a.prices).map(([time,price])=>({time,price: typeof price === 'number' ? price : null})));
     if (!slots.length) slots = parse(list('forecasts'));
     if (!slots.length && list('rates').length) {
       slots = parse(list('rates'));
@@ -8683,6 +10931,28 @@ class AuraDomu extends HTMLElement {
     }
     return out.some(h=>h.v != null) ? out : [];
   }
+  // zdarzenia Octopus nie mają jednostki: bierzemy ją z czujnika …_current_rate tego samego licznika;
+  // ta sama jednostka co cena na Domu (np. p/kWh albo gr/kWh według Ustawień)
+  priceFormat(row) {
+    const unitRow = row.attrs.unit_of_measurement ? row : this.row(row.id.replace(/^event\.(.+)_(?:current|next)_day_rates$/,'sensor.$1_current_rate')) || row;
+    const unit = String(unitRow.attrs.unit_of_measurement || (row.attrs.currency ? `${row.attrs.currency}/${row.attrs.unit || 'kWh'}` : '')).replace(/[<>&"'`]/g,'');
+    return v => this.energyRate({state:String(v),attrs:{unit_of_measurement:unit}})?.text ?? `${rateNumber.format(v)} ${unit}`.trim();
+  }
+  // #183: najniższa i najwyższa cena (z godziną) oraz średnia na dziś do kafelka „Cena prądu”: z cen godzinowych
+  // (ta sama encja albo źródło wykresu), a bez nich z atrybutów min_price / max_price / average_price (Ostrom i podobne)
+  priceDayStats(price) {
+    const src = price && this.priceSlots(price).length ? price : this.priceSource();
+    const hours = src ? this.priceHours(this.priceSlots(src),0).filter(h=>h.v != null) : [];
+    if (hours.length) {
+      const nf = this.priceFormat(src), lo = hours.reduce((a,b)=>b.v < a.v ? b : a), hi = hours.reduce((a,b)=>b.v > a.v ? b : a);
+      return {min:nf(lo.v),minAt:lo.t,max:nf(hi.v),maxAt:hi.t,avg:nf(hours.reduce((n,h)=>n + h.v,0) / hours.length)};
+    }
+    const a = price?.attrs || {}, num = k => a[k] != null && a[k] !== '' && Number.isFinite(Number(a[k])) ? Number(a[k]) : null;
+    const min = num('min_price'), max = num('max_price'), avg = num('average_price') ?? num('avg_price');
+    if (min == null && max == null && avg == null) return null;
+    const nf = this.priceFormat(price), at = k => Date.parse(a[k] ?? '') || null;
+    return {min:min == null ? null : nf(min),minAt:at('lowest_price_time'),max:max == null ? null : nf(max),maxAt:at('highest_price_time'),avg:avg == null ? null : nf(avg)};
+  }
   priceChart() {
     const row = this.priceSource();
     if (!row) return '';
@@ -8690,11 +10960,7 @@ class AuraDomu extends HTMLElement {
     const today = this.priceHours(slots,0), tomorrow = this.priceHours(slots,1);
     if (!today.length && !tomorrow.length) return '';
     const day = this.priceDay === 1 && tomorrow.length ? 1 : today.length ? 0 : 1, hours = day ? tomorrow : today;
-    // zdarzenia Octopus nie mają jednostki: bierzemy ją z czujnika …_current_rate tego samego licznika
-    const unitRow = row.attrs.unit_of_measurement ? row : this.row(row.id.replace(/^event\.(.+)_(?:current|next)_day_rates$/,'sensor.$1_current_rate')) || row;
-    const unit = String(unitRow.attrs.unit_of_measurement || (row.attrs.currency ? `${row.attrs.currency}/${row.attrs.unit || 'kWh'}` : '')).replace(/[<>&"'`]/g,'');
-    // ta sama jednostka co cena na Domu (np. p/kWh albo gr/kWh według Ustawień)
-    const nf = v => this.energyRate({state:String(v),attrs:{unit_of_measurement:unit}})?.text ?? `${rateNumber.format(v)} ${unit}`.trim();
+    const nf = this.priceFormat(row);
     const cur = slots.find(s=>s.t <= now && now < s.e);
     const stateNum = row.domain === 'sensor' && available(row) && Number.isFinite(Number(row.state)) ? Number(row.state) : null;
     const nowV = cur ? cur.v : stateNum;
@@ -8729,7 +10995,8 @@ class AuraDomu extends HTMLElement {
     const energy = this.powerRow(rows);
     const tariffs = [...new Set(this.energyGridCosts().map(flow=>flow.entity_energy_price).filter(Boolean))];
     const price = r('el_rate') || this.row(this.config?.price_entity) || (tariffs.length === 1 ? this.row(tariffs[0]) : null);
-    const rate = this.energyRate(price), next = this.energyRate(r('el_next'));
+    const rate = this.energyRate(price), next = this.energyRate(r('el_next')), stats = price ? this.priceDayStats(price) : null;
+    const withTime = (v,t) => v == null ? null : t ? `${v} · ${this.when(t)}` : v;
     const tile = (glyph,label,value,lines,active = false,extra = '',artwork = '') => `<article class="tile${active ? ' active' : ''}"><span class="label">${icon(glyph)}${escapeHTML(T(label))}</span><div class="card-body"><span class="big-value">${escapeHTML(value)}</span>${extra}${lines.filter(Boolean).length ? `<div class="device-rows">${lines.filter(Boolean).map(([k,v])=>`<div><span>${escapeHTML(T(k))}</span><b>${escapeHTML(v)}</b></div>`).join('')}</div>` : ''}</div>${artwork}</article>`;
     const val = key => r(key) ? this.stateText(r(key)) : null;
     const extras = this.energyExtras();
@@ -8742,18 +11009,21 @@ class AuraDomu extends HTMLElement {
       // „Moc teraz” powtarza kafelek Dom z Przepływu energii, więc przy przepływie z mocą domu się nie pokazuje
       energy && this.energyNow()?.home == null && {key:'eng:power',label:T('Moc teraz'),html:tile('bolt','Moc teraz',available(energy) ? this.stateText(energy) : '—',[],available(energy),this.spark())},
       r('el_today') && {key:'eng:el_today',label:T('Prąd dziś'),html:tile('power','Prąd dziś',val('el_today'),[r('el_cost') && ['Koszt',money(r('el_cost'))],r('el_yday_cost') && ['Wczoraj',money(r('el_yday_cost'))],r('el_standing') && ['Opłata stała',money(r('el_standing'))]])},
-      price && {key:'eng:price',label:T('Cena prądu'),html:tile('spark','Cena prądu',rate?.text ?? '—',[next && ['Następna',next.text],r('cheap_heating') && ['Tanie grzanie',this.stateText(r('cheap_heating'))]])},
+      price && {key:'eng:price',label:T('Cena prądu'),html:tile('spark','Cena prądu',rate?.text ?? '—',[next && ['Następna',next.text],
+        stats?.min && ['Najniższa cena',withTime(stats.min,stats.minAt)],stats?.max && ['Najwyższa cena',withTime(stats.max,stats.maxAt)],stats?.avg && ['Średnia cena',stats.avg],
+        r('cheap_heating') && ['Tanie grzanie',this.stateText(r('cheap_heating'))]],false,stats ? `<small class="note-line price-tile-now">${escapeHTML(T('Teraz'))}</small>` : '')},
+      (()=>{ const peak = this.peakTile(); return peak && {key:'eng:peak',label:T('Szczyt mocy'),html:peak}; })(),
       (()=>{ const pv = this.pvForecastTile(); return pv && {key:'eng:pv_forecast',label:T('Prognoza PV'),html:pv}; })(),
       r('gas_today_kwh') && {key:'eng:gas_kwh',label:T('Gaz dziś'),html:tile('fire','Gaz dziś',val('gas_today_kwh'),[r('gas_today_m3') && ['Objętość',val('gas_today_m3')],r('gas_cost') && ['Koszt',money(r('gas_cost'))],r('gas_rate') && ['Stawka',this.energyRate(r('gas_rate'))?.text ?? '—']],false,'',drawing('gas'))},
       extras.gas.length && {key:'eng:gas_stats',label:T('Gaz dziś'),html:tile('fire','Gaz dziś',gasFromStats,[],false,'',drawing('gas'))},
       waterFromStats && {key:'eng:water_stats',label:T('Woda dziś'),html:tile('water','Woda dziś',waterFromStats.text,[waterFromStats.cost && ['Koszt',waterFromStats.cost]])},
       r('water_yday') && {key:'eng:water_yday',label:T('Woda wczoraj'),html:tile('water','Woda wczoraj',val('water_yday'),[r('water_cost') && ['Woda',money(r('water_cost'))],r('sewer_cost') && ['Ścieki',money(r('sewer_cost'))],r('water_reading') && ['Odczyt',val('water_reading')]])},
     ].filter(Boolean);
-    const cfgDevices = (e.devices || []).map(d=>{
-      const todayRow = this.row(d.today), power = this.row(d.power);
+    const cfgDevices = (Array.isArray(e.devices) ? e.devices : []).map(d=>{
+      const todayRow = this.row(d?.today), power = this.row(d?.power);
       if (!todayRow && !power) return null;
       const row = todayRow || power, name = d.name || this.energyName(row);
-      const html = this.entityTile(row,{name,glyph:'bolt',toggle:false,state:[todayRow && `${T('dziś')} ${this.stateText(todayRow)}`,power && this.stateText(power)].filter(Boolean).join(' · ')});
+      const html = this.entityTile(row,{name,glyph:'bolt',toggle:false,state:[todayRow && `${T('dziś')} ${this.stateText(todayRow)}`,power && this.stateText(power)].filter(Boolean).join(' · '),chips:this.energyChips(row.id,d.extra)});
       return {key:`edev:${row.id}`,label:this.displayText(name),html};
     }).filter(Boolean);
     const devItems = [...cfgDevices,...this.energyDeviceItems(today)];
@@ -8763,7 +11033,7 @@ class AuraDomu extends HTMLElement {
     void this.loadEnergyPrefs();
     // przepływ z panelu Energia: gdy dom ma fotowoltaikę, magazyn albo czujniki mocy w panelu, albo gdy nie ma własnej `energy_page`
     const src = this.energySources();
-    const flowWanted = src && (src.solar.length || src.battery.length || src.home || src.grid.some(g=>g.power) || !(this.config?.energy_page || this.config?.energy)) || this.evList().length > 0;
+    const flowWanted = src && (src.solar.length || src.battery.length || src.home || src.grid.some(g=>g.power) || !(this.config?.energy_page || this.config?.energy) || this.flowDevices().length) || this.evList().length > 0;
     const flowItems = flowWanted ? this.energyFlowItems(tile) : [];
     const diagram = flowWanted ? this.energyDiagram(now) : null;
     // bez czujnika mocy sieci i domu nie da się pokazać bieżącego zużycia: podpowiedź zamiast samego „—”
@@ -8775,7 +11045,7 @@ class AuraDomu extends HTMLElement {
     const flg = this.tabGridItems('energy',flowItems,'cards',{editing});
     const cg = this.tabGridItems('energy',cardItems,'cards',{includeAdd:true,editing});
     const dvg = this.tabGridItems('energy',devItems,'entity-grid',{editing});
-    const head = editing ? this.tabEditTools('energy',[...evg.hidden,...flg.hidden,...cg.hidden,...dvg.hidden]) : '';
+    const head = editing ? this.tabEditTools('energy',[...evg.hidden,...flg.hidden,...cg.hidden,...dvg.hidden,...(this.costSettingsHidden || [])]) : '';
     const body = evg.html + selectedPower + this.block('Przepływ energii','bolt',flg.html ? `${hint}${flg.html}` : '') + (prices ? `<section class="block">${prices}</section>` : '') + this.block('Liczniki','bolt',cg.html) + this.block('Urządzenia','device',dvg.html);
     this.setHTML('#energy-body',head + (body || `<p class="empty">${T(this.config?.energy_page || this.config?.energy ? 'Nie znalazłem w Home Assistant encji wpisanych w „energy_page”.' : 'Dodaj sekcję „energy_page” w konfiguracji karty.')}</p>`));
     // diagram w osobnym miejscu: odświeżenie kafli nie restartuje animacji, a liczby wpisujemy w istniejący rysunek
@@ -8784,6 +11054,53 @@ class AuraDomu extends HTMLElement {
   }
 
   /* ---------- zakładka Ochrona ---------- */
+  securityActions() { return this.uiPrefs().tab_tiles?.security?.actions || {}; }
+  securityActionCandidates() {
+    const actions = this.securityActions(), added = this.tabCustom('security').add;
+    return this.getModel().rows.filter(row=>securityActionId(row.id) && !row.hidden && !this.readOnly(row.id) &&
+      !actions[row.id] && (added.length < 30 || added.includes(row.id)));
+  }
+  securityActionGlyph(id,item,row) {
+    const glyph = [item.icon,this.prefs().entities[id]?.icon,row?.attrs.icon].find(securityActionIcon);
+    return glyph ? ownIcon(glyph) : icon(QUICK_GLYPH[id.split('.')[0]]);
+  }
+  securityActionAddButton() {
+    return this.securityActionCandidates().length ? `<button class="mini" data-act="pick" data-pick="security_action" aria-haspopup="dialog">+ ${escapeHTML(T('Dodaj akcję'))}</button>` : '';
+  }
+  securityActionAllowed(id,row = this.row(id)) {
+    const entity = this._hass?.states?.[id];
+    // Unknown can be the initial state of a button that has never been pressed.
+    return Boolean(row && !row.hidden && entity && entity.state !== 'unavailable' &&
+      this._hass.connected !== false && !this.readOnly(id));
+  }
+  securityActionTile(id,item,editing) {
+    const row = this.row(id), label = item.name || (row ? this.labelFor(row) : T('Brak encji w HA'));
+    const armed = item.confirm && this.lockArm === `sec-action:${id}`;
+    const action = T(armed ? 'Stuknij ponownie' : 'Start');
+    const status = !row ? T('Brak encji w HA') : this.readOnly(id) ? T('Tylko podgląd') :
+      this.securityActionAllowed(id,row) ? '' : T('Niedostępne');
+    const disabled = editing || status, busy = this.pending.has(id);
+    return {key:`ent:${id}`,label,custom:true,action:true,html:`<article class="entity security-action" data-off="${Boolean(status)}">
+      <div class="entity-main"><span class="entity-icon">${this.securityActionGlyph(id,item,row)}</span><span class="entity-text">
+        <span class="entity-name">${escapeHTML(label)}</span>${status && status !== label ? `<span class="entity-state">${escapeHTML(status)}</span>` : ''}</span></div>
+      <span class="entity-extra"><button class="mini${armed ? ' arm' : ''}" data-act="sec-action-run" data-id="${escapeHTML(id)}" aria-label="${escapeHTML(`${action} · ${label}`)}"${disabled ? ' disabled' : busy ? ' aria-disabled="true"' : ''}>${icon('play')}${escapeHTML(action)}</button></span></article>`};
+  }
+  async runSecurityAction(id) {
+    if (this.ui.page !== 'security' || this.secEdit || this.tabEdit === 'security' || !securityActionId(id)) return;
+    const item = this.securityActions()[id];
+    if (!item || !this.securityActionAllowed(id) || this.pending.has(id)) return;
+    this.securityActionTaps ||= new Set();
+    if (this.securityActionTaps.has(id)) return;
+    this.securityActionTaps.add(id);
+    setTimeout(()=>this.securityActionTaps.delete(id),500);
+    const key = `sec-action:${id}`;
+    if (item.confirm && !this.armTap(key)) return;
+    if (this.lockArm?.startsWith('sec-action:') && this.lockArm !== key) {
+      this.lockArm = null;
+      clearTimeout(this.lockArmTimer);
+    }
+    await this.activateScene(id,false);
+  }
   secPrefs() {
     let v = null;
     try { v = JSON.parse(localStorage.getItem('aura-domu:secsections') || 'null'); } catch {}
@@ -8792,9 +11109,16 @@ class AuraDomu extends HTMLElement {
   secSections() {
     const known = Object.keys(SEC_SECTIONS), p = this.secPrefs();
     const autoOff = key => key === 'people' && this.tabVisible('persons');
-    if (this.tabCustom('security').add.length) known.push('extra');
+    const actions = this.securityActions();
+    if (this.tabCustom('security').add.some(id=>!actions[id])) known.push('extra');
+    if (!Object.keys(actions).length) known.splice(known.indexOf('actions'),1);
+    // #15: sekcja centrali tylko, gdy jest centrala; nowa stoi na górze, dopóki ktoś nie ustawi jej miejsca sam
+    const hasAlarm = listOf(this.securityConfig()?.alarms).length > 0;
+    if (!hasAlarm) known.splice(known.indexOf('alarm'),1);
     const base = [...new Set([...p.order.filter(k=>known.includes(k)),...known])];
-    return this.sectionKeys('security',base).map(key=>({key,on:typeof p.off[key] === 'boolean' ? !p.off[key] : !autoOff(key)}));
+    const saved = this.uiPrefs().sections_security, keys = this.sectionKeys('security',base);
+    if (hasAlarm && !p.order.includes('alarm') && !(Array.isArray(saved) && saved.includes('alarm'))) keys.splice(0,0,...keys.splice(keys.indexOf('alarm'),1));
+    return keys.map(key=>({key,on:typeof p.off[key] === 'boolean' ? !p.off[key] : !autoOff(key)}));
   }
   editSec(act,key) {
     const list = this.secSections(), i = list.findIndex(c=>c.key === key);
@@ -8821,22 +11145,62 @@ class AuraDomu extends HTMLElement {
     else if (key !== 'guard') this.toast(T('Ta sekcja jest ukryta. Pokażesz ją w „Dostosuj”.'));
   }
   camLive() { try { return localStorage.getItem('aura-domu:camlive') === 'on'; } catch { return false; } }
-  // fork: jedna strefa alarmu: stan i przyciski według supported_features (dom 1, poza domem 2, noc 4, wakacje 32);
-  // strefa z kodem (code_format) pokazuje tylko stan, a stuknięcie otwiera okno HA z klawiaturą
-  alarmTile({item,row}) {
-    if (!row) return this.entityTile(null,item);
-    const STATES = {disarmed:'Rozbrojony',armed_home:'Uzbrojony · dom',armed_away:'Uzbrojony · poza domem',armed_night:'Uzbrojony · noc',armed_vacation:'Uzbrojony · wakacje',armed_custom_bypass:'Uzbrojony · własny',arming:'Uzbrajanie…',pending:'Odliczanie…',disarming:'Rozbrajanie…',triggered:'Alarm!'};
-    const f = Number(row.attrs.supported_features) || 0, id = escapeHTML(row.id);
-    const cmds = [['arm_home','Dom','home',f & 1],['arm_away','Poza domem','shield',f & 2],['arm_night','Noc','moon',f & 4],['arm_vacation','Wakacje','flag',f & 32]].filter(c=>c[3]);
-    const confirm = this.lockArm === `${row.id}:disarm`, busy = cmd => this.pending.has(`${row.id}:${cmd}`) ? 'disabled' : '';
-    const btns = !available(row) || ['arming','disarming'].includes(row.state) ? ''
-      : row.attrs.code_format ? `<button class="mini" data-act="details" data-id="${id}">${icon('lock')}${escapeHTML(T('Kod w HA'))}</button>`
-      : row.state === 'disarmed' ? cmds.map(([cmd,label,glyph])=>`<button class="mini" data-act="alarm" data-cmd="${cmd}" data-id="${id}" ${busy(cmd)}>${icon(glyph)}${escapeHTML(T(label))}</button>`).join('')
-      : `<button class="mini${confirm ? ' arm' : ''}" data-act="alarm" data-cmd="disarm" data-id="${id}" ${busy('disarm')}>${icon('power')}${escapeHTML(T(confirm ? 'Stuknij ponownie' : 'Rozbrój'))}</button>`;
-    return this.entityTile(row,{...item,glyph:'shield',toggle:false,state:available(row) ? T(STATES[row.state] || row.state) : undefined,warn:row.state === 'triggered' || !available(row)},`<span class="entity-extra">${btns}</span>`);
+  // #94: „Ostatni ruch” z historii HA (koniec ostatniego okresu „on”), bo po restarcie HA `last_changed` to chwila powrotu
+  // (unavailable → off). Jedno zapytanie dla wszystkich czujników ruchu, tylko na Ochronie; ponownie, gdy któryś zmieni stan.
+  motionHistory(ids) {
+    const key = [...ids].sort().join(','), h = this.motionHist;
+    if (!ids.length || !this._hass?.callWS || this.motionHistBusy) return;
+    const changed = h?.key === key && ids.some(id=>this.changedAt(id) > h.at);
+    if (h?.key === key && !(changed && Date.now() - h.at > 6e4)) return;
+    void this.loadMotionHistory(ids,key);
+  }
+  async loadMotionHistory(ids,key) {
+    this.motionHistBusy = true;
+    const at = Date.now();
+    let end = {}, failed = false;
+    try {
+      const res = await this._hass.callWS({type:'history/history_during_period',start_time:new Date(at - 7 * 864e5).toISOString(),entity_ids:ids,minimal_response:true,no_attributes:true,significant_changes_only:false});
+      const ts = p => (p?.lc ?? p?.lu) * 1000;
+      for (const id of ids) {
+        if (!Array.isArray(res?.[id]) || !res[id].length) continue;
+        const pts = res[id];
+        end[id] = 0;
+        for (let i = pts.length - 1; i >= 0; i--) {
+          if (pts[i]?.s !== 'on') continue;
+          const t = i + 1 < pts.length ? ts(pts[i + 1]) : ts(pts[i]);
+          if (Number.isFinite(t)) end[id] = t;
+          break;
+        }
+      }
+    } catch { end = {}; failed = true; }
+    this.motionHist = {key,at,end,failed};
+    this.motionHistBusy = false;
+    this.queue();
+  }
+  // czas ostatniego ruchu czujnika w stanie „off”: null = historia jeszcze się wczytuje, 0 = brak ruchu w ostatnich 7 dniach;
+  // bez historii (błąd, czujnik poza rejestratorem) albo po nowszej zmianie stanu zostaje `last_changed`
+  motionEndAt(id) {
+    const h = this.motionHist, at = this.changedAt(id);
+    if (!h || !h.key.split(',').includes(id)) return this._hass?.callWS ? null : at;
+    if (h.failed || at > h.at || !Object.hasOwn(h.end,id)) return at;
+    return h.end[id];
+  }
+  // #94: kamera z tego samego miejsca co czujnik ruchu: wpis kamery w YAML (motion/person), to samo urządzenie albo jedyna kamera w obszarze
+  motionCamera(id,cameras = []) {
+    const reg = this._hass?.entities || {}, devs = this._hass?.devices || {}, E = this.prefs().entities;
+    const ok = cam => { const r = this.row(cam?.entity); return r && available(r) ? r.id : null; };
+    const linked = cameras.find(c=>c?.motion === id || c?.person === id);
+    if (linked) return ok(linked);
+    const dev = reg[id]?.device_id;
+    if (dev) { const same = cameras.find(c=>reg[c?.entity]?.device_id === dev); if (same) return ok(same); }
+    const areaOf = x => { const own = isObj(E[x]) ? E[x].room : null, e = reg[x]; return own != null ? String(own) : e?.area_id || devs[e?.device_id]?.area_id || null; };
+    const area = areaOf(id);
+    if (!area) return null;
+    const here = cameras.filter(c=>c?.entity && areaOf(c.entity) === area);
+    return here.length === 1 ? ok(here[0]) : null;
   }
   renderSecurity() {
-    const cfg = this.securityConfig() || {};
+    const security = this.securityConfig(), cfg = security || {}, actions = this.securityActions();
     const groupOf = key => listOf(cfg[key]).map(item=>({item,row:this.row(item.entity)}));
     const windows = groupOf('windows'), motion = groupOf('motion'), leaks = groupOf('leaks'), co = groupOf('co'), batteries = groupOf('batteries');
     const listed = new Set([...leaks,...co].map(({item})=>item.entity));
@@ -8844,68 +11208,77 @@ class AuraDomu extends HTMLElement {
     const alerts = [...[...leaks,...co].filter(({row})=>row?.state === 'on'),...extra];
     const open = windows.filter(({row})=>openingReading(row) === 'open');
     const locks = groupOf('locks');
-    const incomplete = status => status === 'unknown' || status === 'unavailable';
-    const windowGaps = windows.filter(({row})=>incomplete(openingReading(row)));
-    const lockGaps = locks.filter(({row})=>incomplete(entranceReading(row)));
+    const windowGaps = windows.filter(({row})=>incompleteSecurityReading(openingReading(row)));
+    const lockGaps = locks.filter(({row})=>incompleteSecurityReading(entranceReading(row)));
     const lowBattery = batteries.filter(({row})=>row && this.batteryWeak(row));
     const alarmReading = listOf(cfg.alarms).map(item=>({item,row:this.row(item.entity)}));
     const panels = alarmReading.map(({row})=>row).filter(Boolean), panelState = alarmCombined(panels), triggered = panelState === 'triggered';
     const sensors = [...motion,...leaks,...co];
     const guardReading = cfg.guard ? [{item:{entity:cfg.guard},row:this.row(cfg.guard)}] : [];
     const cameraReadings = groupOf('cameras');
-    const gaps = [...windowGaps,...lockGaps,...sensors.filter(({row})=>incomplete(openingReading(row))),
+    const gaps = [...windowGaps,...lockGaps,...sensors.filter(({row})=>incompleteSecurityReading(openingReading(row))),
       ...[...alarmReading,...guardReading,...batteries,...cameraReadings].filter(({row})=>!available(row))];
     const offline = [...new Map(gaps.map(entry=>[entry.item.entity,entry])).values()];
     const unavailableCount = offline.filter(({row})=>!row || row.state === 'unavailable').length;
     const unknownCount = offline.length - unavailableCount;
     const monitored = windows.length || locks.length || sensors.length || alarmReading.length || cameraReadings.length;
     const bad = triggered || alerts.length > 0;
-    const unlocked = locks.filter(({row})=>entranceReading(row) === 'open');
+    const unsafeEntrances = locks.filter(({row})=>entranceReading(row) === 'open');
+    const unsecured = unsafeEntrances.map(({row})=>row);
+    const unlocked = unsafeEntrances.filter(({row})=>unlockedReading(row));
+    const openEntrances = unsafeEntrances.filter(({row})=>!unlockedReading(row));
+    const entranceWarnings = [[openEntrances,'Otwarte'],[unlocked,'Odryglowane']].filter(([entries])=>entries.length);
+    const alarmText = panelState ? this.alarmLabel(panelState,panels) : '';
     const names = list => list.map(({item,row})=>item.name ? this.displayText(item.name) : this.labelFor(row)).join(', ');
     const title = triggered ? `${T('Alarm!')} ${names(alarmReading.filter(({row})=>row?.state === 'triggered'))}${alerts.length ? ` · ${names(alerts)}` : ''}` : bad ? `${T('Uwaga')}: ${names(alerts)}`
-      : open.length ? `${T('Otwarte')}: ${names(open)}` : unlocked.length ? `${T('Odryglowane')}: ${names(unlocked)}` : offline.length ? T('Niepełne dane') : T(monitored ? 'Wszystko w porządku' : 'Brak skonfigurowanych czujników ochrony');
-    const warn = !bad && (open.length > 0 || unlocked.length > 0 || offline.length > 0);
+      : open.length ? `${T('Otwarte')}: ${names(open)}` : unsafeEntrances.length ? entranceWarnings.map(([entries,label])=>`${T(label)}: ${names(entries)}`).join(' · ') : offline.length ? T('Niepełne dane') : T(monitored ? 'Wszystko w porządku' : 'Brak skonfigurowanych czujników ochrony');
+    const warn = !bad && (open.length > 0 || unsafeEntrances.length > 0 || offline.length > 0);
     const sub = [unknownCount && T('Nieznane odczyty: {n}',{n:unknownCount}),unavailableCount && T('Niedostępne odczyty: {n}',{n:unavailableCount}),
       lowBattery.length && plN(lowBattery.length,'słaba bateria','słabe baterie','słabych baterii')].filter(Boolean).join(' · ')
-      || (!monitored || bad || open.length || unlocked.length ? '' : T('Czujniki działają, nie ma alarmów'));
+      || (!monitored || bad || open.length || unsafeEntrances.length ? '' : T('Czujniki działają, nie ma alarmów'));
     const order = this.secSections(), editing = Boolean(this.secEdit), live = this.camLive(), heroSize = this.secHero();
     const secRows = order.map(({key,on},i)=>{
       const [glyph,label] = key === 'extra' ? ['spark','Dodatkowe kafelki'] : SEC_SECTIONS[key];
       return `<div class="f1-row${on ? '' : ' done'}">${icon(glyph)}<div><b>${escapeHTML(T(label))}</b></div>${this.sectionArrows('sec',key,T(label),i,order.length)}
         <button class="toggle" data-act="sec-toggle" data-val="${key}" aria-pressed="${on}" aria-label="${escapeHTML(T(on ? 'Ukryj sekcję: {n}' : 'Pokaż sekcję: {n}',{n:T(label)}))}">${icon('power')}</button></div>`;
     }).join('');
-    const sc = this.tabCustom('security'), hasSecAdd = Boolean(sc.add.length || sc.order.length || sc.noarea), secLabel = escapeHTML(T(editing ? 'Zakończ' : 'Dostosuj'));
+    const sc = this.tabCustom('security'), hasSecAdd = Boolean(sc.add.length || sc.order.length || sc.hide.length || sc.noarea), secLabel = escapeHTML(T(editing ? 'Zakończ' : 'Dostosuj'));
     const secBtn = this.$('#security [data-act="sec-edit"]');
     if (secBtn?.setAttribute) { secBtn.setAttribute('aria-pressed',String(editing)); secBtn.setAttribute('aria-label',secLabel); secBtn.title = secLabel; }
     const tools = editing ? `<article class="tile wide-tile sec-edit"><span class="label">${icon('shield')}${T('Sekcje ochrony')}</span><div class="card-body"><p class="note-line">${T('Kolejność jest zapisana na koncie HA, a widoczność sekcji na tym urządzeniu.')}</p><div class="card-list">${secRows}</div>${this.sectionReset('security')}
         <p class="note-line">${T('Obrazek na górze')}</p><div class="modes">${[['large','Duży','sun'],['small','Mały','more'],['hidden','Ukryty','power']].map(([k,l,g])=>`<button class="preset" data-act="sec-hero" data-mode="${k}" aria-pressed="${heroSize === k}">${icon(g)}${T(l)}</button>`).join('')}</div>
         <p class="note-line">${T('Kamery na żywo')}</p><div class="modes">${['off','on'].map(k=>`<button class="preset" data-act="cam-live" data-mode="${k}" aria-pressed="${live === (k === 'on')}">${icon(k === 'on' ? 'spark' : 'power')}${T(k === 'on' ? 'Włączone' : 'Wyłączone')}</button>`).join('')}</div>
         <p class="note-line">${T('Obraz na żywo zużywa więcej danych. Działa tylko, gdy ta zakładka jest otwarta.')}</p>
-        <div class="device-actions"><button class="mini" data-act="tab-add" data-val="security" aria-haspopup="dialog">+ ${escapeHTML(T('Dodaj kafelek'))}</button>${sc.add.length ? `<button class="mini" data-act="tab-area" data-val="security" aria-pressed="${!sc.noarea}">${icon('rooms')}${escapeHTML(T(sc.noarea ? 'Pokaż nazwy obszarów' : 'Ukryj nazwy obszarów'))}</button>` : ''}${hasSecAdd ? `<button class="mini" data-act="tab-reset" data-val="security">${icon('arrow')}${escapeHTML(T('Przywróć domyślne'))}</button>` : ''}<button class="mini" data-act="sec-edit">${escapeHTML(T('Zakończ'))}</button></div></div></article>` : '';
+        <div class="device-actions"><button class="mini" data-act="tab-add" data-val="security" aria-haspopup="dialog">+ ${escapeHTML(T('Dodaj kafelek'))}</button>${this.securityActionAddButton()}${sc.add.some(id=>!actions[id]) ? `<button class="mini" data-act="tab-area" data-val="security" aria-pressed="${!sc.noarea}">${icon('rooms')}${escapeHTML(T(sc.noarea ? 'Pokaż nazwy obszarów' : 'Ukryj nazwy obszarów'))}</button>` : ''}${hasSecAdd ? `<button class="mini" data-act="tab-reset" data-val="security">${icon('arrow')}${escapeHTML(T('Przywróć układ kafelków'))}</button>` : ''}<button class="mini" data-act="sec-edit">${escapeHTML(T('Zakończ'))}</button></div><!--sec-hidden--></div></article>` : '';
     const parts = {};
     const people = this.peopleRows(), athome = people.filter(r=>this.atHome(r)).length;
     let body = tools;
-    if (heroSize === 'hidden') body += `<div class="status-banner" data-bad="${bad}" data-warn="${warn}">${icon('shield')}<div><b>${escapeHTML(title)}</b><span>${escapeHTML(sub)}</span></div></div>`;
+    if (!security && Object.keys(actions).length && !bad) this.secOffline = [];
+    else if (heroSize === 'hidden') {
+      const alarmNote = alarmText && !triggered ? `${T('Alarm')}: ${alarmText}` : '';
+      body += `<div class="status-banner" data-bad="${bad}" data-warn="${warn}">${icon('shield')}<div><b>${escapeHTML(title)}</b><span>${escapeHTML([sub,alarmNote].filter(Boolean).join(' · '))}</span></div></div>`;
+    }
     else {
       const doorRow = locks.find(({item})=>item.entity.startsWith('lock.'))?.row;
       const gateRow = locks.find(({item})=>item.entity.startsWith('cover.'))?.row;
       const doorReading = entranceReading(doorRow), gateReading = entranceReading(gateRow);
-      const doorState = incomplete(doorReading) ? (locks.some(({item})=>item.entity.startsWith('lock.')) ? 'off' : null)
+      const doorState = incompleteSecurityReading(doorReading) ? (locks.some(({item})=>item.entity.startsWith('lock.')) ? 'off' : null)
         : doorReading === 'closed' ? 'locked' : ['open','opening'].includes(doorRow.state) ? 'open' : 'unlocked';
-      const gateState = incomplete(gateReading) ? (locks.some(({item})=>item.entity.startsWith('cover.')) ? 'off' : null) : gateReading;
+      const gateState = incompleteSecurityReading(gateReading) ? (locks.some(({item})=>item.entity.startsWith('cover.')) ? 'off' : null) : gateReading;
       const guardRow = this.row(cfg.guard), guardName = guardRow && available(guardRow) ? this.displayText(cfg.guard_options?.[guardRow.state]?.name || guardRow.state) : '';
-      const lockedAll = locks.length > 0 && locks.every(({row})=>entranceReading(row) === 'closed');
-      const big = bad ? T('Alarm!') : open.length ? T('Otwarte') : unlocked.length ? T('Odryglowane')
-        : offline.length ? T('Niepełne dane') : !monitored ? title
-        : guardName || (panelState && panelState !== 'disarmed' ? this.alarmLabel(panelState,panels) : lockedAll ? T('Zaryglowane') : panelState ? T(alarmShort.disarmed) : T('Spokój'));
+      const entranceRows = locks.map(({row})=>row);
+      const closedLabel = entranceClosed(entranceRows);
+      const big = securityStatus({
+        alert:bad,open:open.length,unsecured,missing:offline.length,guard:guardName,alarm:alarmText,entrances:entranceRows,
+        fallback:monitored ? T('Spokój') : title
+      });
       const camRows = (cfg.cameras || []), rec = camRows.some(c=>[c.ring,c.person,c.motion].some(id=>this.row(id)?.state === 'on'));
-      const scene = SCENE_IMG.security ? sceneImg('security') : securityScene({state:bad ? 'bad' : warn ? 'warn' : 'good',windows:windows.map(({row})=>({open:openingReading(row) === 'open',off:incomplete(openingReading(row))})),door:doorState,garage:gateState,home:athome,cams:camRows.length,rec,compact:heroSize === 'small'});
-      const alarmText = panelState ? this.alarmLabel(panelState,panels) : '';
+      const scene = SCENE_IMG.security ? sceneImg('security') : securityScene({state:bad ? 'bad' : warn ? 'warn' : 'good',windows:windows.map(({row})=>({open:openingReading(row) === 'open',off:incompleteSecurityReading(openingReading(row))})),door:doorState,garage:gateState,home:athome,cams:camRows.length,rec,compact:heroSize === 'small'});
       // kilka central: osobny chip z nazwą i stanem każdej (dostępnej) sekcji
       const panelChips = alarmReading.length > 1 ? alarmReading.filter(({row})=>available(row)).map(({item,row})=>`<span class="state-chip${row.state === 'triggered' ? ' hot' : ''}">${icon('shield')}${escapeHTML(`${item.name ? this.displayText(item.name) : this.labelFor(row)}: ${this.alarmLabel(row.state,[row])}`)}</span>`).join('') : '';
       const jump = (key,g,text,hot) => `<button class="state-chip${hot ? ' hot' : ''}" data-act="sec-jump" data-val="${key}">${icon(g)}${escapeHTML(text)}</button>`;
-      const chips = [windows.length && jump('windows','door',open.length ? `${T('Otwarte')}: ${open.length}/${windows.length}` : T(windowGaps.length ? 'Brak odczytu okien' : 'Okna zamknięte'),open.length > 0 || windowGaps.length > 0),
-        locks.length && jump('locks','lock',unlocked.length ? `${T('Odryglowane')}: ${unlocked.length}` : T(lockGaps.length ? 'Niepełne dane' : 'Zaryglowane'),unlocked.length > 0 || lockGaps.length > 0),
+      const chips = [windows.length && jump('windows','door',openingSummary(windows.map(({row})=>row),windowGaps.length,open.length ? `${open.length}/${windows.length}` : ''),open.length > 0 || windowGaps.length > 0),
+        locks.length && jump('locks','lock',unsafeEntrances.length ? entranceWarnings.map(([entries,label])=>`${T(label)}: ${entries.length}`).join(' · ') : T(lockGaps.length ? 'Niepełne dane' : closedLabel),unsafeEntrances.length > 0 || lockGaps.length > 0),
         panelChips || alarmText && alarmText !== big && `<span class="state-chip${triggered ? ' hot' : ''}">${icon('shield')}${escapeHTML(`${T('Alarm')}: ${alarmText}`)}</span>`,
         people.length && jump('people','person',T('W domu {n}/{m}',{n:athome,m:people.length})),
         camRows.length && jump('cameras','shield',plN(camRows.length,'kamera','kamery','kamer')),
@@ -8913,6 +11286,8 @@ class AuraDomu extends HTMLElement {
       this.secOffline = offline.map(entry=>entry.item.entity);
       body += `<div class="weather-hero sec-hero" data-size="${heroSize}" data-bad="${bad}" data-warn="${warn}"><div class="wx-copy"><span class="date">${escapeHTML(T('Ochrona'))}</span><span class="wx-cond sec-big">${escapeHTML(big)}</span><small class="note-line">${escapeHTML([title,sub].filter(Boolean).join(' · '))}</small><div class="chips">${chips}</div></div>${scene}</div>`;
     }
+    // #15: każda centrala (albo sekcja, np. Jablotron) z przyciskami trybów; kod wpisuje się w okienku i nie jest zapisywany
+    parts.alarm = this.block('Centrala alarmowa','shield',alarmReading.length ? `<div class="alarm-panels">${alarmReading.map(({item})=>this.alarmTile(item)).join('')}</div>` : '');
     const guard = this.row(cfg.guard);
     if (guard) {
       const options = cfg.guard_options ? Object.keys(cfg.guard_options) : guard.attrs.options || [];
@@ -8924,9 +11299,11 @@ class AuraDomu extends HTMLElement {
     }
     const secSensorTile = ({item,row,type}) => {
       if (!row || !available(row)) return this.entityTile(row,{...item,type});
-      if (type === 'motion' && row.state === 'off') {
-        const at = this.changedAt(row.id);
-        return this.entityTile(row,{...item,type,...(at ? {state:T('Ostatni ruch {t}',{t:this.when(at)})} : {})});
+      if (type === 'motion') {
+        const cam = this.motionCamera(row.id,cfg.cameras || []), open = cam ? {open:cam} : {};
+        if (row.state !== 'off') return this.entityTile(row,{...item,type,...open});
+        const at = this.motionEndAt(row.id);
+        return this.entityTile(row,{...item,type,...open,...(at ? {state:T('Ostatni ruch {t}',{t:this.when(at)})} : {})});
       }
       if (type === 'leak' || type === 'co') {
         if (row.state === 'on') {
@@ -8941,43 +11318,51 @@ class AuraDomu extends HTMLElement {
       }
       return this.entityTile(row,{...item,type});
     };
+    this.motionHistory(motion.filter(({row})=>row).map(({row})=>row.id));
     const sensorGrid = list => this.grid(list,secSensorTile);
     const typed = (list,type) => list.map(x=>({...x,type}));
     parts.people = this.block('Domownicy','person',people.length ? `<div class="entity-grid">${people.map(r=>this.personTile(r)).join('')}</div>` : '',people.length ? `<span class="floor-sum">${escapeHTML(T('W domu {n}/{m}',{n:people.filter(r=>this.atHome(r)).length,m:people.length}))}</span>` : '');
     parts.locks = this.block('Zamki i bramy','lock',this.grid(listOf(cfg.locks),item=>this.lockTile(item)));
-    parts.alarms = alarmReading.length ? this.block('Strefy alarmu','shield',`<div class="entity-grid">${alarmReading.map(x=>this.alarmTile(x)).join('')}</div>`,
-      `<span class="floor-sum">${escapeHTML(T('Uzbrojone {n}/{m}',{n:panels.filter(row=>/^armed_/.test(row.state)).length,m:alarmReading.length}))}</span>`) : '';
     // #32: nagłówek wg device_class: same drzwi, same okna albo oba
-    const isDoor = x => ['door','garage_door'].includes(x.row?.attrs?.device_class);
-    const doors = windows.filter(isDoor).length, winTitle = !doors ? 'Okna' : doors === windows.length ? 'Czujniki drzwi' : 'Drzwi i okna';
-    parts.windows = this.block(winTitle,'door',sensorGrid(typed(windows,'window')));
+    parts.windows = this.block(openingGroup(windows.map(({row})=>row)),'door',sensorGrid(typed(windows,'window')));
     parts.leaks = this.block('Wycieki i czad','water',sensorGrid([...extra.map(x=>({...x,type:x.row.attrs.device_class === 'moisture' ? 'leak' : 'co'})),...typed(leaks,'leak'),...typed(co,'co')]));
     parts.motion = this.block('Ruch i obecność','sensor',sensorGrid(typed(motion,'motion')));
-    const cams = (cfg.cameras || []).map(cam=>{
+    // #197: każda kamera to kafelek trybiku „Dostosuj” (◀ ▶ ▲ ▼, ukryj), kolejność w koncie HA (ui.tab_tiles.security)
+    const camItems = (cfg.cameras || []).map(cam=>{
       const states = [['ring','Dzwonek'],['person','Osoba'],['motion','Ruch']].map(([key,label])=>{ const row = this.row(cam[key]); return row?.state === 'on' ? T(label) : null; }).filter(Boolean);
       const enabled = this.row(cam.enabled);
       const note = states.length ? `${T('Wykryto')}: ${states.join(', ')}` : enabled?.state === 'off' ? T('Kamera wyłączona') : '';
-      if (this.row(cam.entity)) return this.cameraTile({entity:cam.entity,name:cam.name},note,states.length > 0,live);
-      const row = this.row(cam.motion) || this.row(cam.person) || enabled;
-      if (!row) return '';
-      return this.entityTile(row,{name:cam.name,glyph:'shield',toggle:false,state:states.length ? `${T('Wykryto')}: ${states.join(', ')}` : T(enabled?.state === 'off' ? 'Kamera wyłączona' : 'Spokój')});
-    }).join('');
-    parts.cameras = this.block('Kamery','shield',cams ? `<div class="${(cfg.cameras || []).some(c=>this.row(c.entity)) ? 'cams' : 'entity-grid'}">${cams}</div>` : '');
+      const id = cam.entity || cam.motion || cam.person || cam.enabled || cam.name || '';
+      const main = this.row(cam.entity), row = main || this.row(cam.motion) || this.row(cam.person) || enabled;
+      if (!row) return null;
+      const label = cam.name ? this.displayText(cam.name) : this.labelFor(row);
+      const html = main ? this.cameraTile({entity:cam.entity,name:cam.name},note,states.length > 0,live)
+        : this.entityTile(row,{name:cam.name,glyph:'shield',toggle:false,state:states.length ? `${T('Wykryto')}: ${states.join(', ')}` : T(enabled?.state === 'off' ? 'Kamera wyłączona' : 'Spokój')});
+      return {key:`cam:${id}`,label,html};
+    }).filter(Boolean);
+    const camGrid = this.tabGridItems('security',camItems,(cfg.cameras || []).some(c=>this.row(c.entity)) ? 'cams' : 'entity-grid',{editing});
+    const camHidden = camGrid.hidden;
+    parts.cameras = this.block('Kamery','shield',camGrid.html);
     // baterie: pokazują się w Ochronie tylko, gdy jakaś bateria czujnika jest słaba albo bez odczytu
     const sorted = batteries.sort((a,b)=>(a.row ? this.batteryRank(a.row) : 999) - (b.row ? this.batteryRank(b.row) : 999));
     const needs = sorted.filter(({row})=>!available(row) || this.batteryWeak(row)), shown = this.batAll ? sorted : needs;
     const batHead = `<button class="quiet" data-act="battery-list" aria-haspopup="dialog">${escapeHTML(T('Ekran główny'))}</button>` + (sorted.length > needs.length ? `<button class="quiet" data-act="bat-all" aria-pressed="${Boolean(this.batAll)}">${escapeHTML(this.batAll ? T('Pokaż tylko słabe') : T('Pokaż wszystkie ({n})',{n:sorted.length}))}</button>` : '');
+    const batteryNames = needs.length && this.batteryNames(sorted.map(b=>b.row).filter(Boolean));
     parts.batteries = needs.length ? this.block('Baterie czujników','bolt',this.grid(shown,({item,row})=>{
       const rep = row && available(row) ? this.deviceReportedAt(row.id) : 0;
       const state = row && available(row) && rep ? `${this.batteryText(row)} · ${T('Kontakt {t}',{t:this.when(rep)})}` : undefined;
-      return this.entityTile(row,{...item,type:'battery',warn:!available(row) || this.batteryWeak(row),...(state ? {state} : {})});
+      return this.entityTile(row,{...item,name:batteryNames.get(row?.id) || item.name,type:'battery',warn:!available(row) || this.batteryWeak(row),...(state ? {state} : {})});
     }),batHead) : '';
-    if (!this.securityConfig()) body += `<p class="empty">${T('Dodaj sekcję „security_page” w konfiguracji karty.')}</p>`;
+    const actionTiles = this.tabGridItems('security',Object.entries(actions).map(([id,item])=>this.securityActionTile(id,item,editing)),'entity-grid',{editing});
+    parts.actions = this.block('Akcje','play',actionTiles.html);
+    if (!security && !Object.keys(actions).length) body += `<p class="empty">${T('Dodaj sekcję „security_page” w konfiguracji karty.')}</p>`;
     // kamery w osobnym miejscu: zmiana czujnika obok nie przerywa obrazu na żywo
     parts.extra = this.tabExtraBlock('security',editing);
     const visible = order.filter(x=>x.on).map(x=>x.key), at = visible.indexOf('cameras');
     const before = at < 0 ? visible : visible.slice(0,at), after = at < 0 ? [] : visible.slice(at + 1);
     for (const k of Object.keys(parts)) parts[k] = (parts[k] || '').replace('<section class="block">',`<section class="block" data-sec="${k}">`);
+    // ukryte kamery (#197): przywracanie w narzędziach „Dostosuj”
+    body = body.replace('<!--sec-hidden-->',camHidden.length ? `<p class="note-line">${escapeHTML(T('Ukryte kafelki'))}</p><div class="device-actions">${camHidden.map(it=>`<button class="mini" data-act="tab-tile-show" data-tab="security" data-val="${escapeHTML(it.key)}">+ ${escapeHTML(it.label)}</button>`).join('')}</div>` : '');
     this.setHTML('#security-body',body + before.map(k=>parts[k] || '').join(''));
     this.setHTML('#security-cams',at < 0 ? '' : parts.cameras || '');
     this.setHTML('#security-rest',after.map(k=>parts[k] || '').join(''));
@@ -9598,7 +11983,7 @@ class AuraDomu extends HTMLElement {
     else { label = T('Brak zaplanowanego meczu'); mid = '<b class="fb-big">–</b>'; }
     const vs = m.opp.name ? `<div class="fb-vs">${team(left,64)}<div class="fb-mid">${mid}</div>${team(right,64)}</div>` : `<div class="fb-vs one">${team(m.team,64)}</div>`;
     const sub = [m.venue,m.home === 'home' ? T('u siebie') : m.home === 'away' ? T('na wyjeździe') : ''].filter(Boolean).join(' · ');
-    const top = `<div class="f1-hero sizeable-hero fb-hero"><div class="f1-copy"><span class="label fb-hero-label">${icon('calendar')}${escapeHTML(label)}</span>${badge}<span class="f1-name fb-title">${escapeHTML(m.opp.name ? `${left.name} – ${right.name}` : m.team.name)}</span>${vs}${extra}${sub ? `<span class="f1-sub">${escapeHTML(sub)}</span>` : ''}</div>${!soccer ? '' : (SCENE_IMG.football ? `<div class="f1-art fb-art">${sceneImg('football')}</div>` : footballScene(live))}</div>`;
+    const top = `<div class="f1-hero sizeable-hero fb-hero"><div class="f1-copy"><span class="label fb-hero-label">${icon('calendar')}${escapeHTML(label)}</span>${badge}<span class="f1-name fb-title">${escapeHTML(m.opp.name ? `${left.name} – ${right.name}` : m.team.name)}</span>${vs}${extra}${sub ? `<span class="f1-sub">${escapeHTML(sub)}</span>` : ''}</div>${soccer && !SCENE_IMG.football ? footballScene(live) : `<div class="f1-art fb-art">${sceneImg(sportSceneKey(this.sportKey(row)))}</div>`}</div>`;
     // ostatni wynik i kolejny mecz (dwie mniejsze karty)
     const known = new Map();
     const sl = this.soccerLiveFor(row);
@@ -9996,10 +12381,16 @@ class AuraDomu extends HTMLElement {
   }
   binTodayDone() { const cut = this.binTodayUntil(); return cut != null && this.minuteOfDay() >= cut; }
   dayDiff(k) { const n = s => { const [y,m,d] = s.split('-').map(Number); return Date.UTC(y,m - 1,d) / 864e5; }; return n(k) - n(this.dayKey(Date.now())); }
+  binEventLabels(event,src) {
+    const labels = String(event.summary || '').split(',').map(text=>text.trim()).filter(Boolean);
+    const name = String(this.row(event.binCal)?.attrs.friendly_name || '').trim();
+    const known = labels.some(text=>BIN_KIND.some(([re])=>re.test(text)) || BIN_BY_NAME.some(([re])=>re.test(text)));
+    return src.calendars.length > 1 && name && !known ? [name] : labels;
+  }
   async loadBinCalendar() {
     const src = this.binSource();
-    const key = src?.calendars.join(',');
-    if (!src?.calendar || !this._hass?.callApi || this.binBusy || (this.binCal && this.binCalFor === key && Date.now() - this.binCalAt < 30 * 60e3)) return;
+    const key = src?.calendars.join(','), session = this.agendaSession();
+    if (!src?.calendar || !this._hass?.callApi || this.binBusy || (this.binCal && this.binCalFor === key && this.agendaSessionMatches(this.binCalSession) && Date.now() - this.binCalAt < 30 * 60e3)) return;
     this.binBusy = true;
     try {
       const a = new Date(); a.setHours(0,0,0,0);
@@ -10010,27 +12401,38 @@ class AuraDomu extends HTMLElement {
       if (res.every(r=>r === null)) throw new Error('no calendar');
       this.binCal = res.filter(Boolean).flat();
       this.binCalFor = key;
-    } catch { this.binCal = this.binCal || []; }
+      this.binCalSession = session;
+    } catch { this.binCal = this.binCal || []; this.binCalSession = null; }
     this.binCalAt = Date.now();
     this.binBusy = false;
     this.queue();
   }
-  binCollections() {
+  binCollections(includeHidden = false,{load = true,availableOnly = false} = {}) {
     const src = this.binSource();
     if (!src) return [];
-    void this.loadBinCalendar();
-    const by = {};
-    const add = (k,txt) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return; String(txt).split(',').map(x=>x.trim()).filter(Boolean).forEach(t=>{ const b = this.binKind(t); (by[k] ||= {})[b.key] = b; }); };
+    if (load) void this.loadBinCalendar();
+    const by = {}, hidden = new Set(includeHidden ? [] : this.uiPrefs().bin_hidden);
+    const add = (k,txt) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+      for (const t of String(txt).split(',').map(x=>x.trim())) {
+        if (!t || hidden.has(t)) continue;
+        const b = this.binKind(t);
+        (by[k] ||= Object.create(null))[includeHidden ? t : b.key] = b;
+      }
+    };
     const s = this.row(src.sensor);
-    if (s) Object.entries(s.attrs).forEach(([k,v])=>add(k,v));
-    // przy kilku kalendarzach wpis bez rozpoznanego rodzaju (np. „Odbiór”) bierze nazwę swojego kalendarza (np. „Zielony kosz”)
-    const known = t => BIN_KIND.some(([re])=>re.test(t)) || BIN_BY_NAME.some(([re])=>re.test(t));
-    const calName = id => String(this.row(id)?.attrs.friendly_name || '').trim();
-    const evText = ev => { const t = String(ev.summary || ''); return src.calendars.length > 1 && !t.split(',').some(x=>known(x.trim())) && calName(ev.binCal) ? calName(ev.binCal) : t; };
-    if (Array.isArray(this.binCal) && this.binCalFor === src.calendars.join(',')) this.binCal.forEach(ev=>{ const st = ev.start?.date || ev.start?.dateTime; if (st) add(String(st).slice(0,10),evText(ev)); });
+    if (s && (!availableOnly || this.agendaSourceAvailable(s.id))) Object.entries(s.attrs).forEach(([k,v])=>add(k,v));
+    if (Array.isArray(this.binCal) && this.binCalFor === src.calendars.join(',')) this.binCal.forEach(ev=>{
+      if (availableOnly && (!this.agendaSessionMatches(this.binCalSession) || !this.agendaSourceAvailable(ev.binCal || src.calendar))) return;
+      const st = ev.start?.date || ev.start?.dateTime;
+      if (st) add(String(st).slice(0,10),this.binEventLabels(ev,src).join(','));
+    });
     // własny harmonogram (bins.schedule): kolor, rodzaj, pierwszy odbiór i co ile dni, albo lista dat
     src.manual.forEach((item,i)=>{
+      const source = String(item.name || item.type || item.color || item.colour || '').trim();
+      if (hidden.has(source)) return;
       const b = this.binManual(item,i), days = [];
+      if (includeHidden) { b.src = source; b.manual = true; }
       const ymd = v => { const m = String(v ?? '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? Date.UTC(+m[1],+m[2] - 1,+m[3]) : null; };
       const key = t => new Date(t).toISOString().slice(0,10);
       const step = Math.round(Number(item.every) || Number(item.weeks) * 7 || 0);
@@ -10057,13 +12459,15 @@ class AuraDomu extends HTMLElement {
   binRel(n) { return n === 0 ? T('dziś') : n === 1 ? T('jutro') : T('za {n} dni',{n}); }
   binDate(k,opts) { const [y,m,d] = k.split('-').map(Number); return new Date(Date.UTC(y,m - 1,d,12)).toLocaleDateString(loc(),{...opts,timeZone:'UTC'}); }
   binWhat(bins) { return bins.length > 1 ? cap(andList(bins.map(b=>b.adj))) : bins[0].name; }
-  // waste types seen in the schedule (own schedule entries excluded, they have their own settings in YAML)
-  // plus types added in Settings that the calendar does not have right now (chip key = the word)
+  // Visibility follows the original type, even when several types share a colour or a keyword rule.
   binKindsList() { return this.memo('binKinds',()=>{
-    const seen = new Map(); this.binCollections().forEach(d=>d.bins.forEach(b=>{ if (!b.key.startsWith('manual-') && !seen.has(b.pkey || b.key)) seen.set(b.pkey || b.key,b); }));
+    const seen = new Map();
+    for (const d of this.binCollections(true)) for (const b of d.bins) if (b.src && !seen.has(b.src)) seen.set(b.src,b);
+    for (const src of this.uiPrefs().bin_hidden || []) if (!seen.has(src)) seen.set(src,this.binKind(src));
+    const rules = new Set([...seen.values()].map(b=>b.pkey));
     const own = this.uiPrefs().bin_kinds;
-    if (isObj(own)) Object.entries(own).forEach(([w,o])=>{ if (isObj(o) && o.word && !seen.has(w)) { const k = this.binKind(w), name = k.own && typeof o.name === 'string' && o.name ? k.name : cap(w); seen.set(w,{...k,name,adj:name,pkey:w,added:true}); } });
-    return [...seen.values()].slice(0,30);
+    if (isObj(own)) Object.entries(own).forEach(([w,o])=>{ if (isObj(o) && o.word && !rules.has(w) && !seen.has(w)) { const k = this.binKind(w), name = k.own && typeof o.name === 'string' && o.name ? k.name : cap(w); seen.set(w,{...k,name,adj:name,pkey:w,added:true}); } });
+    return [...seen.values()];
   }); }
   setBinKind(key,field,val) {
     if (!key || key.length > 80) return;
@@ -10078,18 +12482,20 @@ class AuraDomu extends HTMLElement {
   binKindsPref(line) {
     if (!this.tabAvailable('bins')) return '';
     const list = this.binKindsList(), own = isObj(this.uiPrefs().bin_kinds) ? this.uiPrefs().bin_kinds : {};
-    const pk = x => x.pkey || x.key, b = list.find(x=>pk(x) === this.binKindSel) || list[0];
-    const chips = list.map(x=>`<button class="bin-chip" data-act="bin-kind-sel" data-val="${escapeHTML(pk(x))}" aria-pressed="${x === b}"><span class="bin-dot" style="--bin:${x.col}">${binGlyph(x)}</span><span>${escapeHTML(x.name)}</span></button>`).join('');
+    const pk = x => x.pkey || x.key, b = list.find(x=>x.src === this.binKindSel) || list.find(x=>pk(x) === this.binKindSel) || list[0];
+    const hidden = new Set(this.uiPrefs().bin_hidden);
+    const chips = list.map(x=>`<button class="bin-chip" data-act="bin-kind-sel" data-src="${escapeHTML(x.src)}" data-val="${escapeHTML(pk(x))}" aria-pressed="${x === b}"><span class="bin-dot" style="--bin:${x.col}">${binGlyph(x)}</span><span>${escapeHTML(x.name)}${!x.added && x.name !== x.src ? ` · ${escapeHTML(x.src)}` : ''}</span></button>`).join('');
     const add = `<div class="ui-words bin-kind-add"><input class="ed-input bin-kind-new" maxlength="40" placeholder="${escapeHTML(T('Słowo z nazwy terminu, np. Bio'))}" aria-label="${escapeHTML(T('Dodaj rodzaj'))}"><button class="mini" data-act="bin-kind-add">+ ${escapeHTML(T('Dodaj rodzaj'))}</button></div>`;
     let edit = '';
     if (b) {
       const key = pk(b), o = isObj(own[key]) ? own[key] : null, orig = b.added ? key : this.binBase(b.src || b.name).name, n = escapeHTML(b.name), k = escapeHTML(key);
       const colName = (BIN_COLOURS.find(([c])=>c === String(o?.color || '').toLowerCase()) || [])[2];
       const cap1 = o?.word ? T('Słowo kluczowe: {n}',{n:key}) : T('W kalendarzu: {n}',{n:orig});
-      edit = `<div class="bin-kind-edit"><label class="bin-kind-field"><small>${escapeHTML(cap1)}${b.type && fold(b.type) !== fold(orig) ? ` · ${escapeHTML(cap(b.type))}` : ''}</small><input class="ed-input bin-kind-name" data-key="${k}" value="${escapeHTML(o?.name || '')}" placeholder="${escapeHTML(b.name)}" maxlength="40" aria-label="${escapeHTML(`${T('Nazwa')}: ${orig}`)}"></label>
+      const show = b.added ? '' : `<button class="mini" data-act="bin-kind-visible" data-src="${escapeHTML(b.src)}" aria-pressed="${!hidden.has(b.src)}">${T('Pokaż ten rodzaj odpadów')} · ${T(hidden.has(b.src) ? 'Nie' : 'Tak')}</button>`;
+      edit = b.manual ? `<div class="bin-kind-edit">${show}</div>` : `<div class="bin-kind-edit">${show}<label class="bin-kind-field"><small>${escapeHTML(cap1)}${b.type && fold(b.type) !== fold(orig) ? ` · ${escapeHTML(cap(b.type))}` : ''}</small><input class="ed-input bin-kind-name" data-key="${k}" value="${escapeHTML(o?.name || '')}" placeholder="${escapeHTML(b.name)}" maxlength="40" aria-label="${escapeHTML(`${T('Nazwa')}: ${orig}`)}"></label>
       <button class="mini" style="--bin:${b.col}" data-act="pick" data-pick="ui" data-id="bincol:${k}" aria-haspopup="dialog" aria-label="${escapeHTML(`${T('Kolor')}: ${n}`)}"><span class="bin-swatch"></span>${escapeHTML(colName ? cap(T(colName)) : T('Kolor'))}</button>
       <button class="mini" data-act="pick" data-pick="ui" data-id="binicon:${k}" aria-haspopup="dialog" aria-label="${escapeHTML(`${T('Ikona')}: ${n}`)}">${binGlyph(b)}${escapeHTML(T('Ikona'))}</button>
-      ${o ? `<button class="mini" data-act="bin-kind-reset" data-val="${k}" aria-label="${escapeHTML(T('Przywróć: {n}',{n:b.name}))}">× ${escapeHTML(T(o.word ? 'Usuń' : 'Przywróć domyślne'))}</button>` : ''}</div>`;
+      ${o || hidden.has(b.src) ? `<button class="mini" data-act="bin-kind-reset" data-val="${k}" data-src="${escapeHTML(b.src)}" aria-label="${escapeHTML(T('Przywróć: {n}',{n:b.name}))}">× ${escapeHTML(T(o?.word ? 'Usuń' : 'Przywróć domyślne'))}</button>` : ''}</div>`;
     }
     return line('Rodzaje odpadów',T('Rodzaje z kalendarza koszy pojawiają się same. Brakuje jakiegoś? Wpisz słowo z nazwy terminu i dodaj. Stuknij rodzaj, aby zmienić nazwę, kolor albo ikonę.'),`<div class="bin-kinds">${chips ? `<div class="bin-kind-pick">${chips}</div>` : ''}${edit}${add}</div>`);
   }
@@ -10170,39 +12576,64 @@ class AuraDomu extends HTMLElement {
     const S = this._hass?.states || {}, R = this._hass?.entities || {};
     const chosen = strList(this.uiPrefs().calendars).map(entity=>({entity}));
     const own = chosen.length ? chosen : listOf(Array.isArray(C) ? C : C?.entities);
-    // bin calendars never show twice: their dates are in the Bins tab or the Bins section, also when picked here by hand
     const bins = new Set(this.binSource()?.calendars || []);
+    const visible = id => id.startsWith('calendar.') && available(S[id]) && !R[id]?.hidden && !R[id]?.hidden_by && !R[id]?.disabled_by;
+    const withBins = entries => this.uiPrefs().bins_in_events === true
+      ? [...entries,...[...bins].filter(visible).map(entity=>({...own.find(item=>item.entity === entity),entity,collection:true}))] : entries;
     // when only bin calendars were picked, the other calendars are taken automatically, as without a choice
-    const left = own.filter(x=>S[x.entity] && !bins.has(x.entity));
-    if (left.length || own.length && !own.some(x=>bins.has(x.entity))) return left;
+    const left = [...new Map(own.filter(x=>S[x.entity] && !bins.has(x.entity)).map(x=>[x.entity,x])).values()];
+    if (left.length || own.length && !own.some(x=>bins.has(x.entity))) return withBins(left);
     // tryb automatyczny pomija kalendarze niedostępne (np. przywrócone po restarcie integracji) — HA odpowiada dla nich błędem
-    return Object.keys(S).filter(id=>id.startsWith('calendar.') && !bins.has(id) && available({state:S[id]?.state}) && R[id]?.platform !== 'waste_collection_schedule' && !/waste_collection_schedule/.test(id) && !R[id]?.hidden && !R[id]?.hidden_by && !R[id]?.disabled_by).sort().map(entity=>({entity}));
+    return withBins(Object.keys(S).filter(id=>visible(id) && !bins.has(id) && R[id]?.platform !== 'waste_collection_schedule' && !/waste_collection_schedule/.test(id)).sort().map(entity=>({entity})));
   }
   calDays() { return Math.min(60,Math.max(1,Number(this.config?.calendar?.days) || 14)); }
+  calCollectionEvents() {
+    if (this.uiPrefs().bins_in_events !== true) return [];
+    const src = this.binSource(), ids = this.calIds();
+    if (!src || this.binCalFor !== src.calendars.join(',') || !this.agendaSessionMatches(this.binCalSession)) return [];
+    const hidden = new Set(this.uiPrefs().bin_hidden), seen = new Set(), events = [];
+    for (const ev of this.binCal || []) {
+      const ci = ids.findIndex(id=>id.collection && id.entity === ev.binCal);
+      if (ci < 0) continue;
+      const labels = this.binEventLabels(ev,src), visible = labels.filter(label=>!hidden.has(label));
+      if (!visible.length) continue;
+      const start = ev.start?.dateTime || ev.start?.date, end = ev.end?.dateTime || ev.end?.date || start;
+      const key = JSON.stringify([start,end,[...new Set(visible.map(label=>this.binKind(label).key))].sort()]);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      events.push({...ev,summary:visible.length === labels.length && ev.summary ? ev.summary : visible.join(', '),cal:ids[ci],ci});
+    }
+    return events;
+  }
   async loadCalendar() {
     const ids = this.calIds(), key = `${ids.map(x=>x.entity).join(',')}|${this.calDays()}`;
-    if (!ids.length || !this._hass?.callApi || this.calBusy || (this.calFor === key && Date.now() - this.calAt < 10 * 60e3)) return;
+    if (ids.some(x=>x.collection)) void this.loadBinCalendar();
+    const session = this.agendaSession();
+    if (!ids.length || !this._hass?.callApi || this.calBusy || (this.calFor === key && this.agendaSessionMatches(this.calSession) && Date.now() - this.calAt < 10 * 60e3)) return;
     this.calBusy = true;
     // doba zapasu z obu stron: dni i godziny liczymy potem w strefie czasowej HA, nie przeglądarki
     const a = new Date(Date.now() - 864e5), b = new Date(Date.now() + (this.calDays() + 1) * 864e5);
     let failed = 0;
-    const res = await Promise.all(ids.map((x,i)=>Promise.resolve(this._hass.callApi('GET',`calendars/${x.entity}?start=${encodeURIComponent(a.toISOString())}&end=${encodeURIComponent(b.toISOString())}`))
+    const res = await Promise.all(ids.map((x,i)=>x.collection ? [] : Promise.resolve(this._hass.callApi('GET',`calendars/${x.entity}?start=${encodeURIComponent(a.toISOString())}&end=${encodeURIComponent(b.toISOString())}`))
       .then(list=>(Array.isArray(list) ? list : []).map(ev=>({...ev,cal:x,ci:i}))).catch(()=>{ failed++; return []; })));
     this.calEvents = res.flat(); this.calFailed = failed; this.calFor = key; this.calAt = Date.now(); this.calBusy = false;
+    this.calSession = session;
     this.queue();
   }
-  calEventsSorted() {
-    void this.loadCalendar();
+  calEventsSorted(load = true) {
+    if (load) void this.loadCalendar();
     if (this.calFor !== `${this.calIds().map(x=>x.entity).join(',')}|${this.calDays()}`) return null;
     const today = this.dayKey(Date.now()), now = Date.now();
     // słowa z Ustawień: wydarzenia z nimi w nazwie są ukryte (wielkość liter i polskie znaki bez znaczenia)
-    const hide = String(this.uiPrefs().cal_hide || '').split(',').map(w=>fold(w)).filter(w=>w.length >= 2);
-    return (this.calEvents || []).map(ev=>{
+    const hide = this.calHideWords();
+    return (this.calEvents || []).concat(this.calCollectionEvents()).map(ev=>{
       const allDay = Boolean(ev.start?.date && !ev.start?.dateTime);
-      if (allDay) { const k = String(ev.start.date).slice(0,10), ke = String(ev.end?.date || ev.start.date).slice(0,10); return {...ev,allDay,k:k < today ? today : k,ke,t:null}; }
+      // #193: k0 is the real start day; k moves to today only for the list. An all-day event that ended yesterday
+      // (end is exclusive, so end = today) must not pass as a one-day event of today
+      if (allDay) { const k0 = String(ev.start.date).slice(0,10), ke = String(ev.end?.date || ev.start.date).slice(0,10); return {...ev,allDay,k0,k:k0 < today ? today : k0,ke,t:null}; }
       const t = Date.parse(ev.start?.dateTime), te = Date.parse(ev.end?.dateTime || ev.start?.dateTime);
       return {...ev,allDay,t,te,k:t < now ? today : this.dayKey(t)};
-    }).filter(ev=>!hide.some(w=>fold(ev.summary || '').includes(w))).filter(ev=>(ev.allDay ? ev.ke > today || ev.k === ev.ke && ev.k === today : ev.te > now && Number.isFinite(ev.t)) && this.dayDiff(ev.k) < this.calDays())
+    }).filter(ev=>!hide.some(w=>fold(ev.summary || '').includes(w))).filter(ev=>(ev.allDay ? ev.ke > today || ev.k0 === ev.ke && ev.k0 === today : ev.te > now && Number.isFinite(ev.t)) && this.dayDiff(ev.k) < this.calDays())
       .sort((a,b)=>a.k.localeCompare(b.k) || (a.allDay ? -1 : b.allDay ? 1 : a.t - b.t));
   }
   calColor(ev) { return /^#[0-9a-f]{3,8}$/i.test(String(ev.cal?.color || '')) ? ev.cal.color : CAL_COLORS[(ev.ci || 0) % CAL_COLORS.length]; }
@@ -10221,6 +12652,127 @@ class AuraDomu extends HTMLElement {
     const body = `<span class="value cal-home-next"><span>${escapeHTML(first.summary || '—')}</span></span><small class="cal-home-when">${dot(first)}${escapeHTML(sub)}</small>${rows ? `<ul class="cal-mini">${rows}</ul>` : ''}`;
     return this.card('calendar',!first.allDay && this.dayDiff(first.k) === 0 && first.t - now < 3600e3,body,'',true);
   }
+
+  /* ---------- #211: month view (Calendar tab and the optional "Calendar: month" card on Home) ---------- */
+  // List / Month on this device, like "hide details"
+  calView() {
+    if (this.calViewMode == null) {
+      try { this.calViewMode = localStorage.getItem('aura-domu:calendar-view') === 'month' ? 'month' : 'list'; }
+      catch { this.calViewMode = 'list'; }
+    }
+    return this.calViewMode;
+  }
+  // first day of the week: HA profile (Settings → Language & region), "language" = the card language; 1 = Monday … 7 = Sunday
+  calWeekStart() {
+    const days = ['monday','tuesday','wednesday','thursday','friday','saturday','sunday'], w = this._hass?.locale?.first_weekday;
+    if (days.includes(w)) return days.indexOf(w) + 1;
+    try {
+      const l = new Intl.Locale(w === 'language' && this._hass?.locale?.language ? this._hass.locale.language : loc());
+      const info = typeof l.getWeekInfo === 'function' ? l.getWeekInfo() : l.weekInfo;
+      if (info?.firstDay >= 1 && info.firstDay <= 7) return info.firstDay;
+    } catch {}
+    return 1;
+  }
+  calMonthKey() {
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(this.calMonth || '')) this.calMonth = this.dayKey(Date.now()).slice(0,7);
+    return this.calMonth;
+  }
+  // ‹ › move one month, 0 = back to today
+  calShift(n) {
+    if (!n) this.calMonth = this.dayKey(Date.now()).slice(0,7);
+    else {
+      const [y,m] = this.calMonthKey().split('-').map(Number);
+      this.calMonth = new Date(Date.UTC(y,m - 1 + Math.sign(n),1)).toISOString().slice(0,7);
+    }
+    this.calSel = null;
+    this.queue();
+  }
+  // grid days (YYYY-MM-DD): from the week start before the 1st to the week end after the last day (4–6 weeks)
+  calGrid(ym) {
+    const [y,m] = ym.split('-').map(Number), first = Date.UTC(y,m - 1,1), last = Date.UTC(y,m,0), ws = this.calWeekStart();
+    const dow = t => (new Date(t).getUTCDay() + 6) % 7 + 1;
+    const start = first - (dow(first) - ws + 7) % 7 * 864e5, end = last + (ws + 6 - dow(last)) % 7 * 864e5;
+    const days = [];
+    for (let t = start; t <= end; t += 864e5) days.push(new Date(t).toISOString().slice(0,10));
+    return days;
+  }
+  calHideWords() { return String(this.uiPrefs().cal_hide || '').split(',').map(w=>fold(w)).filter(w=>w.length >= 2); }
+  calMonthCacheKey(ym) { return `${this.calIds().map(x=>x.entity).join(',')}|${ym}|${this.calWeekStart()}`; }
+  // own request for the visible grid (one per calendar), kept 10 minutes, at most 3 months in memory
+  async loadCalendarMonth(ym) {
+    const ids = this.calIds(), key = this.calMonthCacheKey(ym);
+    if (ids.some(x=>x.collection)) void this.loadBinCalendar();
+    this.calMonths ||= new Map();
+    this.calMonthBusy ||= new Set();
+    const have = this.calMonths.get(key);
+    if (!ids.length || !this._hass?.callApi || this.calMonthBusy.has(key) || have && Date.now() - have.at < 10 * 60e3) return;
+    this.calMonthBusy.add(key);
+    const grid = this.calGrid(ym), utc = (k,n) => { const [y,m,d] = k.split('-').map(Number); return new Date(Date.UTC(y,m - 1,d + n)); };
+    // a day of margin on both sides: days are counted later in the HA time zone
+    const a = utc(grid[0],-1), b = utc(grid.at(-1),2);
+    let failed = 0;
+    const res = await Promise.all(ids.map((x,i)=>x.collection ? [] : Promise.resolve(this._hass.callApi('GET',`calendars/${x.entity}?start=${encodeURIComponent(a.toISOString())}&end=${encodeURIComponent(b.toISOString())}`))
+      .then(list=>(Array.isArray(list) ? list : []).map(ev=>({...ev,cal:x,ci:i}))).catch(()=>{ failed++; return []; })));
+    this.calMonthBusy.delete(key);
+    this.calMonths.delete(key);
+    this.calMonths.set(key,{events:res.flat(),failed,at:Date.now()});
+    while (this.calMonths.size > 3) this.calMonths.delete(this.calMonths.keys().next().value);
+    this.queue();
+  }
+  // events per grid day; all-day end is exclusive (#193), a timed event shows on every day it covers
+  calMonthDays(ym) {
+    void this.loadCalendarMonth(ym);
+    const got = this.calMonths?.get(this.calMonthCacheKey(ym));
+    if (!got) return null;
+    const grid = this.calGrid(ym), from = grid[0], to = grid.at(-1), by = new Map(grid.map(k=>[k,[]])), hide = this.calHideWords();
+    const step = (k,n) => { const [y,m,d] = k.split('-').map(Number); return new Date(Date.UTC(y,m - 1,d + n)).toISOString().slice(0,10); };
+    for (const ev of [...got.events,...this.calCollectionEvents()]) {
+      if (hide.some(w=>fold(ev.summary || '').includes(w))) continue;
+      const allDay = Boolean(ev.start?.date && !ev.start?.dateTime);
+      let k0, k1, t = null, te = null;
+      if (allDay) {
+        k0 = String(ev.start.date).slice(0,10);
+        const ke = String(ev.end?.date || '').slice(0,10);
+        k1 = /^\d{4}-\d{2}-\d{2}$/.test(ke) && ke > k0 ? step(ke,-1) : k0;
+      } else {
+        t = Date.parse(ev.start?.dateTime); te = Date.parse(ev.end?.dateTime || ev.start?.dateTime);
+        if (!Number.isFinite(t)) continue;
+        if (!Number.isFinite(te) || te < t) te = t;
+        k0 = this.dayKey(t); k1 = te > t ? this.dayKey(te - 1) : k0;
+      }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k0) || k1 < from || k0 > to) continue;
+      const item = {...ev,allDay,t,te,k0,k1};
+      for (let k = k0 < from ? from : k0; k <= k1 && k <= to; k = step(k,1)) by.get(k)?.push(item);
+    }
+    for (const list of by.values()) list.sort((a,b)=>(a.allDay ? 0 : 1) - (b.allDay ? 0 : 1) || (a.t ?? 0) - (b.t ?? 0) || collator.compare(String(a.summary || ''),String(b.summary || '')));
+    return {by,failed:got.failed};
+  }
+  // month grid + the tapped day's events; the same HTML on the Calendar tab and on Home
+  calMonthHTML() {
+    const ym = this.calMonthKey(), data = this.calMonthDays(ym), today = this.dayKey(Date.now()), hidden = this.hideCalendarDetails();
+    const [y,m] = ym.split('-').map(Number), grid = this.calGrid(ym);
+    const title = cap(new Date(Date.UTC(y,m - 1,15,12)).toLocaleDateString(loc(),{month:'long',year:'numeric',timeZone:'UTC'}));
+    const sel = this.calSel && grid.includes(this.calSel) ? this.calSel : today.startsWith(ym) ? today : `${ym}-01`;
+    const heads = grid.slice(0,7).map(k=>`<span class="cal-wd" aria-hidden="true">${escapeHTML(this.binDate(k,{weekday:'short'}).replace('.',''))}</span>`).join('');
+    const cells = grid.map(k=>{
+      const evs = data?.by.get(k) || [], n = evs.length;
+      const dots = evs.slice(0,3).map(ev=>`<i class="cal-dot" style="--c:${hidden ? 'var(--accent)' : this.calColor(ev)}"></i>`).join('') + (n > 3 ? `<small>+${n - 3}</small>` : '');
+      const label = `${cap(this.binDate(k,{weekday:'long',day:'numeric',month:'long'}))} · ${n ? plN(n,'wydarzenie','wydarzenia','wydarzeń') : T('Brak wydarzeń tego dnia')}`;
+      return `<button class="cal-cell${k.startsWith(ym) ? '' : ' out'}${k === today ? ' today' : ''}${n ? ' busy' : ''}" data-act="cal-day" data-val="${k}" aria-pressed="${k === sel}" aria-label="${escapeHTML(label)}"><b>${Number(k.slice(8))}</b><span class="cal-cell-dots">${dots}</span></button>`;
+    }).join('');
+    const nd = this.dayDiff(sel);
+    const dayTitle = nd === 0 ? T('Dziś') : nd === 1 ? T('Jutro') : cap(this.binDate(sel,{weekday:'long',day:'numeric',month:'long'}));
+    const evs = data?.by.get(sel) || [];
+    const total = this.calIds().length, warn = data?.failed ? `<p class="note-line">${escapeHTML(T('Brak odczytu: {n} z {m} kalendarzy',{n:data.failed,m:total}))}</p>` : '';
+    const list = !data ? `<p class="empty">${T('Wczytuję kalendarz.')}</p>` : evs.length ? `<div class="bin-rows cal-list">${evs.map(ev=>this.calRow(ev,hidden,sel)).join('')}</div>` : `<p class="empty">${T('Brak wydarzeń tego dnia')}</p>`;
+    const nav = `<div class="cal-month-head"><button class="round" data-act="cal-month" data-val="-1" aria-label="${escapeHTML(T('Poprzedni miesiąc'))}">‹</button><h3 class="cal-month-title" aria-live="polite">${escapeHTML(title)}</h3><button class="round" data-act="cal-month" data-val="1" aria-label="${escapeHTML(T('Następny miesiąc'))}">›</button>${ym === today.slice(0,7) ? '' : `<button class="mini" data-act="cal-month" data-val="0">${escapeHTML(T('Dziś'))}</button>`}</div>`;
+    return `<div class="cal-month">${nav}<div class="cal-grid" role="group" aria-label="${escapeHTML(title)}">${heads}${cells}</div>${warn}<div class="cal-day"><p class="cal-day-title">${escapeHTML(dayTitle)}</p>${list}</div></div>`;
+  }
+  // Home: full-width "Calendar: month" card (off by default, turned on in Settings → Home cards or with the Home gear)
+  calendarMonthCard() {
+    if (!this.calIds().length) return '';
+    return `<article class="tile wide-tile cal-month-card"><span class="label">${icon('calendar')}${escapeHTML(this.cardLabel('calendar_month'))}</span><div class="card-body">${this.calMonthHTML()}</div></article>`;
+  }
   hideCalendarDetails() {
     if (this.calendarDetailsHidden == null) {
       try { this.calendarDetailsHidden = localStorage.getItem('aura-domu:calendar-details-hidden') === 'true'; }
@@ -10234,10 +12786,15 @@ class AuraDomu extends HTMLElement {
     const head = editing ? this.tabEditTools('calendar') : '';
     const extra = this.tabExtraBlock('calendar',editing);
     const list = this.calEventsSorted(), days = this.calDays();
+    // #211: List / Month; the month grid loads its own range, the 14/60-day list stays as it was
+    const month = this.calView() === 'month' && this.calIds().length > 0;
+    const toggle = this.calIds().length ? `<div class="modes cal-view" role="group" aria-label="${escapeHTML(T('Widok kalendarza'))}">${[['list','Lista','bullets'],['month','Miesiąc','calendar']]
+      .map(([v,l,g])=>`<button class="preset" data-act="cal-view" data-val="${v}" aria-pressed="${this.calView() === v}">${icon(g)}${escapeHTML(T(l))}</button>`).join('')}</div>` : '';
+    const monthBody = () => `${head}${toggle}<article class="tile wide-tile cal-month-tile"><div class="card-body">${this.calMonthHTML()}</div></article>${extra}`;
     if (!list) {
       const loading = T('Wczytuję kalendarz.');
       this.renderPageScene('calendar','Następne wydarzenie',loading);
-      this.setHTML('#calendar-body',`${head}<p class="empty">${loading}</p>${extra}`);
+      this.setHTML('#calendar-body',month ? monthBody() : `${head}${toggle}<p class="empty">${loading}</p>${extra}`);
       return;
     }
     const total = this.calIds().length, failed = this.calFailed || 0;
@@ -10248,24 +12805,30 @@ class AuraDomu extends HTMLElement {
     const eventCount = list.length ? T('{x} w najbliższych {d} dniach',{x:plN(list.length,'wydarzenie','wydarzenia','wydarzeń'),d:days}) : '';
     this.renderPageScene('calendar','Następne wydarzenie',first ? (first.allDay ? date : this.time(first.t)) : T(failed && failed === total ? 'Brak odczytu' : 'Brak kolejnych wydarzeń'),
       first?.summary || '',[['calendar',first && !first.allDay ? date : ''],['calendar',eventCount],['clock',warn]],Boolean(first));
-    if (!list.length) { this.setHTML('#calendar-body',`${head}<p class="empty">${failed === total ? T('Brak odczytu kalendarza z Home Assistant.') : T('Brak wydarzeń w najbliższych {d} dniach.',{d:days})}</p>${extra}`); return; }
+    if (month) { this.setHTML('#calendar-body',monthBody()); return; }
+    if (!list.length) { this.setHTML('#calendar-body',`${head}${toggle}<p class="empty">${failed === total ? T('Brak odczytu kalendarza z Home Assistant.') : T('Brak wydarzeń w najbliższych {d} dniach.',{d:days})}</p>${extra}`); return; }
     const by = new Map();
     list.forEach(ev=>{ if (!by.has(ev.k)) by.set(ev.k,[]); by.get(ev.k).push(ev); });
     let html = '';
     for (const [k,evs] of by) {
       const n = this.dayDiff(k);
       const title = n === 0 ? T('Dziś') : n === 1 ? T('Jutro') : cap(this.binDate(k,{weekday:'long',day:'numeric',month:'long'}));
-      const rows = evs.map(ev=>{
-        const calName = hidden ? '' : this.displayText(ev.cal.name || this.row(ev.cal.entity)?.name || ev.cal.entity);
-        const details = [calName,hidden ? '' : ev.location].filter(Boolean).join(' · ');
-        const live = !hidden && !ev.allDay && ev.t <= Date.now();
-        const time = ev.allDay ? `<b>${escapeHTML(T('cały dzień'))}</b>` : `<b>${escapeHTML(this.time(ev.t))}</b><small>${escapeHTML(this.time(ev.te))}</small>`;
-        const color = this.calColor(ev);
-        return `<div class="bin-row cal-row${live ? ' soon' : ''}"><span class="cal-time">${time}</span>${hidden ? '' : `<i class="cal-dot" style="--c:${color}"></i>`}<div><b>${escapeHTML(ev.summary || '—')}</b>${details ? `<small>${escapeHTML(details)}</small>` : ''}</div>${live ? `<span class="when">${escapeHTML(T('teraz'))}</span>` : ''}</div>`;
-      }).join('');
+      const rows = evs.map(ev=>this.calRow(ev,hidden)).join('');
       html += this.block(title,'calendar',`<div class="bin-rows cal-list">${rows}</div>`);
     }
-    this.setHTML('#calendar-body',`${head}${html}${extra}`);
+    this.setHTML('#calendar-body',`${head}${toggle}${html}${extra}`);
+  }
+  // one event row (Calendar list and the day under the month grid). `day` = the day shown: an event that started
+  // earlier or ends later shows "…" in place of the time it does not have on that day
+  calRow(ev,hidden,day = '') {
+    const calName = hidden ? '' : this.displayText(ev.cal.name || this.row(ev.cal.entity)?.name || ev.cal.entity);
+    const details = [calName,hidden ? '' : ev.location].filter(Boolean).join(' · ');
+    const now = Date.now();
+    const live = !hidden && !ev.allDay && ev.t <= now && (!day || ev.te > now);
+    const before = day && !ev.allDay && ev.k0 < day, after = day && !ev.allDay && ev.k1 > day;
+    const time = ev.allDay || before && after ? `<b>${escapeHTML(T('cały dzień'))}</b>`
+      : `<b>${escapeHTML(before ? '…' : this.time(ev.t))}</b><small>${escapeHTML(after ? '…' : this.time(ev.te))}</small>`;
+    return `<div class="bin-row cal-row${live ? ' soon' : ''}"><span class="cal-time">${time}</span>${hidden ? '' : `<i class="cal-dot" style="--c:${this.calColor(ev)}"></i>`}<div><b>${escapeHTML(ev.summary || '—')}</b>${details ? `<small>${escapeHTML(details)}</small>` : ''}</div>${live ? `<span class="when">${escapeHTML(T('teraz'))}</span>` : ''}</div>`;
   }
 
   /* ---------- jakość powietrza (zakładka Pogoda i ekran Dom) ---------- */
@@ -10277,7 +12840,7 @@ class AuraDomu extends HTMLElement {
     // indeks: encja z wartościami very_good…very_bad albo z „aqi / index / indeks” w nazwie. Liczy się tylko indeks OGÓLNY stacji;
     // indeksy pojedynczych zanieczyszczeń (GIOŚ: osobne encje NO₂, SO₂, O₃, PM…) pomijamy, bo „bardzo dobry” ozon nie znaczy dobrego powietrza
     const POLLUTANT = /pm_?10|pm_?2_?5|pm_?1(?!\d)|no2|nitrogen|azot|o3|ozon|so2|sulph|sulfur|siark|(^|[_\s])co([_\s]|$)|carbon|wegl|c6h6|benzen|dust|pyl/;
-    const isIndex = (row,id) => Array.isArray(row.attrs.options) && row.attrs.options.includes('very_good') || /(^|_)(aqi|caqi|index|indeks|iaqi)(_|$)/.test(id);
+    const isIndex = (row,id) => Array.isArray(row.attrs.options) && ['very_good','fair','extremely_poor'].some(o=>row.attrs.options.includes(o)) || /(^|_)(aqi|caqi|index|indeks|iaqi)(_|$)/.test(id);
     const keyOf = row => {
       const dc = row.attrs.device_class, id = row.id.split('.')[1];
       if (dc && dc !== 'aqi' && AQ_KEYS.some(([k])=>k === dc)) return dc;
@@ -10298,7 +12861,9 @@ class AuraDomu extends HTMLElement {
       rows = [...by.values()].filter(list=>score(list) > 0).sort((a,b)=>score(b) - score(a))[0] || [];
     }
     const overall = x => /(air_quality_index|(^|_)c?aqi$|indeks_jakosci)/.test(fold(x.row.id.split('.')[1])) ? 0 : 1;
-    rows = [...rows].sort((a,b)=>overall(a) - overall(b));
+    // dwa indeksy jednej stacji (np. InPost Air: polski i europejski): wygrywa ten, którego wartość karta rozumie
+    const unknownIndex = x => (x.type || keyOf(x.row)) === 'aqi' && this.airLevel({key:'aqi',row:x.row,platform:R[x.row.id]?.platform || ''}) == null ? 1 : 0;
+    rows = [...rows].sort((a,b)=>overall(a) - overall(b) || unknownIndex(a) - unknownIndex(b));
     const seen = new Set(), out = [];
     for (const x of rows) {
       const key = x.type || keyOf(x.row);
@@ -10309,8 +12874,11 @@ class AuraDomu extends HTMLElement {
     return out.sort((a,b)=>AQ_KEYS.findIndex(([k])=>k === a.key) - AQ_KEYS.findIndex(([k])=>k === b.key));
   }
   airLevel(item) {
-    const v = Number(item.row.state), st = String(item.row.state).toLowerCase();
+    const v = Number(item.row.state), st = String(item.row.state).trim().toLowerCase().replace(/[\s-]+/g,'_');
     if (item.key === 'aqi') {
+      const opts = Array.isArray(item.row.attrs?.options) ? item.row.attrs.options : [];
+      const eu = /europ|eaqi/.test(item.row.id) || opts.includes('fair') || opts.includes('extremely_poor') || /^(fair|poor|very_poor|extremely_poor)$/.test(st);
+      if (eu && st in AQ_ENUM_EU) return AQ_ENUM_EU[st];
       if (st in AQ_ENUM) return AQ_ENUM[st];
       if (!Number.isFinite(v)) return null;
       const caqi = item.platform === 'airly' || /caqi/.test(item.row.id);
@@ -10331,7 +12899,7 @@ class AuraDomu extends HTMLElement {
   airBlock() {
     const a = this.airSummary();
     if (!a) return '';
-    const pf = {gios:'GIOŚ',airly:'Airly',nam:'Nettigo Air Monitor',sensor_community:'Sensor.Community',luftdaten:'Sensor.Community',waqi:'WAQI',airvisual:'AirVisual',openweathermap:'OpenWeatherMap',syngeos:'Syngeos',looko2:'LookO2',accuweather:'AccuWeather'};
+    const pf = {gios:'GIOŚ',airly:'Airly',nam:'Nettigo Air Monitor',sensor_community:'Sensor.Community',luftdaten:'Sensor.Community',waqi:'WAQI',airvisual:'AirVisual',openweathermap:'OpenWeatherMap',syngeos:'Syngeos',looko2:'LookO2',accuweather:'AccuWeather',inpost_air:'InPost Air'};
     const src = a.rows.map(x=>pf[x.platform] || '').find(Boolean) || '';
     const lab = a.level != null ? T(AQ_LEVELS[a.level]) : '—', col = a.level != null ? AQ_COLORS[a.level] : 'var(--muted)';
     const idx = a.rows.find(x=>x.key === 'aqi');
@@ -10476,9 +13044,16 @@ class AuraDomu extends HTMLElement {
   }
 
   /* ---------- zakładka Pogoda ---------- */
-  weatherRow() {
-    const r = this.row(this.config?.weather_entity);
-    return r?.domain === 'weather' ? r : this.getModel().rows.find(x=>x.domain === 'weather' && available(x));
+  // #202: the weather entity picked in Settings, then YAML `weather_entity`, then the first available one
+  weatherChoice() {
+    const S = this._hass?.states || {};
+    return [this.uiPrefs().weather_entity,this.config?.weather_entity].find(id=>typeof id === 'string' && id.startsWith('weather.') && S[id]) || '';
+  }
+  // live: only a reading that is available (the picked entity being offline gives none instead of another place)
+  weatherRow(live = false) {
+    const r = this.row(this.weatherChoice());
+    if (r?.domain === 'weather') return !live || available(r) ? r : null;
+    return this.getModel().rows.find(x=>x.domain === 'weather' && available(x));
   }
   isNight() {
     const sun = this.row('sun.sun');
@@ -10557,6 +13132,8 @@ class AuraDomu extends HTMLElement {
     if (!w) { this.setHTML('#weather-body',`<p class="empty">${T('Brak encji pogody w Home Assistant.')}</p>`); return; }
     this.subscribeForecast(w);
     const a = w.attrs, unit = a.temperature_unit || this.tempUnit(), night = this.isNight();
+    // #202: rain in the unit of the weather entity (e.g. in on imperial systems), not always mm
+    const rainUnit = typeof a.precipitation_unit === 'string' && a.precipitation_unit ? a.precipitation_unit : 'mm';
     const tz = this._hass?.config?.time_zone;
     const now = Date.now();
     const daily = this.forecast?.daily || [], hourly = (this.forecast?.hourly || []).filter(h=>Date.parse(h.datetime) + 3600e3 > now).slice(0,24);
@@ -10573,7 +13150,7 @@ class AuraDomu extends HTMLElement {
     const chip = (g,t) => `<span class="state-chip">${icon(g)}${escapeHTML(t)}</span>`;
     const date = new Intl.DateTimeFormat(loc(),{weekday:'long',day:'numeric',month:'long',timeZone:tz}).format(new Date());
     this.$('#weather-intro').textContent = `${label}, ${format(a.temperature,unit)}${a.wind_speed != null ? ` · ${T('wiatr')} ${format(a.wind_speed,a.wind_speed_unit || 'km/h')}${dir ? ` ${T('z kierunku {d}',{d:dir})}` : ''}` : ''}`;
-    const hero = `<div class="weather-hero sizeable-hero" data-night="${night}"><div class="wx-copy"><span class="date">${escapeHTML(date)}</span><span class="wx-temp">${deg(a.temperature)}</span><span class="wx-cond">${escapeHTML(label)}</span>${fromHour ? `<small class="note-line">${escapeHTML(`${T('wg prognozy na tę godzinę')}${Number(hourNow.precipitation) > 0 ? ` · ${format(hourNow.precipitation,'mm')}` : ''}`)}</small>` : ''}
+    const hero = `<div class="weather-hero sizeable-hero" data-night="${night}"><div class="wx-copy"><span class="date">${escapeHTML(date)}</span><span class="wx-temp">${deg(a.temperature)}</span><span class="wx-cond">${escapeHTML(label)}</span>${fromHour ? `<small class="note-line">${escapeHTML(`${T('wg prognozy na tę godzinę')}${Number(hourNow.precipitation) > 0 ? ` · ${format(hourNow.precipitation,rainUnit)}` : ''}`)}</small>` : ''}
       <div class="chips">${today ? chip('thermo',`${deg(today.temperature)} / ${deg(today.templow)}`) : ''}${a.humidity != null ? chip('water',`${format(a.humidity)}%`) : ''}${a.wind_speed != null ? chip('wind',`${format(a.wind_speed,a.wind_speed_unit || 'km/h')}`) : ''}</div></div>
       ${weatherScene(cond,night,convertTemp(Number(a.temperature),unit,'°C'))}</div>`;
     const row = (k,v) => `<div><span>${escapeHTML(k)}</span><b>${escapeHTML(v)}</b></div>`;
@@ -10602,14 +13179,14 @@ class AuraDomu extends HTMLElement {
       const d = pts.map(([x,y],i)=>`${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('');
       const fmt = new Intl.DateTimeFormat(loc(),{hour:'2-digit',minute:'2-digit',hour12:this.hour12(),timeZone:tz});
       hours = `<div class="hours"><div class="hours-track" style="width:${hourly.length * step - 10}px"><svg class="temp-curve" width="${hourly.length * step - 10}" viewBox="0 0 ${hourly.length * step - 10} 64"><path class="line" d="${d}"/>${pts.map(([x,y])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6"/>`).join('')}</svg>
-        <div class="hour-row">${hourly.map((h,i)=>`<div class="hour${i === 0 ? ' now' : ''}"><time>${i === 0 ? T('Teraz') : fmt.format(new Date(h.datetime))}</time>${icon(weatherGlyph[h.condition] || 'weather')}<b>${deg(h.temperature)}</b><small>${Number(h.precipitation) > 0 ? format(h.precipitation,'mm') : Number(h.precipitation_probability) > 0 ? `${format(h.precipitation_probability)}%` : ''}</small></div>`).join('')}</div></div></div>`;
+        <div class="hour-row">${hourly.map((h,i)=>`<div class="hour${i === 0 ? ' now' : ''}"><time>${i === 0 ? T('Teraz') : fmt.format(new Date(h.datetime))}</time>${icon(weatherGlyph[h.condition] || 'weather')}<b>${deg(h.temperature)}</b><small>${Number(h.precipitation) > 0 ? format(h.precipitation,rainUnit) : Number(h.precipitation_probability) > 0 ? `${format(h.precipitation_probability)}%` : ''}</small></div>`).join('')}</div></div></div>`;
     }
     let days = '';
     if (daily.length) {
       const list = daily.slice(0,7), lo = Math.min(...list.map(d=>Number(d.templow ?? d.temperature))), hi = Math.max(...list.map(d=>Number(d.temperature))), span = (hi - lo) || 1;
       const name = (d,i) => i === 0 ? T('Dziś') : i === 1 ? T('Jutro') : new Intl.DateTimeFormat(loc(),{weekday:'long',timeZone:tz}).format(new Date(d.datetime)).replace(/^./,ch=>ch.toUpperCase());
       days = `<div class="days">${list.map((d,i)=>{ const l = Number(d.templow ?? d.temperature), h = Number(d.temperature);
-        return `<div class="day"><b>${escapeHTML(name(d,i))}</b>${icon(weatherGlyph[d.condition] || 'weather')}<span class="muted label-col">${escapeHTML(weatherLabels[d.condition] ? T(weatherLabels[d.condition]) : d.condition || '')}</span><span class="rain">${Number(d.precipitation) > 0 ? format(d.precipitation,'mm') : ''}</span><span class="lo">${deg(d.templow)}</span><span class="range"><i style="left:${((l - lo) / span * 100).toFixed(1)}%;right:${(100 - (h - lo) / span * 100).toFixed(1)}%"></i></span><b>${deg(d.temperature)}</b></div>`; }).join('')}</div>`;
+        return `<div class="day"><b>${escapeHTML(name(d,i))}</b>${icon(weatherGlyph[d.condition] || 'weather')}<span class="muted label-col">${escapeHTML(weatherLabels[d.condition] ? T(weatherLabels[d.condition]) : d.condition || '')}</span><span class="rain">${Number(d.precipitation) > 0 ? format(d.precipitation,rainUnit) : ''}</span><span class="lo">${deg(d.templow)}</span><span class="range"><i style="left:${((l - lo) / span * 100).toFixed(1)}%;right:${(100 - (h - lo) / span * 100).toFixed(1)}%"></i></span><b>${deg(d.temperature)}</b></div>`; }).join('')}</div>`;
     }
     const forecastEmpty = (type, flag) => {
       const pending = (Number(a.supported_features) & flag) && this._hass?.connection?.subscribeMessage &&
@@ -10628,11 +13205,39 @@ class AuraDomu extends HTMLElement {
   }
 
   /* ---------- zakładka Ogrzewanie (jak w Home Pulse: kocioł, obiegi, tryby, czas pracy) ---------- */
-  heatCfg() { const p = this.config?.heating_page || (this.getModel() && this.auto?.heating_page); return p && p.source ? p : null; }
+  heatCfg() {
+    return this.memo('heatCfg',()=>{
+      const p = this.config?.heating_page, auto = this.auto?.heating_page, entities = this.prefs().entities;
+      const excluded = id => entities[id]?.central_heat === false;
+      if (!p) {
+        if (auto || !this.heatPumpOn()) return auto || null;
+        return Object.keys(entities).some(id=>id.startsWith('climate.') && excluded(id)) ? {source:null,system:'rooms',rooms:[]} : null;
+      }
+      if (!p.source) return null;
+      if (!Object.values(entities).some(e=>e.central_heat != null)) return p;
+      const rooms = [];
+      for (const r of Array.isArray(p.rooms) ? p.rooms : []) {
+        const floor = excluded(r.floor_climate) ? undefined : r.floor_climate;
+        if (!excluded(r.climate)) rooms.push(floor === r.floor_climate ? r : {...r,floor_climate:undefined});
+        else if (floor) rooms.push({...r,climate:floor,floor_climate:undefined,sub:undefined});
+      }
+      for (const r of auto?.rooms || []) {
+        for (const id of [r.climate,r.floor_climate]) {
+          if (entities[id]?.central_heat && id !== p.source && !rooms.some(x=>x.climate === id || x.floor_climate === id)) rooms.push({name:r.name,climate:id});
+        }
+      }
+      const cfg = {...p,rooms};
+      if (excluded(p.boiler)) delete cfg.boiler;
+      if (!excluded(p.source)) return cfg;
+      if (!rooms.length && !this.heatPumpOn()) return null;
+      return {...cfg,source:null,source_name:undefined,system:'rooms'};
+    });
+  }
   heatRooms() { return Array.isArray(this.heatCfg()?.rooms) ? this.heatCfg().rooms : []; }
   // rodzaj instalacji (`heating_page.system`): `boiler` — kocioł, obiegi i czas pracy kotła (domyślnie, jak dotąd);
   // `rooms` — same termostaty pokojowe bez kotła (mieszkanie); `auto` — wybór jak w konfiguracji automatycznej
   heatSystem() {
+    if (this.heatCfg()?.source === null) return 'rooms';
     // kolejność: `system` we własnym YAML → wybór „Rodzaj domu” w Ustawieniach (konto HA) → konfiguracja automatyczna
     const own = this.config?.heating_page?.system != null && this.config.heating_page.system !== '', home = this.homeType();
     if (!own && home !== 'auto') return home === 'apartment' ? 'rooms' : 'boiler';
@@ -10662,8 +13267,10 @@ class AuraDomu extends HTMLElement {
   heatSourceIn(registry,byId,rows) {
     const ep = this.config?.energy_page || {};
     if (ep.gas_today_kwh || ep.gas_cost || !rows.length) return true;
+    const entities = this.prefs().entities;
     for (const e of Object.values(registry || {})) {
       const id = e?.entity_id || '', pf = e?.platform || '';
+      if (entities[id]?.central_heat === false) continue;
       if (HEAT_SOURCE_ANY.test(pf) || HEAT_SOURCE_CLIMATE.test(pf) && /^(climate|water_heater)\./.test(id)) return true;
       if (/^(binary_sensor|sensor|switch)\./.test(id) && !e.disabled_by && HEAT_SOURCE_NAME.test(fold(`${id} ${byId?.get(id)?.name || ''}`))) return true;
     }
@@ -10672,6 +13279,7 @@ class AuraDomu extends HTMLElement {
   // stan „grzeje”: własny czujnik kotła, bez niego moc pompy ciepła (gdy jest wybrana), na końcu termostat główny
   heatBoilerId() {
     const p = this.heatCfg();
+    if (!p) return null;
     if (p.boiler && this.row(p.boiler)) return p.boiler;
     const hp = this.heatPumpEntity('power');
     return hp && this.row(hp) ? hp : p.source;
@@ -10985,9 +13593,11 @@ class AuraDomu extends HTMLElement {
     await this.call('hp','automation',this.row(aid)?.state === 'on' ? 'turn_off' : 'turn_on',{entity_id:aid},'Nie udało się przełączyć planu.');
   }
   async heatHistory() {
-    if (!this._hass?.callWS || Date.now() - (this.heatHistAt || 0) < 300000) return;
+    const id = this.heatBoilerId();
+    if (id !== this.heatHistId) { this.heatHistId = id; this.heatHistAt = 0; this.heatRunMs = null; }
+    if (!id || !this._hass?.callWS || Date.now() - (this.heatHistAt || 0) < 300000) return;
     this.heatHistAt = Date.now();
-    const id = this.heatBoilerId(), domain = id.split('.')[0], min = this.heatOnMin();
+    const domain = id.split('.')[0], min = this.heatOnMin();
     const start = new Date(); start.setHours(0,0,0,0);
     try {
       const res = await this._hass.callWS({type:'history/history_during_period',start_time:start.toISOString(),entity_ids:[id],minimal_response:false,no_attributes:false,significant_changes_only:false});
@@ -10997,9 +13607,10 @@ class AuraDomu extends HTMLElement {
         const t0 = Math.max(start.getTime(),(p.lu ?? p.lc) * 1000), t1 = i + 1 < list.length ? (list[i + 1].lu ?? list[i + 1].lc) * 1000 : Date.now();
         if (this.heatOnState(domain,p.s,p.a || {},min)) ms += Math.max(0,t1 - t0);
       });
+      if (id !== this.heatHistId) return;
       this.heatRunMs = list.length ? ms : null;
       this.queue();
-    } catch { this.heatRunMs = null; }
+    } catch { if (id === this.heatHistId) this.heatRunMs = null; }
   }
 
   heatRoomItems(rooms,states,unit,subOf,showWait = false) {
@@ -11030,7 +13641,7 @@ class AuraDomu extends HTMLElement {
     const p = this.heatCfg(), on = this.heatOn(), src = this.row(p.source), sa = src?.attrs || {}, srcN = this.displayText(p.source_name || src?.name || T('Termostat'));
     void this.heatHistory();
     const unit = this.tempUnit();
-    const weather = this.getModel().rows.find(row=>row.domain === 'weather' && available(row) && (!this.config?.weather_entity || row.id === this.config.weather_entity));
+    const weather = this.weatherRow(true);
     const out = p.outdoor ? this.reading(p.outdoor) : weather ? this.weatherTemp(weather) : null;
     const mode = !src ? '—' : T(src.state === 'off' ? 'Wyłączone' : sa.preset_mode === 'eco' ? 'Eco' : 'Ogrzewanie');
     const chip = (g,t) => `<span class="state-chip">${icon(g)}${escapeHTML(t)}</span>`;
@@ -11330,7 +13941,7 @@ class AuraDomu extends HTMLElement {
   // zakładka Ogrzewanie bez kotła (`system: rooms`): przegląd pokoi zamiast kotła, bez pompy i czasu pracy kotła
   renderHeatingRooms() {
     const p = this.heatCfg(), unit = this.tempUnit(), rooms = this.heatRooms(), states = rooms.map(r=>this.heatRoomState(r));
-    const weather = this.getModel().rows.find(row=>row.domain === 'weather' && available(row) && (!this.config?.weather_entity || row.id === this.config.weather_entity));
+    const weather = this.weatherRow(true);
     const out = p.outdoor ? this.reading(p.outdoor) : weather ? this.weatherTemp(weather) : null;
     const num = v => v != null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : null;
     const live = states.filter(x=>available(x.row) && x.row.state !== 'off');
@@ -11377,6 +13988,32 @@ class AuraDomu extends HTMLElement {
   }
 
   /* ---------- zakładka Ustawienia (jak w Home Pulse: wyjście do HA tylko stąd) ---------- */
+  // #42: limit mocy w ustawieniach konta HA lub YAML — liczba w kW albo encja.
+  savePeakField(input) {
+    const k = input.dataset.peakField;
+    if (!Object.hasOwn(PEAK_FIELDS,k)) return;
+    const field = PEAK_FIELDS[k], raw = input.value.trim(), value = peakNumber(raw.replace(',','.')) / (field.scale || 1);
+    if (raw && !field.valid(value)) {
+      input.setAttribute('aria-invalid','true');
+      this.toast(T('Nieprawidłowa wartość. Zachowano poprzednie ustawienie.'));
+      return;
+    }
+    input.removeAttribute('aria-invalid');
+    this.setPrefs(p=>{ if (raw) p.energy[`peak_${k}`] = value; else delete p.energy[`peak_${k}`]; });
+  }
+  peakSettingsHTML() {
+    const E = this.prefs().energy, yaml = (this.config?.energy_page || this.config?.energy)?.peak;
+    const rows = Object.entries(PEAK_KEYS).map(([k,label])=>`<div class="ui-pref"><p>${escapeHTML(T(label))}</p>${this.pickButton('peak','peak-pick',k)}</div>`).join('');
+    const fields = Object.entries(PEAK_FIELDS).map(([k,field])=>{
+      const display = n => field.valid(n) ? (n * (field.scale || 1)).toLocaleString(loc(),{useGrouping:false,maximumSignificantDigits:15}) : '';
+      const value = yaml?.[k];
+      const hint = value != null ? `YAML: ${display(peakNumber(value)) || peakRef(value) || '—'}` : display(field.default);
+      const label = escapeHTML(T(field.label));
+      return `<div class="ui-pref"><p>${label}</p><input class="ed-input peak-limit" data-peak-field="${k}" type="text" inputmode="${k === 'interval' ? 'numeric' : 'decimal'}" value="${display(E[`peak_${k}`])}" placeholder="${escapeHTML(hint)}" aria-label="${label}"${k === 'limit' && E.peak_limit_entity ? ' disabled' : ''}></div>`;
+    }).join('');
+    return `<p class="note-line">${T('Wybierz średnią moc lub prognozę z HA (W, kW, MW). Dla przesuniętych okresów wybierz czujnik końca okresu.')}</p>
+      <div class="cost-sensors">${rows}${fields}</div>`;
+  }
   renderSettings(rooms,rows) {
     const user = this._hass?.user;
     const admin = Boolean(user?.is_admin);
@@ -11387,7 +14024,7 @@ class AuraDomu extends HTMLElement {
     const mode = (key,label,glyph) => `<button class="preset" data-act="theme-mode" data-mode="${key}" aria-pressed="${this.themeMode === key}">${icon(glyph)}${T(label)}</button>`;
     const row = (k,v) => `<div><span>${escapeHTML(T(k))}</span><b>${escapeHTML(v)}</b></div>`;
     const tile = (glyph,title,body) => `<article class="tile"><span class="label">${icon(glyph)}${escapeHTML(T(title))}</span><div class="card-body">${body}</div></article>`;
-    const navNow = this.navStyle();
+    const navNow = this.navStyle(), navStyle = this.navIcons() ? 'icons' : 'standard';
     const navBtn = (key,label,glyph) => `<button class="preset" data-act="nav-mode" data-mode="${key}" aria-pressed="${navNow === key}">${icon(glyph)}${T(label)}</button>`;
     const animNow = this.animMode();
     this.renderPageScene('settings','Wygląd Aury',T('Ten ekran'),'',[
@@ -11406,23 +14043,26 @@ class AuraDomu extends HTMLElement {
       <p class="note-line">${T('Automatyczny motyw: jasny od wschodu słońca, ciemny po zachodzie.')}</p>
       <p class="note-line set-label">${T('Język')}</p>${this.pickButton('lang','lang-pick')}
       <p class="note-line set-label">${T('Zegar')}</p><div class="modes">${[['auto','Jak w Home Assistant'],['24','24 h'],['12','12 h (AM/PM)']].map(([k,l])=>`<button class="preset" data-act="clock-mode" data-mode="${k}" aria-pressed="${this.clockMode() === k}">${icon('clock')}${escapeHTML(T(l))}</button>`).join('')}</div>
-      <p class="note-line set-label">${T('Menu')}</p><div class="modes">${navBtn('top','Górne','arrow')}${navBtn('row','Pod nagłówkiem','arrow')}${navBtn('side','Boczne','rooms')}${navBtn('bottom','Dolne','more')}</div>
-      <p class="note-line set-label">${T('Animacje')}</p><div class="modes">${anim('on','Zawsze','spark')}${anim('idle',this.idleDelay() < 6e4 ? T('Stop po {n} s bez dotyku',{n:Math.round(this.idleDelay() / 1000)}) : T('Stop po {n} min bez dotyku',{n:number.format(this.idleDelay() / 6e4)}),'clock')}${anim('off','Wyłączone','power')}</div>
       <p class="note-line set-label">${T('Pełny ekran (bez paska i menu Home Assistanta)')}</p><div class="modes">${['on','off'].map(k=>`<button class="preset" data-act="kiosk-mode" data-mode="${k}" aria-pressed="${this.kioskOn() === (k === 'on')}">${icon(k === 'on' ? 'spark' : 'power')}${T(k === 'on' ? 'Włączone' : 'Wyłączone')}</button>`).join('')}</div>
       <p class="note-line">${T('Menu Home Assistanta wraca przyciskiem „Pokaż menu HA” w kafelku Pulpit.')}</p>
-      <p class="note-line set-label">${T('Wygaszacz ekranu')}</p><div class="modes">${saverBtns}</div>
-      <div class="modes">${[['clock','Kula i orbita','spark'],['station','Stacja i pogoda','weather'],['horizon','Horyzont','home'],['oled','Minimalny','clock'],['black','Czarny ekran','moon']].map(([k,l,g])=>`<button class="preset" data-act="saver-style" data-mode="${k}" aria-pressed="${this.saverStyle() === k}">${icon(g)}${T(l)}</button>`).join('')}</div>
-      <p class="note-line">${T('Po tym czasie bez dotyku pokazuje się zegar albo czarny ekran. Stuknij, aby wrócić. Dzwonek i alarm też go zamykają.')}</p>
-      <div class="device-actions"><button class="mini" data-act="saver-test">${icon('moon')}${T('Pokaż teraz')}</button></div>
+      ${zoomable ? `<p class="note-line set-label">${T('Wielkość wszystkiego na ekranie')}</p><div class="modes">${SCALES.map(n=>`<button class="preset" data-act="screen-scale" data-mode="${n}" aria-pressed="${scaleNow === n}">${n}%</button>`).join('')}</div>` : ''}
+      <div class="device-actions"><button class="mini${this.lockArm === 'screen-reset' ? ' arm' : ''}" data-act="screen-reset">${icon('arrow')}${T(this.lockArm === 'screen-reset' ? 'Stuknij ponownie' : 'Przywróć domyślne')}</button></div>
+      <p class="note-line">${T('Gdy ekran wygląda źle, a Ustawień nie widać: dopisz #reset na końcu adresu pulpitu.')}</p>`);
+    // dawny jeden kafelek „Ten ekran” podzielony na trzy (te same ustawienia, ten sam zapis na urządzeniu)
+    const menuTile = tile('rooms','Menu i ekran Domu',`<p class="note-line set-label">${T('Menu')}</p><div class="modes">${navBtn('top','Górne','arrow')}${navBtn('row','Pod nagłówkiem','arrow')}${navBtn('side','Boczne','rooms')}${navBtn('bottom','Dolne','more')}</div>
+      <p class="note-line set-label">${T('Wygląd menu')}</p><div class="modes">${[['standard','Standardowy','rooms'],['icons','Tylko ikony','spark']].map(([k,l,g])=>`<button class="preset" data-act="nav-style" data-mode="${k}" aria-pressed="${navStyle === k}">${icon(g)}${T(l)}</button>`).join('')}</div>
       <p class="note-line set-label">${T('Szybkie menu w pokojach')}</p><div class="modes">${['on','off'].map(k=>`<button class="preset" data-act="room-menu" data-mode="${k}" aria-pressed="${this.roomMenu() === (k === 'on')}">${icon(k === 'on' ? 'spark' : 'power')}${T(k === 'on' ? 'Włączone' : 'Wyłączone')}</button>`).join('')}</div>
       <p class="note-line">${T('Dodaje ikony na kafelkach pokoi. Stuknij ikonę albo przytrzymaj żarówkę, aby otworzyć menu.')}</p>
       <p class="note-line set-label">${T('Górna część Domu (zegar i kula)')}</p><div class="modes">${head('auto','Dopasuj do ekranu','spark')}${head('full','Duża','sun')}${head('compact','Mała','more')}${head('hidden','Ukryta','power')}</div>
       <p class="note-line">${T('Po ukryciu pokazuje się tylko przy zdarzeniu lub alarmie.')}</p>
       <p class="note-line set-label">${T('Kolumny na Domu')}</p><div class="modes">${HOME_COLS.map(k=>`<button class="preset" data-act="home-cols" data-mode="${k}" aria-pressed="${colsNow === k}">${k === 'auto' ? `${icon('spark')}${T('Automatycznie')}` : k}</button>`).join('')}</div>
-      <p class="note-line">${T('Dotyczy kart „Teraz” i pokoi na szerokim ekranie. Na telefonie zawsze zostają 2 kolumny.')}</p>
-      ${zoomable ? `<p class="note-line set-label">${T('Wielkość wszystkiego na ekranie')}</p><div class="modes">${SCALES.map(n=>`<button class="preset" data-act="screen-scale" data-mode="${n}" aria-pressed="${scaleNow === n}">${n}%</button>`).join('')}</div>` : ''}
-      <div class="device-actions"><button class="mini${this.lockArm === 'screen-reset' ? ' arm' : ''}" data-act="screen-reset">${icon('arrow')}${T(this.lockArm === 'screen-reset' ? 'Stuknij ponownie' : 'Przywróć domyślne')}</button></div>
-      <p class="note-line">${T('Gdy ekran wygląda źle, a Ustawień nie widać: dopisz #reset na końcu adresu pulpitu.')}</p>`);
+      <p class="note-line">${T('Dotyczy kart „Teraz” i pokoi na szerokim ekranie. Na telefonie zawsze zostają 2 kolumny.')}</p>`);
+    const saverTile = tile('moon','Wygaszacz i animacje',`<p class="note-line set-label">${T('Animacje')}</p><div class="modes">${anim('on','Zawsze','spark')}${anim('idle',this.idleDelay() < 6e4 ? T('Stop po {n} s bez dotyku',{n:Math.round(this.idleDelay() / 1000)}) : T('Stop po {n} min bez dotyku',{n:number.format(this.idleDelay() / 6e4)}),'clock')}${anim('off','Wyłączone','power')}</div>
+      <p class="note-line set-label">${T('Wygaszacz ekranu')}</p><div class="modes">${saverBtns}</div>
+      <div class="modes">${[['clock','Kula i orbita','spark'],['station','Stacja i pogoda','weather'],['horizon','Horyzont','home'],['oled','Minimalny','clock'],['black','Czarny ekran','moon']].map(([k,l,g])=>`<button class="preset" data-act="saver-style" data-mode="${k}" aria-pressed="${this.saverStyle() === k}">${icon(g)}${T(l)}</button>`).join('')}</div>
+      <p class="note-line">${T('Po tym czasie bez dotyku pokazuje się zegar albo czarny ekran. Stuknij, aby wrócić. Dzwonek i alarm też go zamykają.')}</p>
+      ${this.saverStyle() === 'black' ? '' : [['calendar','Kalendarz',this.calIds().length],['bins','Kosze',this.tabVisible('bins')]].filter(([, ,source])=>source).map(([key,label])=>`<p class="note-line set-label">${T(label)}</p><div class="modes" role="group" aria-label="${escapeHTML(T(label))}">${['on','off'].map(mode=>`<button class="preset" data-act="saver-info" data-key="${key}" data-mode="${mode}" aria-pressed="${this.saverInfoOn(key) === (mode === 'on')}">${T(mode === 'on' ? 'Włączone' : 'Wyłączone')}</button>`).join('')}</div>`).join('')}
+      <div class="device-actions"><button class="mini" data-act="saver-test">${icon('moon')}${T('Pokaż teraz')}</button></div>`);
     const dash = tile('rooms','Pulpit',`<div class="device-rows">${row('Pokoje',String(rooms.length))}${row('Światła',String(lights))}${row('Urządzenia',String(devices))}</div>
       <p class="note-line">${T(admin ? 'Pokoje i urządzenia zmieniasz w konfiguracji karty (lista „rooms”).' : 'Pulpit może zmieniać tylko administrator.')}</p>
       <div class="device-actions">${admin ? `<button class="mini" data-act="ha-nav" data-to="${escapeHTML(here)}?disable_km&edit=1">${icon('arrow')}${T('Edytuj pulpit')}</button>` : ''}<button class="mini" data-act="ha-nav" data-to="${escapeHTML(here)}?disable_km">${icon('arrow')}${T('Pokaż menu HA')}</button></div>`);
@@ -11436,7 +14076,7 @@ class AuraDomu extends HTMLElement {
     const toggles = order.map((key,i)=>[key,tabNames[key],i]).map(([key,name,i])=>{
       const own = OWN_TABS.includes(key), shown = this.tabLabel(key), renamed = !own && shown !== T(name);
       const avail = this.tabAvailable(key), on = avail && !hidden.includes(key);
-      return `<div class="f1-row${on ? '' : ' done'}">${own ? ownIcon(ownTabs[key].icon) : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="${glyphs[{rooms:'rooms',climate:'thermo',heating:'fire',covers:'blinds',media:'film',weather:'weather',calendar:'calendar',energy:'bolt',security:'shield',persons:'person',bins:'bin',f1:'flag',football:'ball'}[key]]}"/></svg>`}<div><b>${escapeHTML(shown)}</b><small>${escapeHTML([(renamed || own) && T(name),T(avail ? (on ? key === 'bins' && this.binsInCalendar() ? 'w zakładce Kalendarz' : 'widoczna w menu' : 'ukryta') : 'brak danych w Home Assistant')].filter(Boolean).join(' · '))}</small></div><button class="round" data-act="${own ? 'own-tab-edit' : 'tab-rename'}" data-val="${key}" aria-haspopup="dialog" aria-label="${escapeHTML(T(own ? 'Edytuj: {n}' : 'Zmień nazwę: {n}',{n:shown}))}" title="${escapeHTML(T(own ? 'Nazwa, ikona, usuń' : 'Zmień nazwę'))}">${icon('tune')}</button>
+      return `<div class="f1-row${on ? '' : ' done'}">${own ? ownIcon(ownTabs[key].icon) : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="${glyphs[{rooms:'rooms',climate:'thermo',heating:'fire',covers:'blinds',media:'film',weather:'weather',calendar:'calendar',energy:'bolt',security:'shield',persons:'person',bins:'bin',f1:'flag',football:'ball',plan3d:'rooms'}[key]]}"/></svg>`}<div><b>${escapeHTML(shown)}</b><small>${escapeHTML([(renamed || own) && T(name),T(avail ? (on ? key === 'bins' && this.binsInCalendar() ? 'w zakładce Kalendarz' : 'widoczna w menu' : 'ukryta') : 'brak danych w Home Assistant')].filter(Boolean).join(' · '))}</small></div><button class="round" data-act="${own ? 'own-tab-edit' : 'tab-rename'}" data-val="${key}" aria-haspopup="dialog" aria-label="${escapeHTML(T(own ? 'Edytuj: {n}' : 'Zmień nazwę: {n}',{n:shown}))}" title="${escapeHTML(T(own ? 'Nazwa, ikona, usuń' : 'Zmień nazwę'))}">${icon('tune')}</button>
         <button class="round" data-act="tab-up" data-val="${key}" aria-label="${escapeHTML(T('Przesuń wyżej: {n}',{n:T(name)}))}" ${i === 0 ? 'disabled' : ''}>▲</button><button class="round" data-act="tab-down" data-val="${key}" aria-label="${escapeHTML(T('Przesuń niżej: {n}',{n:T(name)}))}" ${i === order.length - 1 ? 'disabled' : ''}>▼</button>
         <button class="toggle" data-act="tab-toggle" data-tab="${key}" aria-pressed="${on}" aria-label="${T(on ? 'Ukryj zakładkę {n}' : 'Pokaż zakładkę {n}',{n:escapeHTML(T(name))})}" ${!avail ? 'disabled' : ''}>${icon('power')}</button></div>`;
     }).join('');
@@ -11445,8 +14085,8 @@ class AuraDomu extends HTMLElement {
     const homeList = this.homeCards(), noCovers = !this.coverSummary(), noBins = !this.tabAvailable('bins');
     const homeRows = homeList.map(({key,on},i)=>{
       const [glyph] = HOME_CARDS[key], label = this.cardLabel(key), name = escapeHTML(label);
-      const empty = (key === 'lights' && !this.getModel().rows.some(row=>this.isLight(row))) || (key === 'covers' && noCovers) || (key === 'bins' && noBins) || (key === 'shopping' && !this.todoLists().length) || (key === 'calendar' && !this.calIds().length);
-      const note = empty ? T('Brak danych, karta się nie pokaże') : ['bins','calendar'].includes(key) && this.hiddenTabs().includes(key) ? T('Pokaż zakładkę {n}',{n:this.tabLabel(key)}) : '';
+      const empty = (key === 'lights' && !this.getModel().rows.some(row=>this.isLight(row))) || (key === 'covers' && noCovers) || (key === 'bins' && noBins) || (key === 'shopping' && !this.todoLists().length) || (['calendar','calendar_month'].includes(key) && !this.calIds().length);
+      const note = empty ? T('Brak danych, karta się nie pokaże') : ['bins','calendar','calendar_month'].includes(key) && this.hiddenTabs().includes(key === 'calendar_month' ? 'calendar' : key) ? T('Pokaż zakładkę {n}',{n:this.tabLabel(key === 'calendar_month' ? 'calendar' : key)}) : '';
       const btn = (act,text,sign,off) => `<button class="round" data-act="${act}" data-val="${key}" aria-label="${escapeHTML(T(text,{n:label}))}" ${off ? 'disabled' : ''}>${sign}</button>`;
       return `<div class="f1-row${on ? '' : ' done'}">${icon(glyph)}<div><b>${name}</b>${note ? `<small>${escapeHTML(note)}</small>` : ''}</div>
         ${btn('card-up','Przesuń wyżej: {n}','▲',i === 0)}${btn('card-down','Przesuń niżej: {n}','▼',i === homeList.length - 1)}
@@ -11469,22 +14109,29 @@ class AuraDomu extends HTMLElement {
       ${line('Szybkie akcje',T('Przyciski pod kulą na Domu: sceny, skrypty, światła, przełączniki. Nazwę zmienisz w oknie urządzenia.'),`<div class="card-list">${ordered('quick',entLabel)}</div>${pickBtn('quick',strList(U.quick).length ? T('Edytuj') : `+ ${T('Dodaj')}`)}`)}
       ${line('Pokoje na Domu',strList(U.home_rooms).length ? '' : T('Teraz: wszystkie pokoje. Zakładka Pokoje zawsze pokazuje wszystkie.'),`<div class="card-list">${ordered('home_rooms',roomLabel)}</div>${pickBtn('home_rooms',strList(U.home_rooms).length ? T('Edytuj') : T('Wybierz pokoje'))}`)}
       ${line('Listy zakupów',names(strList(U.todo_lists),entLabel,'Wszystkie listy z Home Assistant'),pickBtn('todo_lists',T('Wybierz listy')))}
+      ${line('Powitanie',T('Np. czujnik szablonu z HA, który wita domowników po imieniu. Przydaje się na tablecie z kontem technicznym.'),pickBtn('greeting_entity',single('greeting_entity')))}
+      ${line('Duża liczba na kafelku Energia',T('Np. pobór z sieci zamiast poboru domu. Wykres pod liczbą pokazuje ten sam czujnik.'),pickBtn('energy_tile',single('energy_tile')))}</div></article>`;
+    // dawny kafelek „Dom i domownicy” podzielony według tematu (te same ustawienia i zapis)
+    const peopleTile = `<article class="tile wide-tile"><span class="label">${icon('person')}${T('Osoby')}</span><div class="card-body">
       ${line('Domownicy',names(strList(U.people),entLabel,'Wszystkie osoby z Home Assistant'),pickBtn('people',T('Wybierz osoby')))}
       ${line('Zwierzęta',T('Lokalizator GPS albo klapka dla kota, pokazane na zakładce Osoby jak domownik. Bez wyboru: lokalizatory zwierząt znalezione w HA.'),`${pickBtn('pets',strList(U.pets).length ? names(strList(U.pets),entLabel,'') : T('Wybierz zwierzęta'))}<div class="modes">${[[false,'Widoczne'],[true,'Ukryte']].map(([v,l])=>`<button class="preset" data-act="ui-flag" data-key="pets_hidden" data-val="${v}" aria-pressed="${(U.pets_hidden === true) === v}">${escapeHTML(T(l))}</button>`).join('')}</div>`)}
-      ${line('Adres na zakładce Osoby',T('Ulica i miasto z aplikacji HA na telefonie. Domyślnie ukryte, bo pulpit mogą widzieć goście.'),`<div class="modes">${[[true,'Widoczny'],[false,'Ukryty']].map(([v,l])=>`<button class="preset" data-act="ui-flag" data-key="persons_address" data-val="${v}" aria-pressed="${this.personAddressOn({}) === v}">${escapeHTML(T(l))}</button>`).join('')}</div>`)}
-      ${this.pollenCfg() === false ? '' : line('Pyłki z internetu',T('Dla zakładki Pogoda, gdy w Home Assistant nie ma integracji z pyłkami (np. DWD). Aura wysyła wtedy przybliżoną lokalizację domu z Home Assistant do Open-Meteo. Tylko Europa, w sezonie pylenia.'),`<div class="modes">${[[true,'Włączone'],[false,'Wyłączone']].map(([v,l])=>`<button class="preset" data-act="ui-flag" data-key="pollen_web" data-val="${v}" aria-pressed="${this.pollenWebOn() === v}">${icon(v ? 'tree' : 'power')}${T(l)}</button>`).join('')}</div>`)}
+      ${line('Adres na zakładce Osoby',T('Ulica i miasto z aplikacji HA na telefonie. Domyślnie ukryte, bo pulpit mogą widzieć goście.'),`<div class="modes">${[[true,'Widoczny'],[false,'Ukryty']].map(([v,l])=>`<button class="preset" data-act="ui-flag" data-key="persons_address" data-val="${v}" aria-pressed="${this.personAddressOn({}) === v}">${escapeHTML(T(l))}</button>`).join('')}</div>`)}</div></article>`;
+    const calsTile = `<article class="tile wide-tile"><span class="label">${icon('calendar')}${T('Kalendarze')}</span><div class="card-body">
       ${line('Kalendarze',names(strList(U.calendars),entLabel,'Wszystkie kalendarze'),pickBtn('calendars',T('Wybierz kalendarze')))}
-      ${line('Ukryj wydarzenia ze słowami',T('Np. urodziny, spotkanie. Oddziel przecinkami. Wydarzenie z którymkolwiek słowem w nazwie nie pokaże się w Aurze.'),`<div class="ui-words"><input class="ed-input cal-hide" value="${escapeHTML(U.cal_hide || '')}" maxlength="200" aria-label="${escapeHTML(T('Ukryj wydarzenia ze słowami'))}"><button class="mini" data-act="cal-hide-save">${T('Zapisz')}</button></div>`)}
+      ${this.config?.calendar !== false && this.binSource()?.calendars.length ? line('Odbiory odpadów wśród wydarzeń','',`<div class="modes">${[[true,'Włączone'],[false,'Wyłączone']].map(([v,l])=>`<button class="preset" data-act="ui-flag" data-key="bins_in_events" data-val="${v}" aria-pressed="${(U.bins_in_events === true) === v}">${T(l)}</button>`).join('')}</div>`) : ''}
+      ${line('Ukryj wydarzenia ze słowami',T('Np. urodziny, spotkanie. Oddziel przecinkami. Wydarzenie z którymkolwiek słowem w nazwie nie pokaże się w Aurze.'),`<div class="ui-words"><input class="ed-input cal-hide" value="${escapeHTML(U.cal_hide || '')}" maxlength="200" aria-label="${escapeHTML(T('Ukryj wydarzenia ze słowami'))}"><button class="mini" data-act="cal-hide-save">${T('Zapisz')}</button></div>`)}</div></article>`;
+    const binsTile = `<article class="tile wide-tile"><span class="label">${icon('bin')}${T('Kosze')}</span><div class="card-body">
       ${this.tabVisible('bins') && this.tabVisible('calendar') ? line('Gdzie pokazać kosze',T('Bez osobnej zakładki menu jest krótsze. Karta na Domu zostaje.'),`<div class="modes">${[[false,'W zakładce Kalendarz'],[true,'Osobna zakładka']].map(([v,l])=>`<button class="preset" data-act="ui-flag" data-key="bins_tab" data-val="${v}" aria-pressed="${!this.binsInCalendar() === v}">${escapeHTML(T(l))}</button>`).join('')}</div>`) : ''}
       ${line('Kalendarze koszy',`${strList(U.bins_calendar).length ? T('Wybrane: {n}',{n:names(strList(U.bins_calendar),entLabel,'')}) : T('Automatycznie')}. ${T('Zwykle wystarczy jeden. Kilka wybierz tylko, gdy gmina ma osobny kalendarz dla każdego kosza.')}`,pickBtn('bins_calendar',T('Wybierz kalendarze')))}
       ${line('Dzisiejszy odbiór',T('Po tej godzinie Aura pokazuje następny odbiór zamiast dzisiejszego.'),`<div class="modes">${['all','09:00','12:00','15:00'].map(v=>{ const cur = this.binTodayUntil(), on = v === 'all' ? cur == null : cur === Number(v.slice(0,2)) * 60; return `<button class="preset" data-act="bin-today" data-val="${v}" aria-pressed="${on}">${escapeHTML(v === 'all' ? T('Cały dzień') : T('do {t}',{t:v}))}</button>`; }).join('')}</div>`)}
-      ${this.binKindsPref(line)}
+      ${this.binKindsPref(line)}</div></article>`;
+    const weatherTile = `<article class="tile wide-tile"><span class="label">${icon('weather')}${T('Pogoda')}</span><div class="card-body">
+      ${this.getModel().rows.some(r=>r.domain === 'weather') ? line('Źródło pogody',T('Prognoza dla zakładki Pogoda, Domu i Ogrzewania, np. inna stacja albo inny dostawca. Automatycznie: pierwsza dostępna pogoda z HA.'),pickBtn('weather_entity',single('weather_entity'))) : ''}
       ${line('Temperatura na zewnątrz','',pickBtn('outdoor_temp',single('outdoor_temp')))}
-      ${line('Powitanie',T('Np. czujnik szablonu z HA, który wita domowników po imieniu. Przydaje się na tablecie z kontem technicznym.'),pickBtn('greeting_entity',single('greeting_entity')))}
-      ${line('Duża liczba na kafelku Energia',T('Np. pobór z sieci zamiast poboru domu. Wykres pod liczbą pokazuje ten sam czujnik.'),pickBtn('energy_tile',single('energy_tile')))}</div></article>`;
+      ${this.pollenCfg() === false ? '' : line('Pyłki z internetu',T('Dla zakładki Pogoda, gdy w Home Assistant nie ma integracji z pyłkami (np. DWD). Aura wysyła wtedy przybliżoną lokalizację domu z Home Assistant do Open-Meteo. Tylko Europa, w sezonie pylenia.'),`<div class="modes">${[[true,'Włączone'],[false,'Wyłączone']].map(([v,l])=>`<button class="preset" data-act="ui-flag" data-key="pollen_web" data-val="${v}" aria-pressed="${this.pollenWebOn() === v}">${icon(v ? 'tree' : 'power')}${T(l)}</button>`).join('')}</div>`)}</div></article>`;
     // komunikaty na Domu: źródła do wyłączenia i własne czujniki (np. poczta w skrzynce)
     const noticeSrc = [['ha','bell','Komunikaty Home Assistanta',T('Np. nowe urządzenie albo nieudane logowanie. × usuwa komunikat także w HA.')],
-      ['open','door','Długo otwarte okna i drzwi',T('Po {n} min otwarcia',{n:this.noticeMinutes()})],['battery','battery','Słabe baterie',T('Poniżej {n}% · wszystkie urządzenia z baterią',{n:this.batteryLow()})],['silent','sensor','Milczące czujniki',T('Czujnik na baterii nie zgłosił się ponad {n} godz.',{n:this.silentHours()})],['done','wash','Koniec programu AGD',T('Pralka, suszarka, zmywarka, ekspres, piekarnik')],
+      ['open','door','Długo otwarte okna i drzwi',T('Po {n} min otwarcia',{n:this.noticeMinutes()})],['battery','battery','Słabe baterie',T('Poniżej {n}% · wszystkie urządzenia z baterią',{n:this.batteryLow()})],['silent','sensor','Milczące czujniki',T('Czujnik na baterii nie zgłosił się ponad {n} godz.',{n:this.silentHours()})],['done','wash','Koniec programu AGD',T('Pralka, suszarka, zmywarka, ekspres, piekarnik')],['stopped','plug','Urządzenie przestało pracować',T('Np. pompa albo zamrażarka pobiera prawie 0 W dłużej niż wybrany czas')],
       ...(this._hass?.user?.is_admin ? [['updates','settings','Aktualizacje',T('Tylko dla administratorów. Stuknięcie otwiera Ustawienia → Aktualizacje.')]] : [])];
     // własne komunikaty: każdy z przyciskiem ważności (Info → Ostrzeżenie → Ważne); bez wyboru pokazuje stopień automatyczny
     const SEV = {info:['Informacja','spark'],warn:['Ostrzeżenie','bell'],alert:['Ważne','bell']};
@@ -11494,32 +14141,41 @@ class AuraDomu extends HTMLElement {
       const lv = ['info','warn','alert'].includes(pick) ? pick : auto, [lab,g] = SEV[lv];
       return `<div class="f1-row notice-sev" data-sev="${lv}">${icon(g)}<div><b>${escapeHTML(entLabel(id))}</b><small>${escapeHTML(T(pick ? 'Wybrane' : 'Automatycznie'))}</small></div><button class="mini" data-act="notice-sev" data-val="${escapeHTML(id)}" aria-label="${escapeHTML(T('Ważność: {n}',{n:entLabel(id)}))}">${escapeHTML(T(lab))}</button></div>`;
     }).join('');
+    const minLabel = n => n < 60 ? T('{n} min',{n}) : T('{n} godz.',{n:n / 60});
+    const stopRows = this.stoppedDevices().map(d=>{
+      const r = this.row(d.id), name = entLabel(d.id);
+      return `<div class="f1-row">${icon('plug')}<div><b>${escapeHTML(name)}</b><small>${escapeHTML(r && available(r) ? fmtW(this.watts(d.id)) : T('Brak odczytu'))}</small></div><button class="mini" data-act="stop-min" data-val="${escapeHTML(d.id)}" data-min="${d.min}" aria-label="${escapeHTML(T('Czas postoju: {n}',{n:name}))}">${escapeHTML(minLabel(d.min))}</button></div>`;
+    }).join('');
     const noticeTile = `<article class="tile wide-tile"><span class="label">${icon('bell')}${T('Komunikaty na Domu')}</span><div class="card-body"><p class="note-line">${T('Pasek nad „Teraz” pokazuje tylko to, co wymaga uwagi, i znika, gdy nic nie ma. Zapis: Twoje konto HA.')}</p>
       <div class="card-list">${noticeSrc.map(([k,g,l,n])=>{ const on = this.noticeOn(k); return `<div class="f1-row${on ? '' : ' done'}">${icon(g)}<div><b>${escapeHTML(T(l))}</b><small>${escapeHTML(n)}</small></div><button class="toggle" data-act="notice-src" data-val="${k}" aria-pressed="${on}" aria-label="${escapeHTML(T(on ? 'Ukryj: {n}' : 'Pokaż: {n}',{n:T(l)}))}">${icon('power')}</button></div>`; }).join('')}</div>
       ${line('Próg słabej baterii',T('Dla chipa i komunikatu na Domu (bez YAML).'),`<div class="modes">${[10,15,20,25].map(n=>`<button class="mini" data-act="bat-low" data-val="${n}" aria-pressed="${this.batteryLow() === n}">${n}%</button>`).join('')}</div>`)}
       ${line('Czas ciszy czujnika',T('Po tylu godzinach bez kontaktu pojawia się komunikat na Domu.'),`<div class="modes">${[12,24,48].map(n=>`<button class="mini" data-act="silent-hrs" data-val="${n}" aria-pressed="${this.silentHours() === n}">${escapeHTML(T('{n} godz.',{n}))}</button>`).join('')}</div>`)}
       ${line('Czas komunikatu AGD',T('Po jakim czasie znika powiadomienie o końcu programu. Otwarcie drzwiczek zamyka je od razu.'),`<div class="modes">${[[15,T('{n} min',{n:15})],[30,T('{n} min',{n:30})],[60,T('{n} godz.',{n:1})],[0,T('Do zamknięcia')]].map(([n,lbl])=>`<button class="mini" data-act="done-min" data-val="${n}" aria-pressed="${this.doneMinutes() === n}">${escapeHTML(lbl)}</button>`).join('')}</div>`)}
+      ${line('Urządzenia, które mają stale pracować',T('Czujnik mocy z gniazdka albo licznika. Komunikat „Ważne” pojawia się, gdy moc spadnie do około 0 W na dłużej niż czas obok nazwy. Stuknij czas, żeby go zmienić.'),`${stopRows ? `<div class="card-list">${stopRows}</div>` : `<p class="note-line">${escapeHTML(T('Brak'))}</p>`}${pickBtn('stop_devices',strList(U.stop_devices).length ? T('Edytuj') : `+ ${T('Dodaj')}`)}`)}
       ${line('Własne komunikaty',T('Czujnik albo pomocnik z HA, np. „Poczta w skrzynce”, albo czujnik szablonu z listą komunikatów. Komunikat pojawia się, gdy jest włączony albo ma treść.'),`${ownSev ? `<div class="card-list">${ownSev}</div>` : `<p class="note-line">${escapeHTML(T('Brak'))}</p>`}${pickBtn('notice_entities',strList(U.notice_entities).length ? T('Edytuj') : `+ ${T('Dodaj')}`)}`)}</div></article>`;
     // czujniki energii: własne z Ustawień, a bez nich te z panelu Energia HA (do odwrócenia kierunku)
     const E = this.prefs().energy, src = this.energySources() || {grid:[],solar:[],battery:[],home:null};
     const flipped = new Set([...strList(this.config?.energy_page?.invert),...strList(E.invert)]);
     const detected = new Set(Object.values(this.detectedEnergySensors()).filter(Boolean));
     const fromHA = {grid_power:src.grid.map(g=>g.power?.rate),solar_power:src.solar.map(x=>x.power?.rate),battery_power:src.battery.map(b=>b.power?.rate),battery_soc:src.battery.map(b=>b.soc),home_power:[src.home?.power?.rate],usage_energy:this.usageEnergy({auto:true})?.ids || [],
-      grid_import_power:src.grid.map(g=>g.power?.from),grid_export_power:src.grid.map(g=>g.power?.to),battery_discharge_power:src.battery.map(b=>b.power?.from),battery_charge_power:src.battery.map(b=>b.power?.to)};
+      grid_import_power:src.grid.map(g=>g.power?.from),grid_export_power:src.grid.map(g=>g.power?.to),battery_discharge_power:src.battery.map(b=>b.power?.from),battery_charge_power:src.battery.map(b=>b.power?.to),flow_devices:[]};
     // osobne czujniki (pobór/oddawanie, ładowanie/rozładowanie) tylko, gdy są w użyciu albo po stuknięciu przycisku
     const splitUsed = SPLIT_POWER_KEYS.some(k=>strList(E[k]).length || fromHA[k].some(Boolean)), splitOpen = splitUsed || Boolean(this.energySplit);
     const energyRows = ENERGY_ORDER.map(key=>[key,ENERGY_KEYS[key]]).filter(([,def])=>!def.split || splitOpen).map(([key,def])=>{
       const own = strList(E[key]), list = own.length ? own : fromHA[key].filter(Boolean);
       const items = list.map(id=>{
-        const r = this.row(id), name = escapeHTML(r ? this.labelFor(r) : id), val = !available(r) ? T('Brak odczytu') : def.soc ? `${format(r.state)}%` : def.kwh ? this.meterText(r) : fmtW(this.powerOf({rate:id,inv:!def.split && flipped.has(id)}));
-        return `<span class="energy-pick"><span>${name}<small>${escapeHTML(val)}${own.length || detected.has(id) ? '' : ` · ${escapeHTML(T(def.kwh ? 'automatycznie' : 'z panelu Energia HA'))}`}</small></span>${def.soc || def.kwh || def.split ? '' : `<button class="round" data-act="energy-flip" data-id="${escapeHTML(id)}" aria-pressed="${flipped.has(id)}" aria-label="${escapeHTML(T('Odwróć kierunek: {n}',{n:r ? this.labelFor(r) : id}))}">⇅</button>`}${own.length ? `<button class="round" data-act="energy-del" data-key="${key}" data-id="${escapeHTML(id)}" aria-label="${escapeHTML(T('Usuń: {n}',{n:r ? this.labelFor(r) : id}))}">×</button>` : ''}</span>`;
+        const r = this.row(id), name = escapeHTML(r ? this.labelFor(r) : id), val = !available(r) ? T('Brak odczytu') : def.soc ? `${format(r.state)}%` : def.kwh ? this.meterText(r) : def.noflip ? fmtW(this.watts(id)) : fmtW(this.powerOf({rate:id,inv:!def.split && flipped.has(id)}));
+        return `<span class="energy-pick"><span>${name}<small>${escapeHTML(val)}${own.length || detected.has(id) ? '' : ` · ${escapeHTML(T(def.kwh ? 'automatycznie' : 'z panelu Energia HA'))}`}</small></span>${def.soc || def.kwh || def.split || def.noflip ? '' : `<button class="round" data-act="energy-flip" data-id="${escapeHTML(id)}" aria-pressed="${flipped.has(id)}" aria-label="${escapeHTML(T('Odwróć kierunek: {n}',{n:r ? this.labelFor(r) : id}))}">⇅</button>`}${own.length ? `<button class="round" data-act="energy-del" data-key="${key}" data-id="${escapeHTML(id)}" aria-label="${escapeHTML(T('Usuń: {n}',{n:r ? this.labelFor(r) : id}))}">×</button>` : ''}</span>`;
       }).join('');
       const sum = def.kwh ? this.usageEnergy() : null;
-      const note = def.kwh ? `<small>${escapeHTML(sum ? `${T('Razem')}: ${[format(sum.kwh,'kWh'),sum.label].filter(Boolean).join(' · ')}${sum.skipped ? ` · ${T('pominięte (inny okres albo podwójne liczenie): {n}',{n:sum.skipped})}` : ''}` : own.length ? T('Brak odczytu') : T('Bez wyboru Aura szuka liczników miesięcznych (np. z taryfami) i je sumuje.'))}</small>` : '';
+      const note = def.kwh ? `<small>${escapeHTML(sum ? `${T('Razem')}: ${[format(sum.kwh,'kWh'),sum.label].filter(Boolean).join(' · ')}${sum.skipped ? ` · ${T('pominięte (inny okres albo podwójne liczenie): {n}',{n:sum.skipped})}` : ''}` : own.length ? T('Brak odczytu') : T('Bez wyboru Aura szuka liczników miesięcznych (np. z taryfami) i je sumuje.'))}</small>` : def.note ? `<small>${escapeHTML(T(def.note))}</small>` : '';
       return `<div class="energy-key">${icon(def.glyph)}<div><b>${escapeHTML(T(def.label))}</b>${items || `<small>—</small>`}${note}</div>${def.multi || own.length < def.max ? `<button class="mini" data-act="energy-add" data-key="${key}" aria-haspopup="dialog">${def.multi && own.length ? T('Edytuj') : `+ ${T('Dodaj')}`}</button>` : ''}</div>`;
     }).join('');
     const rateOptions = this.rateOptionsHTML();
-    const energyTile = `<article class="tile wide-tile"><span class="label">${icon('bolt')}${T('Czujniki energii')}</span><div class="card-body"><p class="note-line">${T('Wybierz czujniki mocy, gdy panel Energia w HA ich nie ma. Możesz dodać kilka instalacji PV i magazynów. Zapis: Twoje konto HA.')}</p>${energyRows.includes('data-act="energy-flip"') ? `<p class="note-line">${T('Magazyn: plus to rozładowanie. Sieć: plus to pobór. Gdy czujnik liczy odwrotnie, stuknij ⇅.')}</p>` : ''}<div class="card-list">${energyRows}</div>${splitUsed ? '' : `<div class="device-actions"><button class="mini" data-act="energy-split" aria-pressed="${splitOpen}">${icon('pylon')}${T('Osobne czujniki: pobór i oddawanie')}</button></div>`}${splitOpen ? `<p class="note-line">${T('Dla falowników, które podają pobór i oddawanie (albo ładowanie i rozładowanie) jako dwa dodatnie czujniki. Aura liczy różnicę sama, bez czujników pomocniczych.')}</p>` : ''}<p>${T('Cena prądu')}</p>${rateOptions}<p>${T('Wykres cen prądu')}</p><p class="note-line">${T('Ceny na dziś i jutro z Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber i podobnych integracji. Wykres pojawia się na zakładce Energia.')}</p>${this.pickButton('price','price-pick')}</div></article>`;
+    const energyTile = `<article class="tile wide-tile"><span class="label">${icon('bolt')}${T('Czujniki energii')}</span><div class="card-body"><p class="note-line">${T('Wybierz czujniki mocy, gdy panel Energia w HA ich nie ma. Możesz dodać kilka instalacji PV i magazynów. Zapis: Twoje konto HA.')}</p>${energyRows.includes('data-act="energy-flip"') ? `<p class="note-line">${T('Magazyn: plus to rozładowanie. Sieć: plus to pobór. Gdy czujnik liczy odwrotnie, stuknij ⇅.')}</p>` : ''}<div class="card-list">${energyRows}</div>${splitUsed ? '' : `<div class="device-actions"><button class="mini" data-act="energy-split" aria-pressed="${splitOpen}">${icon('pylon')}${T('Osobne czujniki: pobór i oddawanie')}</button></div>`}${splitOpen ? `<p class="note-line">${T('Dla falowników, które podają pobór i oddawanie (albo ładowanie i rozładowanie) jako dwa dodatnie czujniki. Aura liczy różnicę sama, bez czujników pomocniczych.')}</p>` : ''}</div></article>`;
+    // cena prądu i szczyt mocy: osobne kafelki zamiast końcówki „Czujników energii”
+    const priceTile = `<article class="tile wide-tile"><span class="label">${icon('bolt')}${T('Cena prądu')}</span><div class="card-body">${rateOptions}<p>${T('Wykres cen prądu')}</p><p class="note-line">${T('Ceny na dziś i jutro z Nord Pool, Octopus Energy, Energi Data Service, ENTSO-e, Amber i podobnych integracji. Wykres pojawia się na zakładce Energia.')}</p>${this.pickButton('price','price-pick')}</div></article>`;
+    const peakTile = `<article class="tile wide-tile"><span class="label">${icon('pylon')}${T('Szczyt mocy')}</span><div class="card-body">${this.peakSettingsHTML()}</div></article>`;
     const flat = (this.allRooms || []).map(c=>({id:String(c.id),name:c.name || c.id,cfg:c})).filter(r=>r.id !== '__unassigned');
     const floorKeys = [...new Set(flat.map(r=>String(r.cfg?.floor ?? '')))];
     const roomList = floorKeys.flatMap(f=>flat.filter(r=>String(r.cfg?.floor ?? '') === f));
@@ -11548,16 +14204,16 @@ class AuraDomu extends HTMLElement {
       ${this.showGen ? `<pre class="gen-yaml">${escapeHTML(yaml)}</pre>` : ''}</div></article>`;
     this.genYaml = yaml;
     const store = this.ensureStore(), own = prefsCount(store.user), home = prefsCount(store.system);
-    const exportText = JSON.stringify(store.user,null,2);
-    this.prefsExport = exportText;
     const aura = `<article class="tile wide-tile"><span class="label">${icon('settings')}${T('Ustawienia Aura domu')}</span><div class="card-body">
       <div class="device-rows">${row('Zapis',T(store.status === 'synced' ? 'Twoje konto HA · wszystkie Twoje urządzenia' : 'Tylko ta przeglądarka'))}${row('Twoje zmiany',String(own))}${home ? row('Domyślne dla domu',String(home)) : ''}</div>
       <p class="note-line">${T('Ukryte, przemianowane i ręcznie wybrane urządzenia zapisują się na Twoim koncie Home Assistanta i działają na każdym Twoim urządzeniu. Kopia przenosi je na inne konto, np. tabletu na ścianie. Karta nie zmienia niczego w Home Assistant.')}</p>
       <p class="note-line">${T('Aktualizacja Aura domu zachowuje ustawienia z tej karty i konfigurację YAML pulpitu. Nadpisuje tylko plik aura-domu.js, więc nie zmieniaj go ręcznie.')}</p>
+      <p class="note-line">${T('Zapisuj i przywracaj też ustawienia tego ekranu. Nie są synchronizowane z kontem HA.')}</p>
+      <div class="modes">${['on','off'].map(k=>`<button class="preset" data-act="prefs-screen" data-mode="${k}" aria-pressed="${(this.backupScreen !== false) === (k === 'on')}">${T(k === 'on' ? 'Włączone' : 'Wyłączone')}</button>`).join('')}</div>
       <div class="device-actions"><button class="mini" data-act="prefs-export" aria-pressed="${this.prefsPanel === 'export'}">${icon('arrow')}${T('Kopia ustawień')}</button><button class="mini" data-act="prefs-import" aria-pressed="${this.prefsPanel === 'import'}">${icon('arrow')}${T('Wczytaj kopię')}</button><button class="mini" data-act="prefs-download">${icon('arrow')}${T('Zapisz jako plik')}</button><button class="mini" data-act="prefs-file">${icon('arrow')}${T('Wczytaj z pliku')}</button><input type="file" class="prefs-file-in" accept=".json,application/json" hidden>${this.prefsUndo ? `<button class="mini" data-act="prefs-undo">${icon('arrow')}${T('Cofnij wczytanie')}</button>` : ''}</div>
       <p class="note-line">${T('Kopia zapasowa Home Assistanta (Ustawienia → System → Kopie zapasowe) zawiera też te ustawienia, więc automatyczne kopie HA chronią je bez dodatkowej konfiguracji.')}</p>
       ${this._hass?.user?.is_admin ? `<div class="device-actions"><button class="mini" data-act="ha-backup">${icon('settings')}${T('Kopie zapasowe HA')}</button></div>` : ''}
-      ${this.prefsPanel === 'export' ? `<pre class="gen-yaml">${escapeHTML(exportText)}</pre>` : ''}
+      ${this.prefsPanel === 'export' ? `<pre class="gen-yaml">${escapeHTML(this.prefsExport)}</pre>` : ''}
       ${this.prefsPanel === 'import' ? `<textarea class="prefs-in gen-yaml" rows="6" spellcheck="false" aria-label="${escapeHTML(T('Wklej kopię ustawień'))}" placeholder="{ &quot;v&quot;: 1, … }"></textarea><div class="device-actions"><button class="mini" data-act="prefs-apply">${icon('spark')}${T('Wczytaj')}</button></div>` : ''}
     </div></article>`;
     const devMode = this.devFilter || 'changed';
@@ -11565,35 +14221,61 @@ class AuraDomu extends HTMLElement {
       <p class="note-line">${T('Wyszukaj urządzenie, aby je ukryć, zmienić nazwę, kategorię albo pokój. W pokoju to samo zrobisz przyciskiem „Dostosuj”.')}</p>
       <div class="dev-tools"><input class="ed-input dev-search" type="search" placeholder="${escapeHTML(T('Szukaj urządzenia…'))}" aria-label="${escapeHTML(T('Szukaj urządzenia…'))}">
       <div class="modes">${[['changed','Zmienione'],['hidden','Ukryte'],['check','Do sprawdzenia']].map(([k,l])=>`<button class="preset" data-act="dev-filter" data-mode="${k}" aria-pressed="${devMode === k}">${T(l)}</button>`).join('')}</div></div>
-      <div id="dev-list" class="dev-list"></div></div></article>`;
+      <div id="dev-list" class="dev-list"></div>${this.virtualSettings()}</div></article>`;
     // tekst wpisany w pola importu i wyszukiwania przeżywa odświeżenie ekranu
     const typed = this.$('.prefs-in')?.value, before = this.signatures['#settings-body'];
     // sekcje Energia i Ogrzewanie noszą nazwę, którą użytkownik nadał zakładce (np. „HVAC”); bez własnej nazwy bez zmian
     const secName = (key,label) => { const own = ['energy','heating'].includes(key) ? this.uiPrefs().tab_names?.[key] : ''; return typeof own === 'string' && own.trim() ? own.trim() : T(label); };
-    const jump = (key,label,glyph) => `<button class="mini" data-act="settings-jump" data-val="${key}">${icon(glyph)}${escapeHTML(secName(key,label))}</button>`;
-    const section = (key,label,glyph,body) => `<section data-settings-section="${key}" aria-labelledby="set-sec-${key}" tabindex="-1"><h2 class="settings-sec-head" id="set-sec-${key}">${icon(glyph)}${escapeHTML(secName(key,label))}</h2>${body}</section>`;
-    const appearance = `<div class="settings-top${calendarTile ? '' : ' solo'}">${screen}${calendarTile ? `<div class="settings-side">${calendarTile}</div>` : ''}</div>${tabs}`;
-    const homeSec = `${homeTile}${noticeTile}${homeData}${roomTile}${this.homeTypeTile()}`;
+    // sekcje zwinięte (details): w nagłówku krótki stan; otwarte sekcje pamięta karta (this.setOpen) do przeładowania strony
+    const opened = this.setOpen || (this.setOpen = new Set());
+    const section = (key,label,glyph,body,state = '') => `<section data-settings-section="${key}" aria-labelledby="set-sec-${key}" tabindex="-1"><details class="settings-fold" data-fold="${key}"${opened.has(key) ? ' open' : ''}><summary class="settings-sum"><h2 class="settings-sec-head" id="set-sec-${key}">${icon(glyph)}${escapeHTML(secName(key,label))}</h2>${state ? `<small class="settings-state">${escapeHTML(state)}</small>` : ''}</summary><div class="settings-fold-body">${body}</div></details></section>`;
+    const lang = this.pickOptions('lang'), langNow = (lang.options.find(([v])=>v === lang.value) || lang.options[0])[1];
+    const homeOn = homeList.filter(c=>c.on).length, roomsOn = roomList.filter(r=>this.roomPrefs(r.id).hidden !== true).length;
+    const energyCount = ENERGY_ORDER.reduce((n,key)=>{ const own = strList(E[key]); return n + (own.length || (fromHA[key] || []).filter(Boolean).length); },0);
+    const P = this.prefs(), changedDevs = rows.filter(r=>isObj(P.entities[r.id])).length, hiddenDevs = rows.filter(r=>r.hidden).length;
+    const states = {
+      appearance:[T({light:'Jasny',dark:'Ciemny',auto:'Automatyczny'}[this.themeMode] || 'Automatyczny'),langNow,`${T('Menu')}: ${T({top:'Górne',side:'Boczne',bottom:'Dolne'}[navNow])}`],
+      home:[`${T('Karty na Domu')}: ${homeOn}/${homeList.length}`,roomList.length && `${T('Pokoje')}: ${roomsOn}/${roomList.length}`],
+      energy:[`${T('Czujniki energii')}: ${energyCount}`],
+      devices:[`${T('Zmienione')}: ${changedDevs}`,`${T('Ukryte')}: ${hiddenDevs}`],
+      advanced:[`${T('Twoje zmiany')}: ${own}`]
+    };
+    const state = key => (states[key] || []).filter(Boolean).join(' · ');
+    const appearance = `<div class="settings-top${calendarTile ? '' : ' solo'}">${screen}${calendarTile ? `<div class="settings-side">${calendarTile}</div>` : ''}</div>${menuTile}${saverTile}${tabs}`;
+    const homeSec = `${homeTile}${noticeTile}${homeData}${peopleTile}${calsTile}${binsTile}${weatherTile}${roomTile}${this.homeTypeTile()}`;
     const heatingSec = `${this.heatTilesTile()}${this.heatPumpTile()}${this.houseTempTile()}`;
-    const devicesSec = `${devs}${this.sportTile()}`;
+    const addSecurityAction = this.tabAvailable('security') ? '' : this.securityActionAddButton();
+    const devicesSec = `${devs}${addSecurityAction ? tile('shield','Ochrona',`<div class="device-actions">${addSecurityAction}</div>`) : ''}${this.sportTile()}`;
     const advancedSec = `${aura}${gen}<div class="settings-bottom">${dash}${ha}</div>`;
-    this.setHTML('#settings-body',`<div class="cards settings-layout">
-      <nav class="settings-links" aria-label="${escapeHTML(T('Ustawienia'))}">
-        ${jump('appearance','Wygląd','sun')}${jump('home','Dom','home')}${jump('energy','Energia','bolt')}${jump('heating','Ogrzewanie','fire')}${jump('devices','Urządzenia','device')}${jump('advanced','Zaawansowane','tune')}
-      </nav>
-      ${section('appearance','Wygląd','sun',appearance)}
-      ${section('home','Dom','home',homeSec)}
-      ${section('energy','Energia','bolt',`${energyTile}${this.pvForecastSettings()}`)}
+    const settingsHTML = `<div class="cards settings-layout">
+      ${section('appearance','Wygląd','sun',appearance,state('appearance'))}
+      ${section('home','Dom','home',homeSec,state('home'))}
+      ${section('energy','Energia','bolt',`${energyTile}${priceTile}${peakTile}${this.pvForecastSettings()}`,state('energy'))}
       ${section('heating','Ogrzewanie','fire',heatingSec)}
-      ${section('devices','Urządzenia','device',devicesSec)}
-      ${section('advanced','Zaawansowane','tune',advancedSec)}
-    </div>`);
+      ${section('devices','Urządzenia','device',devicesSec,state('devices'))}
+      ${section('advanced','Zaawansowane','tune',advancedSec,state('advanced'))}
+    </div>`;
+    // Defer only replacement of the focused field's container until focusout.
+    const changed = settingsHTML !== before;
+    this.peakSettingsPending = changed && !!this.shadowRoot?.activeElement?.matches?.('[data-peak-field]');
+    // The empty device list can temporarily shorten Settings and clamp the scroll position (#203).
+    const scrollBoxes = changed && !this.peakSettingsPending ? this.captureScrollPositions() : null;
+    if (!this.peakSettingsPending) this.setHTML('#settings-body',settingsHTML);
     if (typed != null && this.$('.prefs-in') && !this.$('.prefs-in').value) this.$('.prefs-in').value = typed;
     if (this.signatures['#settings-body'] !== before) { delete this.signatures['#dev-list']; const box = this.$('.dev-search'); if (box) box.value = this.devQuery || ''; }
     this.renderDevList();
     this.applySettingsSearch();
+    if (scrollBoxes) this.restoreScrollPositions(scrollBoxes);
   }
 
+  // otwiera zwiniętą sekcję Ustawień i zapamiętuje ją („Szukaj w urządzeniach”)
+  openSettingsSection(sec) {
+    const key = sec?.dataset?.settingsSection;
+    if (!key) return;
+    (this.setOpen || (this.setOpen = new Set())).add(key);
+    const fold = sec.querySelector?.('details.settings-fold');
+    if (fold) fold.open = true;
+  }
   // Suche in den Einstellungen: zeigt nur Kacheln (und in langen Kacheln nur Zeilen), deren Text alle Wörter enthält.
   // Sucht im angezeigten Text, also in jeder Sprache; Groß-/Kleinschreibung und Akzente zählen nicht.
   applySettingsSearch() {
@@ -11623,6 +14305,9 @@ class AuraDomu extends HTMLElement {
         if (show) { found++; secShown++; }
       }
       sec.classList.toggle('search-miss',on && secShown === 0);
+      // zwinięte sekcje: wyszukiwanie otwiera te z wynikami, po wyczyszczeniu wraca zapamiętany stan
+      const fold = sec.querySelector('details.settings-fold');
+      if (fold) fold.open = on ? secShown > 0 : Boolean(this.setOpen?.has(sec.dataset.settingsSection));
     }
     const empty = this.$('.set-empty');
     if (empty) empty.hidden = !on || found > 0;
@@ -11659,13 +14344,22 @@ class AuraDomu extends HTMLElement {
     } catch {}
   }
   ensureStore() {
-    if (this.store && this.storeFor !== this.localKey()) { this.store = null; this.prefsDirty = new Map(); this.prefsCache = null; }
+    if (this.store && this.storeFor !== this.localKey()) { this.prefsUndo = false; this.screenUndo = null; this.store = null; this.prefsDirty = new Map(); this.prefsCache = null; this.dropPrefsWork(); }
     if (!this.store) {
       this.storeFor = this.localKey();
       this.store = {user:this.localPrefs(),system:normPrefs(null),status:'local'};
       try { this.prefsDirty = new Map((JSON.parse(localStorage.getItem(`${this.localKey()}:dirty`) || '[]') || []).filter(x=>Array.isArray(x) && x.length === 2).map(([k,v])=>[String(k),v === null ? undefined : v])); } catch { this.prefsDirty = new Map(); }
     }
     return this.store;
+  }
+  // zmiana konta HA: zapis poprzedniego konta, który czeka albo trwa, nie może trafić na nowe konto. Jego niezapisane
+  // zmiany zostają w kopii przeglądarki poprzedniego konta i pójdą do HA przy jego następnym wejściu
+  dropPrefsWork() {
+    clearTimeout(this.prefsTimer); this.prefsTimer = null;
+    clearTimeout(this.prefsVerifyTimer); this.prefsVerifyTimer = null;
+    this.prefsGen = (this.prefsGen || 0) + 1;
+    this.prefsSaving = false; this.prefsFailed = false; this.prefsReplace = false;
+    this.prefsInflight = new Map(); this.prefsIncoming = undefined; this.prefsLastWrite = null; this.prefsAttempt = 0;
   }
   deviceId() { return this.device ||= Math.random().toString(36).slice(2,10); }
   // czy wersja ustawień zawiera nasze zmiany (sekcja + klucz → wartość; undefined = usunięte)
@@ -11675,6 +14369,13 @@ class AuraDomu extends HTMLElement {
     const lost = [];
     for (const [k,v] of dirty || []) {
       const [sec,id,f] = k.split('\u0000');
+      if (sec === 'own-backup') continue;
+      if (sec === 'own-edit') {
+        const current = cleanOwnTab(value?.own?.[id]);
+        const result = ownTabChange(current,v?.before ?? undefined,v?.after ?? undefined);
+        if (result.conflict || !samePref(current,result.tab)) lost.push([k,v]);
+        continue;
+      }
       const cur = f ? value?.[sec]?.[id]?.[f] : value?.[sec]?.[id];
       if (JSON.stringify(cur) !== JSON.stringify(v)) lost.push([k,v]);
     }
@@ -11705,10 +14406,22 @@ class AuraDomu extends HTMLElement {
     if (!this.prefsTimer) this.prefsTimer = setTimeout(()=>void this.savePrefs(),300);
     this.invalidate(); this.queue();
   }
-  applyDirty(value,dirty) {
+  applyDirty(value,dirty,conflicts) {
     for (const [k,v] of dirty) {
       const [sec,id,f] = k.split('\u0000');
+      if (sec === 'own-edit' && OWN_TABS.includes(id)) {
+        if (!isObj(v) || !Object.hasOwn(v,'before') || !Object.hasOwn(v,'after')) continue;
+        const result = ownTabChange(value.own[id],v?.before ?? undefined,v?.after ?? undefined);
+        if (result.conflict) conflicts?.push(id);
+        else if (result.tab === undefined) delete value.own[id];
+        else value.own[id] = result.tab;
+        continue;
+      }
       if (!PREF_SECTIONS.includes(sec)) continue;
+      if (sec === 'own' && !f && value.own[id]?.tiles?.special && !samePref(value.own[id],v)) {
+        conflicts?.push(id);
+        continue;
+      }
       if (!f) { if (v === undefined) delete value[sec][id]; else value[sec][id] = v; continue; }
       const o = isObj(value[sec][id]) ? {...value[sec][id]} : {};
       if (v === undefined) delete o[f]; else o[f] = v;
@@ -11718,23 +14431,30 @@ class AuraDomu extends HTMLElement {
   }
   startPrefs() {
     this.ensureStore();
-    const conn = this._hass?.connection, key = this.prefsKey(), who = this.localKey();
+    const conn = this._hass?.connection, key = this.prefsKey(), who = this.localKey(), sharedKey = this.virtualDashboardKey();
     if (!conn?.subscribeMessage || !this.isConnected) return this.stopPrefs();
-    if (this.prefsConn === conn && this.prefsFor === who) return;
+    if (this.prefsConn === conn && this.prefsFor === who && this.virtualStorageKey === sharedKey) return;
     this.stopPrefs();
     this.prefsConn = conn; this.prefsFor = who;
+    this.virtualStorageKey = sharedKey;
+    this.virtualStorageStatus = 'loading';
+    this.virtualRecords = this.virtualDefinitions = null;
     // Each run owns a fresh list, even when HA reuses the same connection.
     const unsubs = this.prefsUnsubs;
     const current = () => this.prefsUnsubs === unsubs && this.localKey() === who;
-    const sub = async (scope,type) => {
+    const sub = async (scope,subscribe) => {
       let unsub, failed = false;
       try {
-        unsub = await conn.subscribeMessage(msg=>{
-          if (!failed && current()) this.gotPrefs(scope,msg?.value);
-        },{type,key});
+        unsub = await subscribe(value=>{
+          if (failed || !current()) return;
+          if (scope === 'virtual') {
+            if (this.virtualDashboardKey() === sharedKey) this.receiveVirtualDevices(value);
+          } else this.gotPrefs(scope,value);
+        });
       } catch {
         failed = true;
         if (scope === 'user' && current()) { this.store.status = 'local'; this.queue(); }
+        if (scope === 'virtual' && current()) { this.virtualStorageStatus = 'unavailable'; this.queue(); }
         return;
       }
       const release = async () => { try { await unsub(); } catch {} };
@@ -11745,8 +14465,9 @@ class AuraDomu extends HTMLElement {
       if (this.prefsDirty?.size && !this.prefsTimer && !this.prefsSaving) { this.prefsFailed = false; void this.savePrefs(); }
       this.queue();
     };
-    void sub('user','frontend/subscribe_user_data');
-    void sub('system','frontend/subscribe_system_data');
+    void sub('user',receive=>conn.subscribeMessage(msg=>receive(msg?.value),{type:'frontend/subscribe_user_data',key}));
+    void sub('system',receive=>conn.subscribeMessage(msg=>receive(msg?.value),{type:'frontend/subscribe_system_data',key}));
+    if (sharedKey) void sub('virtual',receive=>virtualStorage.subscribe(conn,sharedKey,receive));
   }
   stopPrefs() {
     const unsubs = this.prefsUnsubs || [];
@@ -11787,12 +14508,27 @@ class AuraDomu extends HTMLElement {
     // zmienione klucze (sekcja + encja/pokój) — przy zapisie nakładane na najnowszą wersję z HA, więc zmiany z innego
     // urządzenia zrobione w międzyczasie nie giną; wczytanie kopii zastępuje całość
     this.prefsDirty ||= new Map();
-    if (replace) this.prefsReplace = true;
+    if (replace) {
+      this.prefsReplace = true;
+      this.prefsDirty.clear();
+      this.prefsDirty.set('own-backup',{before:specialLayouts(before),after:store.user});
+      store.restoreConflict = false;
+    } else if (this.prefsReplace && !store.restoreConflict && this.prefsDirty.has('own-backup')) {
+      const backup = this.prefsDirty.get('own-backup');
+      this.prefsDirty.set('own-backup',{...backup,after:store.user});
+    }
     // starszy zapis może nie mieć nowej sekcji (np. „ui” z 0.18.9): traktujemy ją jak pustą
-    for (const sec of PREF_SECTIONS) for (const k of new Set([...Object.keys(before[sec] || {}),...Object.keys(store.user[sec] || {})])) {
+    if (!replace) for (const sec of PREF_SECTIONS) for (const k of new Set([...Object.keys(before[sec] || {}),...Object.keys(store.user[sec] || {})])) {
       const a = before[sec]?.[k], b = store.user[sec]?.[k];
       if (JSON.stringify(a) === JSON.stringify(b)) continue;
-      if (FIELD_SECTIONS.includes(sec) && (isObj(a) || a === undefined) && (isObj(b) || b === undefined)) {
+      if (sec === 'own' && OWN_TABS.includes(k)) {
+        const key = 'own-edit\u0000' + k;
+        const pending = this.prefsDirty.get(key);
+        const base = pending && !ownTabChange(a,pending.before ?? undefined,pending.after ?? undefined).conflict ? pending.before : a;
+        this.prefsDirty.delete('own\u0000' + k + '\u0000');
+        if (samePref(base ?? undefined,b)) this.prefsDirty.delete(key);
+        else this.prefsDirty.set(key,{before:base ?? null,after:b ?? null});
+      } else if (FIELD_SECTIONS.includes(sec) && (isObj(a) || a === undefined) && (isObj(b) || b === undefined)) {
         for (const f of new Set([...Object.keys(a || {}),...Object.keys(b || {})])) if (JSON.stringify(a?.[f]) !== JSON.stringify(b?.[f])) this.prefsDirty.set(`${sec}\u0000${k}\u0000${f}`,b?.[f]);
       } else this.prefsDirty.set(`${sec}\u0000${k}\u0000`,b);
     }
@@ -11812,20 +14548,49 @@ class AuraDomu extends HTMLElement {
     const dirty = new Map(this.prefsDirty || []), replace = Boolean(this.prefsReplace);
     this.prefsDirty = new Map(); this.prefsReplace = false;
     this.prefsInflight = dirty;
-    const key = this.prefsKey();
+    // zapis należy do konta, połączenia i pulpitu z chwili startu: po zmianie konta w trakcie (dropPrefsWork) kończymy
+    // bez zapisu i bez dotykania ustawień nowego konta
+    const key = this.prefsKey(), hass = this._hass, who = this.localKey(), gen = this.prefsGen || 0;
+    const stale = () => (this.prefsGen || 0) !== gen || this.localKey() !== who;
     try {
       // odczyt aktualnej wersji z HA; błąd odczytu przerywa zapis (nie nadpisujemy HA całą lokalną kopią)
       this.prefsIncoming = undefined;
-      const remote = (await this._hass.callWS({type:'frontend/get_user_data',key}))?.value;
-      let value = replace || remote == null ? normPrefs(JSON.parse(JSON.stringify(store.user))) : this.applyDirty(normPrefs(JSON.parse(JSON.stringify(remote))),dirty);
-      const rev = (Number(remote?._rev) || 0) + 1;
+      const remote = (await hass.callWS({type:'frontend/get_user_data',key}))?.value;
+      if (stale()) return;
+      const snapshot = this.prefsIncoming;
+      const latest = isObj(snapshot) && (!isObj(remote) || Number(snapshot._rev || 0) > Number(remote._rev || 0)) ? snapshot : remote;
+      const current = normPrefs(latest);
+      const conflicts = [];
+      const backup = dirty.get('own-backup');
+      const valueBeforeWrite = replace
+        ? normPrefs(backup?.after ?? store.user)
+        : latest == null ? normPrefs(store.user) : this.applyDirty(normPrefs(latest),dirty,conflicts);
+      if (conflicts.length || replace && !samePref(backup?.before ?? OWN_TABS.map(()=>null),specialLayouts(latest))) {
+        for (const [k,v] of dirty) if (!this.prefsDirty.has(k)) this.prefsDirty.set(k,v);
+        store.user = replace ? current : this.applyDirty(current,this.prefsDirty);
+        this.prefsCache = null;
+        this.prefsReplace ||= replace;
+        store.restoreConflict = replace;
+        this.prefsInflight = null;
+        this.prefsInflightReplace = false;
+        this.prefsFailed = true;
+        store.status = 'local';
+        clearTimeout(this.prefsTimer); this.prefsTimer = null;
+        this.mirrorPrefs();
+        this.invalidate(); this.queue();
+        this.toast(T('Wspólna konfiguracja się zmieniła. Szkic nie został zapisany.'));
+        return;
+      }
+      let value = valueBeforeWrite;
+      const rev = (Number(latest?._rev) || 0) + 1;
       // historia zapisów: każdy zapis ma identyfikator i dopisuje go do listy ostatnich 20 z wersji, na której powstał.
       // Zapis jest „widziany” przez późniejszą wersję tylko wtedy, gdy jego identyfikator jest w jej historii
       const id = `${this.deviceId()}.${rev}.${Math.random().toString(36).slice(2,6)}`;
-      const log = (Array.isArray(remote?._log) ? remote._log : []).filter(x=>typeof x === 'string').slice(-19);
+      const log = (Array.isArray(latest?._log) ? latest._log : []).filter(x=>typeof x === 'string').slice(-19);
       value = {...value,_rev:rev,_by:this.deviceId(),_log:[...log,id]};
-      await this._hass.callWS({type:'frontend/set_user_data',key,value});
-      this.prefsLastWrite = {rev,id,dirty,at:Date.now(),attempt:this.prefsAttempt || 0};
+      await hass.callWS({type:'frontend/set_user_data',key,value});
+      if (stale()) return;
+      this.prefsLastWrite = {rev,id,dirty:replace ? new Map() : dirty,at:Date.now(),attempt:this.prefsAttempt || 0};
       this.prefsAttempt = 0;
       this.prefsFailed = false;
       this.prefsInflight = new Map();
@@ -11843,8 +14608,10 @@ class AuraDomu extends HTMLElement {
       store.user = this.applyDirty(base,this.prefsDirty);
       this.prefsCache = null; this.mirrorPrefs();
       store.status = 'synced';
+      store.restoreConflict = false;
       this.invalidate();
     } catch {
+      if (stale()) return;
       // bez automatycznego ponawiania w kółko: zapis wróci przy następnej zmianie albo po ponownym połączeniu z HA
       for (const [k,v] of dirty) if (!this.prefsDirty.has(k)) this.prefsDirty.set(k,v);
       this.prefsInflight = new Map();
@@ -11854,10 +14621,55 @@ class AuraDomu extends HTMLElement {
       store.status = 'local';
       this.toast(T('Nie udało się zapisać ustawień w Home Assistant. Zostały w tej przeglądarce.'));
     } finally {
-      this.prefsSaving = false;
-      if (this.prefsDirty.size && !this.prefsTimer && !this.prefsFailed) this.prefsTimer = setTimeout(()=>void this.savePrefs(),600);
+      if (!stale()) this.prefsSaving = false;
+      if (!stale() && this.prefsDirty.size && !this.prefsTimer && !this.prefsFailed) this.prefsTimer = setTimeout(()=>void this.savePrefs(),600);
     }
     this.queue();
+  }
+  screenValue(k) {
+    let v = localStorage.getItem('aura-domu:'+k);
+    if (v !== null && Object.hasOwn(screenObjects,k)) {
+      try { v = JSON.parse(v); } catch { return undefined; }
+    }
+    return validScreenValue(k,v) ? v : undefined;
+  }
+  backupText() {
+    const user = this.ensureStore().user;
+    const screen = {};
+    if (this.backupScreen !== false) for (const k of screenKeys) {
+      const value = this.screenValue(k);
+      if (value !== undefined) screen[k] = value;
+    }
+    const backup = this.backupScreen === false ? user : {...user,screen,screenComplete:true};
+    const pretty = JSON.stringify(backup,null,2);
+    return new TextEncoder().encode(pretty).length <= 512e3 ? pretty : JSON.stringify(backup);
+  }
+  writeScreen(changes) {
+    const before = new Map();
+    const write = (k,v) => v === null ? localStorage.removeItem('aura-domu:'+k) : localStorage.setItem('aura-domu:'+k,v);
+    try {
+      for (const [k,v] of changes) {
+        const old = localStorage.getItem('aura-domu:'+k);
+        write(k,v);
+        before.set(k,old);
+      }
+      return before;
+    } catch {
+      for (const [k,v] of before) try { write(k,v); } catch {}
+      this.toast(T('Nie udało się zapisać ustawień tego ekranu.'));
+      return null;
+    }
+  }
+  refreshScreen() {
+    try { const t = localStorage.getItem('aura-domu:theme'); this.themeMode = screenOptions.theme.includes(t) ? t : 'auto'; } catch {}
+    this.pageHeroSizes = this.calendarDetailsHidden = this.calViewMode = this.energyCostData = undefined;
+    this.navOpen = false;
+    this.revealedTab = null;
+    this.applyLang();
+    for (const page of resizableHeroTabs) this.applyPageHeroSize(page);
+    this.wake();
+    this.applyKiosk();
+    this.invalidate(); this.queue();
   }
   // wczytanie kopii: najpierw sprawdzenie struktury (każda sekcja musi być obiektem), potem zastąpienie całości;
   // poprzednie ustawienia zostają w przeglądarce do cofnięcia; pusta kopia przy istniejących ustawieniach — po drugim stuknięciu
@@ -11868,20 +14680,66 @@ class AuraDomu extends HTMLElement {
     if (!isObj(parsed) || !PREF_SECTIONS.some(k=>k in parsed) || PREF_SECTIONS.some(k=>k in parsed && !isObj(parsed[k]))) { this.toast(T('To nie jest kopia ustawień Aura domu.')); return false; }
     const given = PREF_SECTIONS.reduce((n,k)=>n + Object.keys(parsed[k] || {}).length,0), next = normPrefs(parsed), kept = prefsCount(next);
     if (given && !kept) { this.toast(T('Kopia nie zawiera poprawnych ustawień.')); return false; }
-    const now = prefsCount(this.ensureStore().user);
-    if (!kept && now && !this.armTap('prefs-empty')) { this.toast(T('Kopia jest pusta. Stuknij „Wczytaj” ponownie, aby usunąć {n}.',{n:plN(now,'ustawienie','ustawienia','ustawień')})); return false; }
-    try { localStorage.setItem(`${this.localKey()}:backup`,JSON.stringify(this.store.user)); } catch {}
+    const changes = new Map();
+    if (this.backupScreen !== false && Object.hasOwn(parsed,'screen')) {
+      const screen = parsed.screen;
+      if (!isObj(screen) || screenKeys.some(k=>Object.hasOwn(screen,k) && !validScreenValue(k,screen[k]))) {
+        this.toast(T('To nie jest kopia ustawień Aura domu.'));
+        return false;
+      }
+      try {
+        for (const k of screenKeys) if (Object.hasOwn(screen,k)) {
+          const v = screen[k];
+          let value = v;
+          // Pełna kopia zastępuje zapisane sekcje. W częściowej zachowujemy pominięte pola.
+          if (parsed.screenComplete !== true && isObj(v)) {
+            const current = this.screenValue(k);
+            value = {...current,...v};
+            const field = {cards:'on',secsections:'off','energy-costs':'devices'}[k];
+            if (field && v[field]) value[field] = {...current?.[field],...v[field]};
+          }
+          changes.set(k,typeof value === 'string' ? value : JSON.stringify(value));
+        }
+      } catch { this.toast(T('Nie udało się zapisać ustawień tego ekranu.')); return false; }
+    }
+    const current = this.ensureStore().user;
+    const now = prefsCount(current);
+    const skipped = OWN_TABS.some(tab=>{
+      const raw = parsed.own?.[tab]?.tiles?.special;
+      return raw !== undefined && (!isObj(raw) || Object.keys(raw).some(id=>!Object.hasOwn(next.own[tab]?.tiles?.special || {},id)));
+    });
+    const layouts = specialLayouts(current);
+    const changesSpecial = layouts.some(Boolean) && !samePref(layouts,specialLayouts(next));
+    const empty = !kept && now;
+    if ((skipped || changesSpecial || empty) &&
+        !this.armTap('prefs-import:' + this.localKey() + JSON.stringify(layouts) + text)) {
+      this.toast(changesSpecial ? T('Wczytanie zmieni zapisane kafelki specjalne. Stuknij ponownie, aby potwierdzić.')
+        : skipped ? T('Nieprawidłowe kafelki zostaną pominięte. Stuknij ponownie, aby wczytać kopię.')
+        : T('Kopia jest pusta. Stuknij „Wczytaj” ponownie, aby usunąć {n}.',{n:plN(now,'ustawienie','ustawienia','ustawień')}));
+      return false;
+    }
+    const previous = this.writeScreen(changes);
+    if (!previous) return false;
+    try { localStorage.setItem(`${this.localKey()}:backup`,JSON.stringify(this.store.user)); } catch {
+      this.writeScreen(previous);
+      this.toast(T('Nie udało się zapisać ustawień tego ekranu.'));
+      return false;
+    }
+    this.screenUndo = previous;
     this.prefsUndo = true;
     this.setPrefs(()=>next,true);
+    if (changes.size) this.refreshScreen();
     this.prefsPanel = null;
     this.toast(given > kept ? T('Wczytano {n}, pominięto błędne: {m}.',{n:kept,m:given - kept}) : T('Ustawienia wczytane.'));
     return true;
   }
   // kopia jako plik .json do pobrania (obok kopiowania do schowka)
   downloadPrefs() {
-    const text = this.prefsExport || JSON.stringify(this.ensureStore().user,null,2);
     try {
-      const url = URL.createObjectURL(new Blob([text],{type:'application/json'}));
+      const text = this.backupText();
+      const file = new Blob([text],{type:'application/json'});
+      if (file.size > 512e3) { this.toast(T('Kopia ustawień jest za duża.')); return; }
+      const url = URL.createObjectURL(file);
       const a = document.createElement('a');
       a.href = url; a.download = `aura-domu-${new Date().toISOString().slice(0,10)}.json`;
       document.body.appendChild(a); a.click(); a.remove();
@@ -11907,7 +14765,16 @@ class AuraDomu extends HTMLElement {
     let prev = null;
     try { prev = JSON.parse(localStorage.getItem(`${this.localKey()}:backup`) || 'null'); } catch {}
     if (!isObj(prev)) return;
+    const current = specialLayouts(this.ensureStore().user);
+    if (current.some(Boolean) && !samePref(current,specialLayouts(normPrefs(prev))) &&
+        !this.armTap('prefs-undo:' + this.localKey() + JSON.stringify(current) + JSON.stringify(prev))) {
+      this.toast(T('Wczytanie zmieni zapisane kafelki specjalne. Stuknij ponownie, aby potwierdzić.'));
+      return;
+    }
+    if (this.screenUndo?.size && !this.writeScreen(this.screenUndo)) return;
     this.setPrefs(()=>normPrefs(prev),true);
+    if (this.screenUndo?.size) this.refreshScreen();
+    this.screenUndo = null;
     try { localStorage.removeItem(`${this.localKey()}:backup`); } catch {}
     this.prefsUndo = false;
     this.toast(T('Przywrócono ustawienia sprzed wczytania kopii.'));
@@ -11922,7 +14789,7 @@ class AuraDomu extends HTMLElement {
   /* ---------- nawigacja ---------- */
   // ustawienia tego ekranu (motyw, język, menu, animacje, zakładki) wracają do domyślnych; ustawienia konta HA bez zmian
   resetScreen() {
-    for (const k of ['theme','lang','nav','anim','tabs','taborder','header','scale','home-cols','cards','roommenu','mediapins','kiosk','saver','saver-style']) try { localStorage.removeItem(`aura-domu:${k}`); } catch {}
+    for (const k of ['theme','lang','nav','nav-style','anim','tabs','taborder','header','scale','home-cols','cards','roommenu','mediapins','kiosk','saver','saver-style','saver-calendar','saver-bins']) try { localStorage.removeItem(`aura-domu:${k}`); } catch {}
     this.pageHeroSizes = undefined;
     for (const page of resizableHeroTabs) {
       try { localStorage.removeItem(`aura-domu:hero-size:${page}`); } catch {}
@@ -11991,17 +14858,20 @@ class AuraDomu extends HTMLElement {
     if (this.navOpen && !ev.target.closest?.('.nav')) { ev.preventDefault(); ev.stopPropagation(); this.navOpen = false; this.queue(); return; }
     // tryb „Dostosuj” w pokoju: stuknięcie w urządzenie otwiera ustawienia Aura zamiast go przełączać
     // cel ustalamy tak samo jak dalej (także przycisk trafiony w trakcie animacji wejścia), dopiero potem blokujemy
+    let virtualEdit = false;
     if (this.editMode && this.ui.page === 'room') {
       const btn = ev.target.closest?.('button') || this.hitDuringEnter(ev);
       const hit = (btn?.dataset?.id ? btn : null) || ev.target.closest?.('[data-id]');
       const body = this.$('#room-body');
-      if (hit && body.contains(hit) && !['edit','edit-room-sensor'].includes(hit.dataset.act)) { ev.preventDefault(); ev.stopPropagation(); this.openEditor({type:'entity',id:hit.dataset.id}); return; }
-      if (btn && body.contains(btn) && !['edit','edit-room-sensor'].includes(btn.dataset.act)) { ev.preventDefault(); ev.stopPropagation(); return; }
+      virtualEdit = btn?.dataset.act === 'virtual-edit';
+      const tool = virtualEdit || ['edit','edit-room-sensor','tab-add','tab-reset','tab-tile-show','virtual-new'].includes((btn || hit)?.dataset.act) || btn?.closest?.('.tile-edit-bar');
+      if (!tool && hit && body.contains(hit)) { ev.preventDefault(); ev.stopPropagation(); this.openEditor({type:'entity',id:hit.dataset.id}); return; }
+      if (!tool && btn && body.contains(btn)) { ev.preventDefault(); ev.stopPropagation(); return; }
     }
     const customEditing = Boolean(this.tabEdit && this.ui.page === this.tabEdit || this.secEdit && this.ui.page === 'security' || this.editMode && this.ui.page === 'room');
     if (customEditing) {
       const slot = ev.target.closest?.('.tile-edit-item');
-      if (slot && !ev.target.closest?.('.tile-edit-bar')) { ev.preventDefault(); ev.stopPropagation(); return; }
+      if (slot && !virtualEdit && !ev.target.closest?.('.tile-edit-bar')) { ev.preventDefault(); ev.stopPropagation(); return; }
     }
     const heroSum = ev.target.closest?.('summary[data-act="hero-tools"]');
     if (heroSum?.dataset?.act === 'hero-tools') {
@@ -12037,6 +14907,17 @@ class AuraDomu extends HTMLElement {
     }
     const {go,room,group,index,act,id,step} = button.dataset;
     if (go) { if (this.editing?.type === 'notices') this.$('.aura-dialog')?.close?.(); this.navigate(go); }
+    if (act === 'cal-view') {
+      this.calViewMode = button.dataset.val === 'month' ? 'month' : 'list';
+      try { localStorage.setItem('aura-domu:calendar-view',this.calViewMode); } catch {}
+      this.queue();
+      return;
+    }
+    if (act === 'cal-month') { this.calShift(Number(button.dataset.val) || 0); return; }
+    if (act === 'cal-day') {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(button.dataset.val || '')) { this.calSel = button.dataset.val; this.queue(); }
+      return;
+    }
     if (act === 'calendar-details') {
       this.calendarDetailsHidden = !this.hideCalendarDetails();
       try { localStorage.setItem('aura-domu:calendar-details-hidden',String(this.calendarDetailsHidden)); } catch {}
@@ -12051,14 +14932,9 @@ class AuraDomu extends HTMLElement {
       const dev = this.$('.dev-search');
       if (dev) { dev.value = q; this.renderDevList(); }
       const target = this.$('#settings-body [data-settings-section="devices"]');
+      this.openSettingsSection(target);
       target?.scrollIntoView({block:'start'});
       dev?.focus({preventScroll:true});
-      return;
-    }
-    if (act === 'settings-jump') {
-      const target = this.$(`#settings-body [data-settings-section="${button.dataset.val}"]`);
-      target?.focus({preventScroll:true});
-      target?.scrollIntoView({block:'start'});
       return;
     }
     if (room) this.navigate('room',room);
@@ -12071,8 +14947,8 @@ class AuraDomu extends HTMLElement {
     }
     if (act === 'nav-more') { this.navOpen = !this.navOpen; this.queue(); }
     if (act === 'clock-mode') { try { localStorage.setItem('aura-domu:clock',button.dataset.mode); } catch {} this.tick?.(); this.queue(); }
-    if (act === 'nav-mode') {
-      try { localStorage.setItem('aura-domu:nav',button.dataset.mode); } catch {}
+    if (act === 'nav-mode' || act === 'nav-style') {
+      try { localStorage.setItem(act === 'nav-mode' ? 'aura-domu:nav' : 'aura-domu:nav-style',button.dataset.mode); } catch {}
       this.revealedTab = null;
       this.queue();
     }
@@ -12094,6 +14970,10 @@ class AuraDomu extends HTMLElement {
       try { localStorage.setItem('aura-domu:saver-style',m); } catch {}
       this.queue();
     }
+    if (act === 'saver-info' && ['calendar','bins'].includes(button.dataset.key)) {
+      try { localStorage.setItem(`aura-domu:saver-${button.dataset.key}`,button.dataset.mode === 'on' ? 'on' : 'off'); } catch {}
+      this.queue();
+    }
     if (act === 'saver-test') this.showSaver(true);
     if (act === 'anim-mode') {
       try { localStorage.setItem('aura-domu:anim',button.dataset.mode); } catch {}
@@ -12111,7 +14991,21 @@ class AuraDomu extends HTMLElement {
     if (act === 'hp-toggle') void this.hpToggle();
     if (act === 'gen-toggle') { this.showGen = !this.showGen; this.queue(); }
     if (act === 'gen-copy') void this.copyText(this.genYaml);
-    if (act === 'prefs-export') { this.prefsPanel = this.prefsPanel === 'export' ? null : 'export'; if (this.prefsPanel) void this.copyText(this.prefsExport || '{}','Skopiowano kopię ustawień do schowka',()=>{}); this.queue(); }
+    if (act === 'prefs-screen') {
+      this.backupScreen = button.dataset.mode === 'on';
+      if (this.prefsPanel === 'export') this.prefsPanel = null;
+      this.queue();
+    }
+    if (act === 'prefs-export') {
+      if (this.prefsPanel === 'export') this.prefsPanel = null;
+      else {
+        try { this.prefsExport = this.backupText(); } catch { this.toast(T('Nie udało się zapisać ustawień tego ekranu.')); return; }
+        if (this.prefsExport.length > 512e3) { this.toast(T('Kopia ustawień jest za duża.')); return; }
+        this.prefsPanel = 'export';
+        void this.copyText(this.prefsExport,'Skopiowano kopię ustawień do schowka',()=>{});
+      }
+      this.queue();
+    }
     if (act === 'prefs-import') { this.prefsPanel = this.prefsPanel === 'import' ? null : 'import'; this.queue(); }
     if (act === 'prefs-apply') this.importPrefs(this.$('.prefs-in')?.value);
     if (act === 'prefs-download') this.downloadPrefs();
@@ -12121,6 +15015,10 @@ class AuraDomu extends HTMLElement {
     if (act === 'edit-mode') { this.editMode = !this.editMode; this.queue(); }
     if (act === 'tab-edit' && tabKeyOk(button.dataset.val)) { this.tabEdit = this.tabEdit === button.dataset.val ? null : button.dataset.val; this.queue(); return; }
     if (act === 'tab-add' && tabKeyOk(button.dataset.val)) { this.openPicker('tab_add',button.dataset.val); return; }
+    if (act === 'sec-action-edit' && this.secEdit && this.securityActions()[id]) {
+      this.openEditor({type:'securityAction',id,...this.securityActions()[id]});
+      return;
+    }
     if (act === 'section-reset') { this.moveSection(button.dataset.val,null,0); return; }
     if (act === 'section-up' || act === 'section-down') {
       const group = button.closest('[data-order]').dataset;
@@ -12128,9 +15026,24 @@ class AuraDomu extends HTMLElement {
       return;
     }
     if (act === 'tab-reset' && tabKeyOk(button.dataset.val)) { this.editTabTile(button.dataset.val,'reset'); return; }
+    if (act === 'special-edit' && button.dataset.val?.startsWith('tile:')) { this.openSpecialTileEditor(button.dataset.tab,button.dataset.val.slice(5)); return; }
+    if (act === 'special-remove' && button.dataset.val?.startsWith('tile:')) {
+      this.editSpecialTile(button.dataset.tab,'remove',button.dataset.val.slice(5));
+      return;
+    }
+    if (act === 'own-sep-add' && OWN_TABS.includes(button.dataset.val)) { this.openEditor({type:'ownsep',tab:button.dataset.val,key:''}); return; }
+    if (['own-sep-up','own-sep-down','own-sep-remove','own-sep-rename','own-sep-moveto'].includes(act) && OWN_TABS.includes(button.dataset.tab)) {
+      const tab = button.dataset.tab, key = String(button.dataset.val || '');
+      if (key.startsWith('tile:') && !this.canMoveSpecial(tab,key)) return;
+      if (act === 'own-sep-rename') this.openEditor({type:'ownsep',tab,key});
+      else if (act === 'own-sep-moveto') this.openEditor({type:'ownsepmove',tab,key});
+      else this.ownSepEdit(tab,{'own-sep-up':'group-up','own-sep-down':'group-down','own-sep-remove':'remove'}[act],key);
+      return;
+    }
     if (act === 'tab-area' && tabKeyOk(button.dataset.val)) { this.editTabTile(button.dataset.val,'noarea'); return; }
     if (act === 'tab-forecast' && button.dataset.val === 'home') { this.editTabTile('home','noforecast'); return; }
     if (act === 'stage-notices-all') { this.openEditor({type:'notices'}); return; }
+    if (act === 'alarm-mode' && id) { void this.alarmMode(id,button.dataset.mode); return; }
     if (act === 'mute-alarm' && id) {
       const r = this.row(id);
       if (r?.domain === 'button') void this.call(id,'button','press',{entity_id:id},'Nie udało się wyciszyć syreny.');
@@ -12169,13 +15082,23 @@ class AuraDomu extends HTMLElement {
     if (act === 'pick-set') this.choosePicked(button.dataset.val,button);
     if (act === 'pick-save') this.savePowerSelection();
     if (act === 'pick-close') this.closePicker();
-    if (act === 'ed-close') this.$('.aura-dialog').close();
+    if (act === 'ed-close' && !this.editing?.saving) this.$('.aura-dialog').close();
+    if (act === 'virtual-new') { this.openVirtualEditor('',button.dataset.val); return; }
+    if (act === 'virtual-edit') { this.openVirtualEditor(button.dataset.val); return; }
+    if (act === 'virtual-backup' && this.canManageVirtual()) {
+      this.openEditor({type:'virtual-backup',scope:this.virtualEditorScope(),base:this.virtualRecords,text:JSON.stringify({v:1,devices:this.virtualDefinitions},null,2)});
+      return;
+    }
     if (act === 'ed-ha') { const id = button.dataset.val || this.editing?.id; this.$('.aura-dialog').close(); if (id) this.details(id); }
     if (act && act.startsWith('ed-') && this.editing) this.editorAction(act,button.dataset.val);
     if (act === 'tab-toggle') this.toggleTab(button.dataset.tab);
     if (act === 'tab-up' || act === 'tab-down') this.moveTab(act,button.dataset.val);
     if (act === 'own-tab-new') { const key = OWN_TABS.find(k=>!this.ownTabs()[k]); if (key) this.openEditor({type:'owntab',key,icon:'spark',hero:'rooms'}); return; }
-    if (act === 'own-tab-edit' && this.ownTabs()[button.dataset.val]) { const t = this.ownTabs()[button.dataset.val]; this.openEditor({type:'owntab',key:button.dataset.val,icon:t.icon,hero:t.hero || 'none',name:t.name || ''}); return; }
+    if (act === 'own-tab-edit' && this.ownTabs()[button.dataset.val]) {
+      const t = this.ownTabs()[button.dataset.val];
+      this.openEditor({type:'owntab',key:button.dataset.val,icon:t.icon,hero:t.hero || 'none',name:t.name || '',heroDark:t.hero_dark === 'asis' ? 'asis' : 'blend',heroTextMode:t.hero_text_mode,heroText:t.hero_text});
+      return;
+    }
     if (act === 'header-mode' || act === 'screen-scale') {
       try { localStorage.setItem(act === 'header-mode' ? 'aura-domu:header' : 'aura-domu:scale',button.dataset.mode); } catch {}
       this.queue();
@@ -12186,21 +15109,43 @@ class AuraDomu extends HTMLElement {
     }
     if (['card-up','card-down','card-toggle'].includes(act)) this.editCards(act,button.dataset.val);
     if (act === 'bin-kind-add') { const w = String(this.$('.bin-kind-new')?.value || '').trim().toLowerCase().slice(0,40); if (!w) return; this.setPrefs(q=>{ const m = {...(isObj(q.ui.bin_kinds) ? q.ui.bin_kinds : {})}; m[w] = {...(isObj(m[w]) ? m[w] : {}),word:true}; q.ui.bin_kinds = m; }); this.binKindSel = w; return; }
-    if (act === 'bin-kind-sel') { this.binKindSel = button.dataset.val; this.queue(); requestAnimationFrame(()=>requestAnimationFrame(()=>this.$('.bin-kind-pick [aria-pressed=true]')?.focus({preventScroll:true}))); return; }
-    if (act === 'bin-kind-reset') { this.setPrefs(q=>{ const m = {...(isObj(q.ui.bin_kinds) ? q.ui.bin_kinds : {})}; delete m[button.dataset.val]; if (Object.keys(m).length) q.ui.bin_kinds = m; else delete q.ui.bin_kinds; }); return; }
+    if (act === 'bin-kind-sel') { this.binKindSel = button.dataset.src; this.queue(); requestAnimationFrame(()=>requestAnimationFrame(()=>this.$('.bin-kind-pick [aria-pressed=true]')?.focus({preventScroll:true}))); return; }
+    if (act === 'bin-kind-visible' || act === 'bin-kind-reset') {
+      const {src,val} = button.dataset;
+      this.setPrefs(q=>{
+        const hidden = new Set(q.ui.bin_hidden);
+        if (act === 'bin-kind-reset') {
+          if (q.ui.bin_kinds) {
+            delete q.ui.bin_kinds[val];
+            if (!Object.keys(q.ui.bin_kinds).length) delete q.ui.bin_kinds;
+          }
+          hidden.delete(src);
+        } else if (!hidden.delete(src)) hidden.add(src);
+        if (hidden.size) q.ui.bin_hidden = [...hidden]; else delete q.ui.bin_hidden;
+      });
+      return;
+    }
     if (act === 'cal-hide-save') { const v = String(this.$('.cal-hide')?.value || '').trim().slice(0,200); this.setPrefs(q=>{ if (v) q.ui.cal_hide = v; else delete q.ui.cal_hide; }); this.toast(T('Zapisano')); }
     if (act === 'notice-off' && button.dataset.val) this.dismissNotice(button.dataset.val);
+    if (act === 'notice-clear') {
+      if (this.lockArm !== 'notices-clear') { this.lockArm = 'notices-clear'; clearTimeout(this.lockArmTimer); this.lockArmTimer = setTimeout(()=>{ if (this.lockArm === 'notices-clear') { this.lockArm = null; this.queue(); } },5000); this.queue(); }
+      else { this.lockArm = null; clearTimeout(this.lockArmTimer); this.clearNotices(); }
+    }
     if (act === 'notice-sev' && ENTITY_REF.test(button.dataset.val || '')) {
       const id = button.dataset.val, cur = button.closest('[data-sev]')?.dataset.sev, next = {info:'warn',warn:'alert',alert:'info'}[cur] || 'warn';
       this.setPrefs(q=>{ q.ui.notice_sev = {...(isObj(q.ui.notice_sev) ? q.ui.notice_sev : {}),[id]:next}; });
     }
     if (act === 'notice-ha' && button.dataset.val === '/config/updates') { if (this.editing?.type === 'notices') this.$('.aura-dialog')?.close?.(); this.openHaPage('/config/updates'); }
-    if (act === 'notice-src' && ['ha','open','done','done_keep','updates','battery','silent'].includes(button.dataset.val)) { const k = button.dataset.val, on = this.noticeOn(k); this.setPrefs(q=>{ q.ui[`notice_${k}`] = !on; }); }
+    if (act === 'notice-src' && ['ha','open','done','done_keep','updates','battery','silent','stopped'].includes(button.dataset.val)) { const k = button.dataset.val, on = this.noticeOn(k); this.setPrefs(q=>{ q.ui[`notice_${k}`] = !on; }); }
     if (act === 'bat-low' && [10,15,20,25].includes(Number(button.dataset.val))) this.setPrefs(q=>{ q.ui.battery_low = Number(button.dataset.val); });
+    if (act === 'stop-min' && ENTITY_REF.test(button.dataset.val || '')) {
+      const id = button.dataset.val, i = STOP_MINUTES.indexOf(Number(button.dataset.min)), next = STOP_MINUTES[(i + 1) % STOP_MINUTES.length];
+      this.setPrefs(q=>{ q.ui.stopped_min = {...(isObj(q.ui.stopped_min) ? q.ui.stopped_min : {}),[id]:next}; });
+    }
     if (act === 'silent-hrs' && [12,24,48].includes(Number(button.dataset.val))) this.setPrefs(q=>{ q.ui.silent_hours = Number(button.dataset.val); });
     if (act === 'done-min' && [0,15,30,60].includes(Number(button.dataset.val))) this.setPrefs(q=>{ q.ui.notice_done_min = Number(button.dataset.val); delete q.ui.notice_done_keep; });
     if (act === 'bin-today') this.setPrefs(q=>{ q.ui.bins_today_until = button.dataset.val; });
-    if (act === 'ui-flag' && ['persons_address','bins_tab','pets_hidden','pollen_web'].includes(button.dataset.key)) this.setPrefs(q=>{ q.ui[button.dataset.key] = button.dataset.val === 'true'; });
+    if (act === 'ui-flag' && ['persons_address','bins_tab','bins_in_events','pets_hidden','pollen_web'].includes(button.dataset.key)) this.setPrefs(q=>{ q.ui[button.dataset.key] = button.dataset.val === 'true'; });
     if (act === 'ui-move' || act === 'ui-del') this.setPrefs(q=>{
       const key = button.dataset.key, list = strList(q.ui[key]), i = list.indexOf(button.dataset.val), j = i + Number(button.dataset.dir || 0);
       if (i < 0) return;
@@ -12217,7 +15162,11 @@ class AuraDomu extends HTMLElement {
         menu.querySelector('summary')?.focus({preventScroll:true});
       }
     }
-    if (act === 'sec-edit') { this.secEdit = !this.secEdit; this.queue(); }
+    if (act === 'sec-edit') {
+      if (this.lockArm?.startsWith('sec-action:')) { this.lockArm = null; clearTimeout(this.lockArmTimer); }
+      this.secEdit = !this.secEdit;
+      this.queue();
+    }
     if (act === 'sec-jump') this.secJump(button.dataset.val);
     if (act === 'sport' && ['f1','football','both','none'].includes(button.dataset.mode)) this.setSport(button.dataset.mode);
     if (act === 'fb-team') this.setFootballPref('team',button.dataset.val);
@@ -12278,6 +15227,7 @@ class AuraDomu extends HTMLElement {
     if (act === 'energy-del') { const key = button.dataset.key, eid = button.dataset.id; this.setPrefs(p=>{ const rest = strList(p.energy[key]).filter(x=>x !== eid); if (rest.length) p.energy[key] = rest; else delete p.energy[key]; }); }
     if (act === 'pv-forecast') { this.setPrefs(p=>{ if (p.energy.forecast === false) delete p.energy.forecast; else p.energy.forecast = false; }); }
     if (act === 'energy-flip') { const eid = button.dataset.id; this.setPrefs(p=>{ const now = strList(p.energy.invert), on = now.includes(eid); const next = on ? now.filter(x=>x !== eid) : [...now,eid].slice(-10); if (next.length) p.energy.invert = next; else delete p.energy.invert; }); }
+    if (act === 'orb' && this.bloomTap()) { if (this.ui.event) this.showEvent(null); return; }
     if (act === 'orb') this.ui.event ? this.showEvent(null) : this.showEvent(this.events[0] || {title:T('Stan domu'),text:this.snapshot.brief,kind:'status'});
     if (act === 'power' && this.snapshot.power) this.showEvent({text:T('Chwilowy pobór mocy domu'),kind:'energy',livePower:true});
     if (act === 'close-event') this.showEvent(null);
@@ -12287,6 +15237,7 @@ class AuraDomu extends HTMLElement {
     if (act === 'all-off') void this.allOff();
     if (act === 'temp') this.stepTemp(id,Number(step));
     if (act === 'scene') void this.activateScene(id);
+    if (act === 'sec-action-run' && !(ev.detail > 1)) void this.runSecurityAction(id);
     if (act === 'valve' && ['open_valve','close_valve'].includes(button.dataset.cmd)) void this.call(id,'valve',button.dataset.cmd,{entity_id:id},'Urządzenie nie przyjęło polecenia.');
     if (act === 'press') void this.call(id,'button','press',{entity_id:id},'Urządzenie nie przyjęło polecenia.');
     if (act === 'hvac') void this.call(`${id}:set_hvac_mode`,'climate','set_hvac_mode',{entity_id:id,hvac_mode:button.dataset.val},'Termostat nie przyjął zmiany.');
@@ -12307,12 +15258,8 @@ class AuraDomu extends HTMLElement {
     if (act === 'lock') void this.lockCmd(id,button.dataset.cmd);
     if (act === 'gate-open' && this.armTap(`${id}:open`)) void this.call(`${id}:open_cover`,'cover','open_cover',{entity_id:id},'Brama nie przyjęła polecenia.');
     if (act === 'vacuum') void this.call(`${id}:${button.dataset.cmd}`,'vacuum',button.dataset.cmd,{entity_id:id},'Odkurzacz nie przyjął polecenia.');
+    if (act === 'media-shortcut') void this.mediaCmd(id,button.dataset.cmd);
     if (act === 'media') void this.call(`${id}:${button.dataset.cmd}`,'media_player',button.dataset.cmd,{entity_id:id},'Odtwarzacz nie przyjął polecenia.');
-    if (act === 'alarm') {
-      // fork: rozbrojenie dopiero po drugim stuknięciu (jak odblokowanie zamka), uzbrojenie od razu
-      const cmd = button.dataset.cmd;
-      if (['arm_home','arm_away','arm_night','arm_vacation','disarm'].includes(cmd) && (cmd !== 'disarm' || this.armTap(`${id}:disarm`))) void this.call(`${id}:${cmd}`,'alarm_control_panel',`alarm_${cmd}`,{entity_id:id},'Centrala alarmu nie przyjęła polecenia.');
-    }
     if (act === 'select') void this.call(id,'select','select_option',{entity_id:id,option:button.dataset.option},'Nie udało się zmienić trybu.');
   }
 
@@ -12441,10 +15388,9 @@ class AuraDomu extends HTMLElement {
     },650));
   }
 
-  async activateScene(id) {
+  async activateScene(id,highlight = true) {
     if (this.pending.has(id)) return;
-    this.lastPreset = {id,at:Date.now()};
-    this.queue();
+    if (highlight) { this.lastPreset = {id,at:Date.now()}; this.queue(); }
     const domain = id.split('.')[0];
     if (domain === 'scene') await this.call(id,'scene','turn_on',{entity_id:id},'Nie udało się włączyć sceny.');
     else if (domain === 'script') await this.call(id,'script','turn_on',{entity_id:id},'Urządzenie nie przyjęło polecenia.');
@@ -12523,7 +15469,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.19.42-plus.6 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.19.62-plus.1 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];

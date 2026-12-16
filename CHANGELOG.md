@@ -1,31 +1,247 @@
 # Changelog
 
-## 0.19.42-plus.6 — fork effendieffendi
+## 0.19.62-plus.1 — fork effendieffendi (na bazie 0.19.62)
 
-- **Plan 3D:** domyślnie `theme: panel` – styl i kolor akcentu wybrane w panelu NeonPlan w pasku bocznym na tym urządzeniu (bez wyboru: styl domu).
+- Dodatki forka przeniesione na upstream 0.19.62: cena w zł z progami, automatyzacje/skrypty w scenach, kosze z sensorów (`bins.entities`), lokalna stacja na Pogodzie (`local_weather`), menu pod nagłówkiem (`nav: row`), zakładka Plan 3D (`neonplan`).
+- Strefy alarmu forka usunięte: upstream ma teraz własną sekcję „Centrala alarmowa” z przyciskami (`security_page.alarm` jako lista).
 
-## 0.19.42-plus.5 — fork effendieffendi
+## 0.19.62
 
-- **Plan 3D:** ramka w barwach sceny NeonPlan w stylu domu (jasny teren zamiast ciemnego neonu).
+- PL: **Przyciski odtwarzacza w jednym rzędzie (#246):** od 0.19.60 przyciski na karcie odtwarzacza na zakładce Multimedia układały się w kolumny. Teraz odtwarzanie jest znów po lewej, a głośność i zasilanie po prawej.
+- EN: **Media player buttons in one row (#246):** since 0.19.60 the buttons on a media player card on the Media tab were stacked in columns. Playback is back on the left, volume and power on the right.
+- PL: **„Ukryty” nagłówek w ciemnym motywie (#245):** rozmiar nagłówka „Ukryty” chowa teraz obrazek także w ciemnym motywie.
+- EN: **"Hidden" page header in the dark theme (#245):** the "Hidden" header size now hides the picture in the dark theme too.
+- PL: **Schowane odtwarzacze tylko w Dostosuj (#244):** lista schowanych odtwarzaczy na zakładce Multimedia pokazuje się tylko przy otwartym ⚙, bo służy do ich przywracania.
+- EN: **Hidden players only in Customise (#244):** the list of hidden players on the Media tab shows only while ⚙ is open, because it is only used to bring them back.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
 
-## 0.19.42-plus.4 — fork effendieffendi
+## 0.19.61
 
-- **Zakładka Plan 3D:** `neonplan: true` (albo obiekt z opcjami karty `custom:neonplan3d-card`) dodaje zakładkę z planem NeonPlan 3D w neonowej ramce jak panel w pasku bocznym; domyślnie styl domu (`theme: house`) i wysokość do dołu ekranu.
+- PL: **Rysunki dla każdego sportu:** kafelek meczu na zakładce Sport ma teraz własny rysunek w jasnym i ciemnym motywie dla futbolu amerykańskiego, koszykówki, hokeja, baseballu, siatkówki, futbolu australijskiego, krykieta, tenisa, golfa, MMA i wyścigów. Inny sport dostaje ogólny rysunek stadionu.
+- EN: **Drawings for every sport:** the match card on the Sport tab now has its own light and dark drawing for American football, basketball, hockey, baseball, volleyball, Australian football, cricket, tennis, golf, MMA and racing. Any other sport gets a general stadium drawing.
+- PL: **Sport w ciemnym motywie:** rysunek boiska w kafelku meczu był jasny; teraz używa ciemnej wersji.
+- EN: **Sport in the dark theme:** the pitch drawing on the match card was light; it now uses its dark version.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
 
-## 0.19.42-plus.3 — fork effendieffendi
+## 0.19.60
 
-- **Menu pod nagłówkiem:** `nav: row` (albo Ustawienia → Menu → Pod nagłówkiem) przenosi belkę zakładek do osobnego wiersza na całą szerokość; w górnym wierszu zostają logo, „Połączono z HA” i dwie ikony.
+- PL: **Odtwarzacz dla telewizora i z Domu (#111):** okno odtwarzacza działa też dla telewizora i otwiera się z Domu; grający sprzęt pokazuje na Domu okładkę i tytuł. W oknie jest wybór odtwarzacza, źródła i trybu dźwięku, a dla telewizora z encją `remote` (Android TV, Apple TV, Roku, Samsung, LG webOS) prosty pilot.
+- EN: **Player for TVs and from Home (#111):** the player dialog now also works for TVs and opens from Home; a playing device shows its artwork and title on Home. The dialog lets you pick the player, source and sound mode, and a TV with a `remote` entity (Android TV, Apple TV, Roku, Samsung, LG webOS) gets a simple remote.
+- PL: **Zewnętrzny głośnik dla telewizora:** głośność i wyciszenie telewizora mogą iść na wybrany soundbar (okno odtwarzacza → „Zewnętrzny głośnik”). Bez wyboru Aura bierze soundbar z tego samego urządzenia albo jedyny soundbar w tym samym pokoju.
+- EN: **External speaker for a TV:** TV volume and mute can go to a chosen soundbar (player dialog → "External speaker"). Without a choice Aura uses the soundbar of the same device, or the only soundbar in the same room.
+- PL: **Wywozy w Kalendarzu (#239):** Ustawienia → Kalendarze → „Odbiory odpadów wśród wydarzeń” pokazuje daty wywozu na liście i w widoku miesiąca. Domyślnie wyłączone; zakładka Kosze się nie zmienia.
+- EN: **Collections in Calendar (#239):** Settings → Calendars → "Waste collections in calendar events" shows collection dates in the list and the month view. Off by default; the Bins tab stays the same.
+- PL: **Kalendarz i kosze na wygaszaczu (#234):** w ustawieniach wygaszacza (każdy styl poza czarnym) można włączyć najbliższe wydarzenie i najbliższy wywóz. Ustawienie dla tego urządzenia, domyślnie wyłączone.
+- EN: **Calendar and bins on the screen saver (#234):** in the screen saver settings (every style except black) you can show the next event and the next collection. The setting is per device and off by default.
+- PL: **Stan Ochrony (#238):** Dom i Ochrona pokazują alarm, drzwi, okna, garaż i zamki według tych samych zasad. Drzwi, okna i grupy mieszane mają własne nazwy, brama garażowa pokazuje otwarte/zamknięte, a brak odczytu albo zablokowany zamek nie wyglądają już jak „wszystko zamknięte”.
+- EN: **Security status (#238):** Home and Security show the alarm, doors, windows, garage and locks with the same rules. Doors, windows and mixed groups have their own labels, a garage door shows open or closed, and a missing reading or a jammed lock no longer looks like "all closed".
+- PL: **Przygotowanie pod nowe typy kafelków (#217):** własne zakładki zachowują przyszłe specjalne kafelki przy zapisie, kopii i wczytaniu kopii, a jednoczesne zmiany z dwóch urządzeń nie nadpisują się po cichu. Nowych kafelków nie da się jeszcze dodać. Najlepiej mieć tę samą wersję Aury na wszystkich urządzeniach.
+- EN: **Groundwork for new tile types (#217):** own tabs keep future specialised tiles when saving, backing up and restoring, and changes made on two devices at once no longer overwrite each other silently. New tiles cannot be added yet. Please use the same Aura version on all devices.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
 
-## 0.19.42-plus.2 — fork effendieffendi
+## 0.19.59
 
-- **Lokalna stacja na zakładce Pogoda:** `local_weather` – kafel z temperaturą, wilgotnością, ciśnieniem i natężeniem światła z własnej stacji (np. Nettigo Air Monitor) oraz dowolnymi czujnikami w `entities`.
+- PL: **Chipy na własnych zakładkach (#240):** chipy dodane do kafelka na własnej zakładce pokazują się teraz pod jego wartością, tak jak na kafelkach dodanych w innych miejscach. Chip bez odczytu znika.
+- EN: **Chips on own tabs (#240):** chips you add to a tile on your own tab now show under the tile's value, like on tiles added elsewhere. A chip without a reading is left out.
+- PL: **Ustawienia a konta HA:** zapis ustawień, który czekał albo trwał w chwili zmiany konta Home Assistant, mógł trafić na nowe konto. Teraz zapis zawsze zostaje przy koncie, na którym się zaczął; niezapisane zmiany poprzedniego konta pójdą do HA, gdy to konto znów otworzy pulpit.
+- EN: **Settings and HA accounts:** a settings save that was still waiting or in progress when the Home Assistant account changed could end up on the new account. A save now always stays with the account it started on; unsaved changes of the previous account are sent the next time that account opens the dashboard.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
 
-## 0.19.42-plus.1 — fork effendieffendi (na bazie 0.19.42)
+## 0.19.58
 
-- **Cena prądu w zł z kolorem:** przy cenie w PLN/zł kafel Energia na Domu znów pokazuje „tanio / średnio / drogo”; `price_cheap` i `price_expensive` podaje się w złotych (domyślnie 0,6 i 1).
-- **Skrypty i automatyzacje w `scenes`:** `automation.*` uruchamia `automation.trigger`; skrypt i automatyzacja podświetlają się wg `last_triggered`.
-- **Strefy alarmu z przyciskami:** sekcja „Strefy alarmu” na Ochronie dla `security_page.alarms` (Dom / Poza domem / Noc / Wakacje wg `supported_features`, rozbrojenie po drugim stuknięciu, strefa z kodem otwiera okno HA).
-- **Kosze z sensorów:** `bins.entities` – sensory z datą najbliższego odbioru (stan `RRRR-MM-DD` albo liczba dni), z `color`, `type` i `name` jak w `bins.schedule`.
+- PL: **Jakość powietrza (#236):** stacje InPost Air są wykrywane same, bez konfiguracji. Aura rozumie też europejski indeks jakości powietrza (dobra, dostateczna, umiarkowana, zła, bardzo zła, skrajnie zła) na jego własnej skali; tekstowy indeks działa bez względu na wielkość liter. Gdy stacja podaje dwa indeksy, Aura bierze ten, który rozumie.
+- EN: **Air quality (#236):** InPost Air stations are found by themselves, with no configuration. Aura also understands the European air quality index (good, fair, moderate, poor, very poor, extremely poor) on its own scale; a text index works in any letter case. When a station gives two indexes, Aura uses the one it understands.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.57
+
+- PL: **Wirtualne urządzenia w „Dostosuj” pokoju (#221):** przyciski „Dodaj wirtualne urządzenie”, edycja wirtualnego urządzenia i przycisk przywracania ukrytego kafelka wirtualnego znowu działają. Gdy jedyną zmianą w pokoju jest ukryty kafelek wirtualny, pojawia się też „Przywróć domyślne”.
+- EN: **Virtual devices in room Customise (#221):** the "Add virtual device" button, editing a virtual device and the button that shows a hidden virtual device tile work again. When the only change in a room is a hidden virtual device tile, "Restore defaults" now shows too.
+- PL: **Piętra w Pokojach i Roletach:** kolejność pięter wykrytych z Home Assistanta zostaje po zmianie nazwy piętra (Aura zapamiętuje piętro po jego ID). Dotychczasowa kolejność przenosi się sama.
+- EN: **Floors in Rooms and Covers:** the order of floors found in Home Assistant stays when you rename a floor (Aura now remembers a floor by its ID). Your current order carries over.
+- PL: **Kolejność sekcji:** sekcja, która chwilowo nie ma danych (np. urządzenie offline), zachowuje swoje miejsce, gdy przestawiasz pozostałe.
+- EN: **Section order:** a section that is temporarily unavailable (for example an offline device) keeps its place when you reorder the others.
+- PL: **Kopia ustawień ekranu** zapamiętuje też widok Kalendarza (lista albo miesiąc).
+- EN: **Screen settings backup** now also keeps the Calendar view (list or month).
+- PL: Na Domu i w Ochronie przycisk w „Dostosuj” nazywa się teraz „Przywróć układ kafelków”, żeby było jasne, co przywraca.
+- EN: In Home and Security Customise the button is now called "Reset tile layout", so it is clear what it resets.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.56
+
+- PL: **Komunikat „Urządzenie przestało pracować” (#189):** dla urządzeń, które mają pracować bez przerwy, np. pompy przydomowej oczyszczalni albo zamrażarki. W **Ustawienia → Dom → Komunikaty na Domu → Urządzenia, które mają stale pracować** wybierasz ich czujniki mocy, a stuknięcie czasu obok nazwy zmienia go (15 min, 30 min, 1, 3 albo 6 godz.; domyślnie 30 min). Gdy moc spadnie do około 0 W (2 W lub mniej) na dłużej niż ten czas, na Domu pojawia się czerwony komunikat „Ważne”, np. „Nie pracuje: Pompa · 0 W · od 45 min”. Brak odczytu z czujnika nie jest liczony jako postój. Źródło wyłączysz przełącznikiem „Urządzenie przestało pracować”.
+- EN: **"Device stopped" notice (#189):** for devices that should run all the time, like a septic tank aerator pump or a freezer. In **Settings → Home → Notices on Home → Devices that should always run** pick their power sensors; tap the time next to a name to change it (15 min, 30 min, 1, 3 or 6 h; 30 min by default). When power drops to about 0 W (2 W or less) for longer than that time, a red "Important" notice shows on Home, e.g. "Not running: Pump · 0 W · for 45 min". A sensor with no reading does not count as stopped. Turn the source off with the "Device stopped" switch.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.55
+
+- PL: **Krótsze i prostsze Ustawienia:** sześć sekcji (Wygląd, Dom, Energia, Ogrzewanie, Urządzenia, Zaawansowane) jest teraz zwiniętych, a pod nazwą każdej sekcji widać krótki stan, np. „Karty na Domu: 6/10”. Stuknięcie otwiera sekcję, a kafelki wyrastają z wklęsłego kółka jak na zakładkach i chowają się w nie przy zamykaniu. Wyszukiwarka sama otwiera sekcje z wynikami. Rząd przycisków skrótów u góry zniknął, bo zastępują go nagłówki sekcji.
+- EN: **Shorter, simpler Settings:** the six sections (Appearance, Home, Energy, Heating, Devices, Advanced) are now folded, and each one shows a short state under its name, e.g. "Home screen cards: 6/10". A tap opens a section: its tiles grow out of a concave dot like on the tabs and sink back into it when you close it. Search opens the sections with results. The row of shortcut buttons at the top is gone, the section headers replace it.
+- PL: **Mniejsze kafelki w Ustawieniach:** „Ten ekran” dzieli się na „Ten ekran”, „Menu i ekran Domu” oraz „Wygaszacz i animacje”; „Dom i domownicy” na „Dom i domownicy”, „Osoby”, „Kalendarze”, „Kosze” i „Pogoda”; „Czujniki energii” na „Czujniki energii”, „Cena prądu” i „Szczyt mocy”. Każde ustawienie zostaje w tej samej sekcji i działa jak dotąd.
+- EN: **Smaller tiles in Settings:** "This screen" splits into "This screen", "Menu and Home screen" and "Screen saver and animations"; "Home and household" into "Home and household", "People", "Calendars", "Bins" and "Weather"; "Energy sensors" into "Energy sensors", "Electricity price" and "Power peak". Every setting stays in the same section and works as before.
+- PL: **Spokojniejsze kafelki pod myszką:** w Ustawieniach kafelek tylko lekko się unosi, bez przechyłu, więc łatwiej trafić w przyciski. Duże kafelki na innych zakładkach przechylają się słabiej.
+- EN: **Calmer tiles under the mouse:** in Settings a tile only lifts slightly, without tilting, so buttons are easier to hit. Large tiles on other tabs tilt less.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.54
+
+- PL: **Własne odbiorniki na diagramie przepływu energii (#40):** urządzenia takie jak grzałka PV (np. Ohmpilot) pokazujesz jako osobne gałęzie domu. Wybierzesz je w **Ustawienia → Czujniki energii → Odbiorniki na diagramie** albo w YAML `energy_page.flow_devices` (nazwa, czujnik mocy, ikona). Na diagramie mieszczą się 4, każdy ma też kafelek w bloku **Przepływ energii** (ukrywanie i przesuwanie w trybie **Dostosuj**).
+- EN: **Own consumers in the energy flow diagram (#40):** devices such as a PV heating rod (e.g. Ohmpilot) show as separate branches of the home. Pick them in **Settings → Energy sensors → Consumers in the diagram** or in YAML `energy_page.flow_devices` (name, power sensor, icon). The diagram fits 4, and each one also gets a tile in the **Energy flow** block (hide and move it in **Customise** mode).
+- PL: **Dodatkowy odczyt na kafelkach urządzeń energii (#40):** np. temperatura wody pod mocą grzałki. Stuknij kafelek urządzenia i dodaj chipy (jak na kafelkach Domu) albo wpisz `extra` w `energy_page.devices`.
+- EN: **Extra readings on energy device tiles (#40):** for example the water temperature under the heating rod's power. Tap a device tile and add chips (like on Home tiles), or set `extra` in `energy_page.devices`.
+- PL: **Poprawki wykrywania AGD w trybie Auto (#219):** wybór programu piekarnika działa też, gdy nazwa encji to np. „Programm”; pralki, zmywarki i suszarki pokazują „Czas trwania” zamiast „Czas wizyty”; robot sprzątający ze stacją myjącą (np. Dreame) nie pojawia się już jako pralka.
+- EN: **Appliance detection fixes in Auto mode (#219):** the oven programme picker also works when the entity is named e.g. "Programm"; washers, dishwashers and dryers show "Duration" instead of "Visit length"; a robot vacuum with a self-wash base (e.g. Dreame) no longer shows up as a washer.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.53
+
+- PL: **Szczyt mocy na zakładce Energia (#42):** dla taryf mocowych (opłata za najwyższą średnią moc w okresie, np. 15 min). Nowy kafelek w bloku **Liczniki** pokazuje prognozę albo średnią bieżącego okresu, pasek do limitu z progiem ostrzeżenia (zielony, ostrzeżenie, powyżej limitu), poprzedni okres, najwyższy w miesiącu i czas do końca okresu. Wszystko liczy Home Assistant, Aura tylko pokazuje czujniki. Ustawisz to w **Ustawienia → Czujniki energii → Szczyt mocy** (czujniki w W, kW albo MW, limit jako liczba w kW albo encja, długość okresu, próg ostrzeżenia, opcjonalnie czujnik końca okresu) albo w YAML `energy_page.peak`. Kafelek ukryjesz i przesuniesz w trybie **Dostosuj**.
+- EN: **Power peak on the Energy tab (#42):** for capacity tariffs (you pay for the highest average power in an interval, e.g. 15 min). A new tile in the **Meters** block shows the forecast or the current interval average, a bar towards the limit with a warning mark (green, warning, over the limit), the last interval, the highest this month and the time left in the interval. Home Assistant does all the calculations, Aura only shows the sensors. Set it up in **Settings → Energy sensors → Power peak** (sensors in W, kW or MW, a limit as a number in kW or an entity, interval length, warning threshold, optional interval end sensor) or in YAML `energy_page.peak`. You can hide and move the tile in **Customise** mode.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.52
+
+- PL: **Widok miesiąca w Kalendarzu (#211):** w zakładce Kalendarz przełączysz **Lista / Miesiąc**. Strzałkami ‹ › przejdziesz do innych miesięcy, **Dziś** wraca do bieżącego, a stuknięcie dnia pokazuje jego wydarzenia. Kropki mają kolory kalendarzy, a tydzień zaczyna się od dnia ustawionego w profilu Home Assistanta. Wydarzenia pobierają się dla widocznego miesiąca, więc sprawdzisz też terminy za kilka miesięcy. Lista 14/60 dni działa jak dotąd.
+- EN: **Month view in the Calendar (#211):** on the Calendar tab switch between **List / Month**. Use ‹ › to move between months, **Today** to come back, and tap a day to see its events. Dots use the calendar colours, and the week starts on the day set in your Home Assistant profile. Events load for the visible month, so you can check dates months ahead. The 14/60-day list works as before.
+- PL: **Karta „Kalendarz: miesiąc” na Domu (#211):** opcjonalna karta na pełną szerokość z tym samym widokiem miesiąca. Włączysz ją trybikiem na Domu albo w **Ustawienia → Karty na Domu**.
+- EN: **“Calendar: month” card on Home (#211):** an optional full-width card with the same month view. Turn it on with the cog on Home or in **Settings → Home cards**.
+- PL: **Wirtualne urządzenia w trybie automatycznym (#166):** od Home Assistanta 2025.12 administrator doda w **Ustawienia → Urządzenia w Aura → Dodaj wirtualne urządzenie** własny kafelek urządzenia z wybranych encji (np. pralka z gniazdka albo jakość wody w basenie): pokój, ikona, główny stan i do 12 wierszy. Definicje są wspólne dla wszystkich użytkowników pulpitu, a każdy może kafelek ukryć albo przesunąć w trybie **Dostosuj** pokoju. Encje zostają też widoczne jako zwykłe kafelki.
+- EN: **Virtual devices in auto mode (#166):** on Home Assistant 2025.12 or later an admin can open **Settings → Devices in Aura → Add virtual device** to build a device tile from chosen entities (for example a washer on a smart plug or pool water quality): room, icon, primary status and up to 12 rows. Definitions are shared by all users of the dashboard, and everyone can hide or move the tile in the room's **Customise** mode. The entities also stay visible as normal tiles.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.51
+
+- PL: **Ustawienia nie przeskakują przy zmianach stanu (#203):** gdy Home Assistant odświeża urządzenia, strona Ustawień zostaje w tym samym miejscu i da się przewinąć do ostatnich ustawień.
+- EN: **Settings no longer jump during state updates (#203):** when Home Assistant updates devices, the Settings page keeps its scroll position, so the last settings can be reached.
+- PL: **Kula na Domu zostaje u góry (#63):** gdy pod sceną jest prognoza albo komunikaty, kula zostaje w pierwszym rzędzie także na wąskich ekranach i przy menu z boku.
+- EN: **The Home orb stays at the top (#63):** with the forecast or notices below the scene, the orb stays in the first row, also on narrow screens and with the side menu.
+- PL: **Własny tekst nagłówka na własnych zakładkach (#206):** w edycji własnej zakładki z obrazkiem wybierzesz **Automatycznie**, **Własny tekst** (do 80 znaków) albo **Bez tekstu**. Ustawienie trafia do kopii zapasowej.
+- EN: **Own header text on custom tabs (#206):** when editing a custom tab with a picture, choose **Automatic**, **Custom text** (up to 80 characters) or **No text**. The setting is included in backups.
+- PL: **Wybór urządzenia osoby (#127):** gdy osoba ma kilka urządzeń (np. telefon i tablet), na zakładce Osoby wybierzesz, z którego Aura bierze baterię, ładowanie i lokalizację. Domyślnie zostaje **Automatycznie**.
+- EN: **Choose the device for each person (#127):** when a person has several devices (for example a phone and a tablet), pick on the People tab which one Aura uses for battery, charging and location. **Automatic** stays the default.
+- PL: **Akcje na Ochronie (#205):** w **Ochrona → Dostosuj → Dodaj akcję** dodasz przyciski `input_button` i `button` z Home Assistant. Każda akcja może mieć własną nazwę, ikonę i drugie stuknięcie dla potwierdzenia.
+- EN: **Actions on the Security tab (#205):** in **Security → Customise → Add action** add Home Assistant `input_button` and `button` entities. Each action can have its own name, icon and a second tap to confirm.
+- PL: **Źródło pogody i jednostka deszczu (#202):** w **Ustawienia → Dom → Dom i domownicy → Źródło pogody** wybierzesz encję pogody dla zakładki Pogoda, Domu i Ogrzewania. Opady na zakładce Pogoda są w jednostce z Home Assistanta (np. cale zamiast mm).
+- EN: **Weather source and rain unit (#202):** in **Settings → Home → Home and household → Weather source** pick the weather entity for the Weather tab, Home and Heating. Rain on the Weather tab uses the unit from Home Assistant (for example inches instead of mm).
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.50
+
+- PL: **Nagłówek „Teraz” zostaje po ukryciu wszystkich kafelków (#200):** gdy w trybie **Dostosuj** ukryjesz wszystkie kafelki „Teraz” na Domu, nagłówek z trybikiem już nie znika. Pod nim pojawia się podpowiedź „Wszystkie kafelki są ukryte. Stuknij trybik, aby je pokazać.”, a trybik pozwala przywrócić kafelki.
+- EN: **The “Now” heading stays when all tiles are hidden (#200):** when you hide all “Now” tiles on Home in **Customise** mode, the heading with its cog no longer disappears. A short note says “All tiles are hidden. Tap the cog to show them.”, and the cog brings the tiles back.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.49
+
+- PL: **„Wyczyść wszystkie” dla komunikatów na Domu (#199):** przy co najmniej dwóch komunikatach pojawia się przycisk „Wyczyść wszystkie”. Pierwsze stuknięcie prosi o potwierdzenie, drugie usuwa komunikaty. Komunikaty Home Assistanta są usuwane w HA jeden po drugim (tylko te, które pokazuje Aura), a komunikaty Aury wracają dopiero przy zmianie stanu, tak jak po ×.
+- EN: **“Clear all” for notices on Home (#199):** with two or more notices a “Clear all” button appears. The first tap asks you to confirm, the second clears the notices. Home Assistant notifications are dismissed in HA one by one (only the ones Aura shows), and Aura's own notices come back only when the state changes, just like with ×.
+- PL: **Kolejność kamer na Ochronie (#197):** w trybie **Dostosuj** kamery można przesuwać strzałkami, ukrywać i przywracać z listy ukrytych kafelków.
+- EN: **Camera order on the Security tab (#197):** in **Customise** mode cameras can be moved with the arrows, hidden, and restored from the list of hidden tiles.
+- PL: **Nazwa zaworu, odkurzacza i wentylatora (#196):** kafelek pokazuje nazwę ustawioną w ustawieniach urządzenia w Aurze, a nie nazwę domyślną.
+- EN: **Valve, vacuum and fan names (#196):** the tile shows the name set in the device settings in Aura, not the default name.
+- PL: **Nowy język: ukraiński (#198).**
+- EN: **New language: Ukrainian (#198).**
+- PL: W trybie **Dostosuj** kafelek, który jest sam w swojej grupie (np. Pokoje na Domu), nie pokazuje już wyszarzonych strzałek.
+- EN: In **Customise** mode a tile that is alone in its group (for example Rooms on Home) no longer shows greyed-out arrows.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.48
+
+- PL: **Nagłówki na własnych zakładkach (#191):** w trybie **Dostosuj** własnej zakładki przycisk „Dodaj nagłówek” dzieli kafelki na nazwane grupy, np. „Otwarte” i „Zamknięte”. Nagłówek można przemianować, przesunąć razem z jego kafelkami, ukryć albo usunąć (kafelki przechodzą wtedy do grupy wyżej). Kafelki przechodzą między grupami strzałkami albo przyciskiem „Przenieś do…”. Bez nagłówków zakładka wygląda jak dotąd.
+- EN: **Headers on your own tabs (#191):** in **Customise** mode on your own tab, “Add header” splits the tiles into named groups, for example “Open” and “Closed”. A header can be renamed, moved together with its tiles, hidden or removed (its tiles then go to the group above). Tiles move between groups with the arrows or with “Move to…”. Without headers the tab looks as before.
+- PL: **Ukrycie sekcji Pokoje na Domu (#192):** w trybie **Dostosuj** na Domu całą sekcję Pokoje można ukryć i przywrócić z listy ukrytych kafelków.
+- EN: **Hide the Rooms section on Home (#192):** in **Customise** mode on Home the whole Rooms section can be hidden, and restored from the list of hidden tiles.
+- PL: **Kalendarz (#193):** wydarzenie całodniowe, które skończyło się wczoraj, nie pokazuje się już pod „Dziś”.
+- EN: **Calendar (#193):** an all-day event that ended yesterday no longer shows under Today.
+- PL: **Własny obrazek na górze zakładki (#194):** w ciemnym motywie można wybrać „Wtopiony w tło” (jak dotąd) albo „Bez zmian”. Tekst na obrazku nie znika już po zmianie obrazka.
+- EN: **Own picture at the top of a tab (#194):** in the dark theme you can choose “Blended in” (as before) or “As it is”. The text on the picture no longer disappears after you change the picture.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.47
+
+- PL: **Centrala alarmowa na Ochronie (#15):** nowa sekcja „Centrala alarmowa” z kafelkiem dla każdej centrali `alarm_control_panel` (także kilku central lub sekcji, np. Jablotron). Kafelek pokazuje stan i tylko te tryby, które centrala obsługuje: W domu, Poza domem, Noc, Urlop, Własny. Gdy centrala wymaga kodu, otwiera się okienko z klawiaturą; na ekranie widać same kropki, a kod nie jest nigdzie zapisywany. Bez kodu rozbrojenie wymaga drugiego stuknięcia. Sekcja pokazuje się tylko wtedy, gdy jest centrala, i można ją ukryć lub przesunąć w trybie **Dostosuj**.
+- EN: **Alarm panel on the Security tab (#15):** a new “Alarm panel” section with a tile for each `alarm_control_panel` (also several panels or sections, e.g. Jablotron). The tile shows the state and only the modes the panel supports: Home, Away, Night, Vacation, Custom. When the panel needs a code, a small keypad window opens; the screen shows dots only and the code is never saved. Without a code, disarming needs a second tap. The section only appears when there is an alarm panel, and it can be hidden or moved in **Customise** mode.
+- PL: **Chipy na dodanych kafelkach (#188):** kafelek dodany w trybie **Dostosuj** może pokazywać do 3 chipów z wartościami innych encji pod swoją wartością, np. opóźnienie obok najbliższego odjazdu. Ustawia się je przyciskiem **Chipy** przy kafelku; dla każdego chipu można wybrać „Ukryj przy 0” oraz „+” i ciepły kolor powyżej 0. Chip bez odczytu znika.
+- EN: **Chips on added tiles (#188):** a tile added in **Customise** mode can show up to 3 chips with values of other entities below its value, for example a delay next to the next departure. Set them with the **Chips** button on the tile; for each chip you can choose “Hide at 0” and “+” with a warm colour above 0. A chip without a reading disappears.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.46
+
+- PL: **„Ostatni ruch” po restarcie HA (#94):** kafelki ruchu na Ochronie pokazują prawdziwy czas ostatniego ruchu z historii HA, a nie chwilę restartu Home Assistanta.
+- EN: **“Last motion” after an HA restart (#94):** motion tiles on the Security tab show the real time of the last motion from the HA history, not the moment Home Assistant restarted.
+- PL: **Czujnik ruchu otwiera kamerę (#94):** stuknięcie w kafelek ruchu na Ochronie otwiera kamerę z tego samego miejsca (wpis kamery w YAML, to samo urządzenie albo jedyna kamera w tym obszarze). Bez pasującej kamery otwiera się okno czujnika jak dotąd.
+- EN: **Motion sensors open the camera (#94):** tapping a motion tile on the Security tab opens the camera from the same place (the camera entry in YAML, the same device, or the only camera in that area). Without a matching camera the sensor dialog opens as before.
+- PL: **Kafelek ceny prądu: najniższa, najwyższa i średnia (#183):** przy cenach dynamicznych kafelek „Cena prądu” na Energii pokazuje najniższą i najwyższą cenę dnia z godziną, średnią oraz etykietę „Teraz” przy aktualnej cenie.
+- EN: **Electricity price tile: low, high and average (#183):** with dynamic prices the “Electricity price” tile on the Energy tab shows today's lowest and highest price with the time, the average, and a “Now” label on the current price.
+- PL: **Menu z samymi ikonami (#186, #187):** w *Ustawienia → Menu → Wygląd menu* można wybrać **Tylko ikony**, żeby na telefonie mieściło się więcej zakładek. Wybór dotyczy tego ekranu i działa z menu górnym, bocznym i dolnym.
+- EN: **Icon-only menu (#186, #187):** in *Settings → Menu → Menu appearance* you can choose **Icons only** so more tabs fit on a phone. The choice applies to this screen and works with the top, side and bottom menu.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.45
+
+- PL: **Pokój otwiera się z Domu przy ukrytej zakładce Pokoje (#180, #182):** stuknięcie w pokój na Domu otwiera go także wtedy, gdy zakładka Pokoje jest ukryta.
+- EN: **Rooms open from Home when the Rooms tab is hidden (#180, #182):** tapping a room on Home now opens it even when the Rooms tab is hidden.
+- PL: **Lepsze ikony i tła pokoi w 17 językach (#176, #179):** ikona i rysunek pokoju korzystają z tych samych wzorców nazw, więc np. niemieckie, holenderskie i inne nazwy pokoi dostają właściwy obrazek.
+- EN: **Better room icons and backgrounds in 17 languages (#176, #179):** the room icon and the room drawing now use the same name patterns, so German, Dutch and other room names get the right picture.
+- PL: **Presety Versatile Thermostat (#93):** przyciski termostatu pokazują „Boost” zamiast „Turbo” i „Ręcznie” zamiast „Normalny” dla presetu `none`. Klimatyzacja bez zmian.
+- EN: **Versatile Thermostat presets (#93):** thermostat buttons show “Boost” instead of “Turbo” and “Manual” instead of “Normal” for the `none` preset. Air conditioners are unchanged.
+- PL: **Ceny prądu Ostrom (#183):** wykres cen czyta też atrybut `prices` zapisany jako słownik `{czas: cena}`.
+- EN: **Ostrom electricity prices (#183):** the price chart now also reads a `prices` attribute stored as a `{time: price}` map.
+- PL: **Drobne poprawki (#94):** długie komunikaty na pasku Komunikaty zawijają się do 2 linii; pusty pokój pokazuje „Gotowy na pierwsze urządzenie” zamiast „Brak urządzeń”; panel „Ustawienia kosztów energii” można ukryć w trybie **Dostosuj** na zakładce Energia.
+- EN: **Small fixes (#94):** long messages in the notices bar wrap to 2 lines; an empty room shows “Ready for the first device” instead of “No devices”; the “Energy cost settings” panel can be hidden in **Customise** mode on the Energy tab.
+- PL: **Kopia ustawień z ustawieniami tego ekranu (#181, #185):** przy kopii ustawień można dołączyć ustawienia tego ekranu (zostają tylko na tym urządzeniu, nie trafiają do HA), z możliwością cofnięcia importu.
+- EN: **Settings backup with this screen's settings (#181, #185):** a settings backup can now include this screen's settings (kept on this device only, never saved to HA), and an import can be undone.
+- PL: **Demo w wybranym języku (#184):** demo na żywo pokazuje przykładowe treści w wybranym języku.
+- EN: **Demo in your language (#184):** the live demo shows its sample content in the selected language.
+- PL: **Szablony zgłoszeń po polsku i angielsku (#178).**
+- EN: **Issue templates in Polish and English (#178).**
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.44
+
+- PL: **Brak migotania piktogramów na kafelkach (#175):** dopasowywanie rozmiaru ilustracji na kafelkach uruchamia się teraz synchronicznie na końcu renderowania (przed rysowaniem klatki i animacją wejścia zakładki) oraz po przeliczeniu układu Domu, a nieużywane kafelki są odpinane z `ResizeObserver` — koniec z miganiem ikon na iPadzie i w Safari.
+- EN: **No more flickering tile icons (#175):** tile artwork sizing now runs synchronously at the end of `render()` (before paint and tab entry animations) and after Home layout updates, and detached tiles are cleaned up from `ResizeObserver`, fixing icon flicker on iPad and Safari.
+- PL: **Odświeżona prezentacja README (#162):** zaktualizowano `README.md` i `README.pl.md` o czytelniejsze otwarcie, szybkie linki do live demo i instalacji, podgląd trybu jasnego, ciemnego i telefonu, skrót najważniejszych funkcji oraz opisy pompy ciepła, przepływu energii, Multimediów, własnych zakładek, kolejności sekcji i wszystkich pięciu stylów wygaszacza.
+- EN: **Refreshed README presentation (#162):** updated `README.md` and `README.pl.md` with a clearer introduction, prominent live demo and setup links, light/dark/mobile previews, a feature overview table, and descriptions for heat pumps, energy flow, Media, custom tabs, section ordering and all five screensaver styles.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.43
+
+- PL: **Sekcja Wentylatory w zakładce Klimat (#165, #173):** wentylatory (`fan.*` bez oczyszczaczy oraz przełączniki rozpoznane lub oznaczone jako wentylator) mają teraz na zakładce **Klimat** własną sekcję **Wentylatory** z pełną obsługą trybiku **Dostosuj** (ukrywanie, kolejność kafelków i kolejność sekcji) oraz osobną grupę we własnych zakładkach; zakładka Klimat zostaje widoczna obok Ogrzewania, gdy w domu są wentylatory.
+- EN: **Dedicated Fans section on the Climate tab (#165, #173):** fans (native `fan.*` excluding air purifiers, and switches detected or classified as fans) now have their own **Fans** section on the **Climate** tab with full **Customise** support (hiding, tile order and section order), plus a separate group on custom tabs; Climate stays visible alongside Heating whenever fans are present.
+- PL: **Wykluczanie osobnych grzejników z centralnego ogrzewania (#159, #172):** w edytorze urządzenia grzewczego doszedł wybór **Część centralnego ogrzewania** (*Automatycznie / Tak / Nie*, zapis na koncie HA) — wykluczenie osobnego grzejnika elektrycznego zostawia go w pokoju i w Klimacie, ale usuwa z zakładki Ogrzewanie, akcji grupowych i statusu grzania na ekranie Dom.
+- EN: **Exclude standalone heaters from central heating (#159, #172):** the heater device editor now has a **Part of central heating** choice (*Automatic / Yes / No*, saved to your HA account) — excluding a standalone space heater keeps it in its room and on Climate while removing it from Heating circuits, group actions and Home heating status.
+- PL: **Ukrywanie wybranych rodzajów odpadów (#174):** w *Ustawienia → Kosze → Rodzaje odpadów* doszedł przełącznik **Pokaż ten rodzaj odpadów**, który pozwala ukryć pojedynczy typ dokładnie po jego nazwie ze źródła (np. `Restmüll` bez ukrywania `Restmüll-50%`) na ekranie Dom, w przypomnieniach, zakładce Kosze i w Kalendarzu.
+- EN: **Hide individual waste collection types (#174):** *Settings → Bins → Waste types* now includes a **Show this waste type** toggle to hide a single waste type by its exact source name (for example hiding `Restmüll` while keeping `Restmüll-50%`) across Home, reminders, Bins and the Calendar waste section.
+- PL: **Czytelniejsze nazwy baterii (#164, #171):** ogólne lub powtarzające się nazwy baterii (np. *Batterie*, *Batteriestatus*) są automatycznie doprecyzowywane nazwą urządzenia lub integracji niezależnie od języka HA w oknie baterii, na Domu, w komunikatach i w Ochronie, z zachowaniem własnych nazw.
+- EN: **Clearer battery names (#164, #171):** generic or duplicate battery sensor labels (such as *Batterie* or *Batteriestatus*) are now automatically disambiguated with their device or integration name regardless of HA language across the Batteries dialog, Home summary, notices and Security, while preserving custom names.
+- PL: **Naprawa przycisków w trybie „Dostosuj” pokoju (#167, #170):** w trybie edycji pokoju ponownie działają przyciski **+ Dodaj kafelek**, **Przywróć domyślne** oraz przesuwanie i usuwanie dodanych kafelków.
+- EN: **Room Customise actions fixed (#167, #170):** **+ Add tile**, **Reset** and moving or removing added tiles work properly again in room Customise mode.
+- PL: **Płynniejszy rysunek i animacja pompy ciepła (#161, #163):** wentylator pompy ciepła obraca się dokładnie wokół piasty bez wychodzenia poza pierścień, łopatki na kafelku dostają kolor akcentu podczas grzania, a zasysane powietrze i ciepło nad grzejnikiem mają lekkie, skończone animacje respektujące wyłączone animacje.
+- EN: **Improved heat pump artwork and animation (#161, #163):** the heat pump fan now spins cleanly around its hub inside the ring, the tile blades tint while heating, and intake air and radiator warmth play lightweight finite animations that respect disabled animations.
+- PL: **Tłumaczenia (#168):** poprawiono 39 tłumaczeń niderlandzkich (`nl.json`) i zaktualizowano wszystkie 17 języków bez braków (`1463/1463`).
+- EN: **Translations (#168):** improved 39 Dutch translations (`nl.json`) and updated all 17 languages with zero missing strings (`1463/1463`).
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
 
 ## 0.19.42
 

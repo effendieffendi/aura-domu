@@ -314,6 +314,149 @@
       "prefs.test.mjs",
       "tab-customise.test.mjs",
       "i18n.test.mjs"
+    ],
+    "0.19.43 PRs #163 #168 #170 #171 #172 #173 #174 heat pump art, Dutch i18n, room customise, battery names, central heating, Climate fans, bin visibility": [
+      "heat-pump-art.test.mjs",
+      "tab-customise.test.mjs",
+      "binary-batteries.test.mjs",
+      "central-heating.test.mjs",
+      "climate-fans.test.mjs",
+      "bin-visibility.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.44 #175 synchronous tile artwork fit, PR #162 README presentation": [
+      "tile-art-fit.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.45 PR #182 #179 #185 #184, #93 VT presets, #183 Ostrom prices, #94 small fixes": [
+      "hidden-rooms-navigation.test.mjs",
+      "room-glyph-176.test.mjs",
+      "home-and-presets-01940.test.mjs",
+      "price-chart.test.mjs",
+      "issue-94-small.test.mjs",
+      "tab-customise.test.mjs",
+      "home-forecast.test.mjs",
+      "screen-backup.test.mjs",
+      "demo-localization.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.46 #94 last motion from history and motion to camera, #183 price tile low/high/average, PR #187 icon-only menu": [
+      "motion-history-94.test.mjs",
+      "readability-94.test.mjs",
+      "price-tile-183.test.mjs",
+      "price-chart.test.mjs",
+      "screen-backup.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.47 #15 alarm panel with PIN keypad, #188 chips on added tiles": [
+      "alarm-panel-15.test.mjs",
+      "home-tile-chips-188.test.mjs",
+      "tab-customise.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.48 #191 own headers on custom tabs, #192 hide Rooms on Home, #193 all-day event from yesterday, #194 own banner picture in dark theme": [
+      "own-tab-headers-191.test.mjs",
+      "tab-customise.test.mjs",
+      "hidden-rooms-navigation.test.mjs",
+      "calendar-allday-193.test.mjs",
+      "own-tab-picture-194.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.49 #196 device tile names, #197 camera order in Customise, #198 Ukrainian, #199 clear all notices": [
+      "room-valves-89.test.mjs",
+      "tab-customise.test.mjs",
+      "picker.test.mjs",
+      "notices-clear-199.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.50 #200 Now heading and cog stay when all tiles are hidden": [
+      "tab-customise.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.51 #207 Settings scroll, #201 Home orb, #209 custom tab header text, #210 person device, #213 Security actions, #202 weather source and rain unit": [
+      "settings-scroll-position.test.mjs",
+      "home-stage-grid.test.mjs",
+      "own-tab-hero-text-206.test.mjs",
+      "persons.test.mjs",
+      "security-actions-205.test.mjs",
+      "weather-source-202.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.52 #211 Calendar month view and Home month card, #214 virtual devices in auto mode": [
+      "calendar-month-211.test.mjs",
+      "virtual-devices-166.test.mjs",
+      "tab-customise.test.mjs",
+      "tablet.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.53 #42 power peak tile on Energy (#215, #216)": [
+      "energy-peak-42.test.mjs",
+      "tab-customise.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.54 #219 appliance detection fixes": [
+      "appliances-219.test.mjs",
+      "appliances.test.mjs"
+    ],
+    "0.19.54 #40 own consumers in the energy flow and extra readings on device tiles": [
+      "energy-flow-devices-40.test.mjs",
+      "tab-customise.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.55 Settings: collapsible sections, split tiles, calmer hover": [
+      "settings-folds.test.mjs",
+      "settings-sections.test.mjs",
+      "category-names.test.mjs",
+      "tile-tilt-settings.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.56 #189 device stopped notice": [
+      "notices-stopped-189.test.mjs",
+      "notices-sources.test.mjs",
+      "notices-clear-199.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.57 #221 virtual devices in room Customise, section and floor order, calendar view backup, reset label": [
+      "virtual-devices-166.test.mjs",
+      "section-positions.test.mjs",
+      "floor-section-keys.test.mjs",
+      "screen-backup.test.mjs",
+      "customise-reset-labels.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.58 #236 air quality: InPost Air detected, European index understood": [
+      "air-quality-236.test.mjs"
+    ],
+    "0.19.59 settings save stays with its HA account; #240 chips on own tabs": [
+      "prefs-account-switch.test.mjs",
+      "own-tab-chips-240.test.mjs",
+      "prefs.test.mjs"
+    ],
+    "0.19.60 shared media player and TV controls (#111), collections in Calendar (#239), screen saver agenda (#234), Security status (#238), specialised tile compatibility base (#217)": [
+      "media.test.mjs",
+      "bins-in-calendar.test.mjs",
+      "kiosk-screensaver.test.mjs",
+      "screen-backup.test.mjs",
+      "security-state.test.mjs",
+      "security-readings.test.mjs",
+      "doors-heading-01911.test.mjs",
+      "special-tiles.test.mjs",
+      "special-editor.test.mjs",
+      "special-tile-safety.test.mjs",
+      "parcels.test.mjs",
+      "departures.test.mjs",
+      "prefs-account-switch.test.mjs"
+    ],
+    "0.19.61 match card drawing for every sport; dark pitch drawing in the dark theme": [
+      "sport-scenes.test.mjs",
+      "football-dark-scene.test.mjs",
+      "sport-art-83.test.mjs",
+      "football.test.mjs"
+    ],
+    "0.19.62 media buttons in one row; hidden header hides dark picture; hidden players only in Customise": [
+      "media-header-244-246.test.mjs",
+      "media.test.mjs",
+      "tab-customise.test.mjs"
     ]
   },
   "translationKeys": [
@@ -333,6 +476,99 @@
     "Wybrane czujniki mocy",
     "Prognoza niedostępna w Home Assistant.",
     "Temperatura domu",
-    "Średnia wybranych"
+    "Średnia wybranych",
+    "Centrala alarmowa",
+    "Rozbrój",
+    "Wpisz kod",
+    "Kod nie jest nigdzie zapisywany.",
+    "Chipy",
+    "Dodaj chip",
+    "Dodaj nagłówek",
+    "Przenieś do…",
+    "Bez nagłówka",
+    "Własny obrazek w ciemnym motywie",
+    "Wtopiony w tło",
+    "Bez zmian",
+    "Wyczyść wszystkie",
+    "Wyczyszczono komunikaty: {n}",
+    "Wszystkie kafelki są ukryte. Stuknij trybik, aby je pokazać.",
+    "Tekst nagłówka",
+    "Preferowane urządzenie",
+    "Dodaj akcję",
+    "Źródło pogody",
+    "Lista",
+    "Kalendarz: miesiąc",
+    "Poprzedni miesiąc",
+    "Następny miesiąc",
+    "Brak wydarzeń tego dnia",
+    "Widok kalendarza",
+    "Wirtualne urządzenia",
+    "Dodaj wirtualne urządzenie",
+    "Szczyt mocy",
+    "Limit mocy (kW)",
+    "Encja limitu mocy",
+    "Koniec okresu",
+    "Długość okresu (min)",
+    "Próg ostrzeżenia (%)",
+    "Odbiorniki na diagramie",
+    "Czujniki mocy urządzeń, np. grzałki PV, jako osobne gałęzie domu. Na diagramie mieszczą się 4, kolejne są tylko kafelkami.",
+    "Menu i ekran Domu",
+    "Wygaszacz i animacje",
+    "Urządzenie przestało pracować",
+    "Nie pracuje",
+    "Nie pracują",
+    "Urządzenia, które mają stale pracować",
+    "Czas postoju: {n}",
+    "Przywróć układ kafelków",
+    "Brak paczek",
+    "Do odbioru",
+    "Do odbioru: {n}",
+    "Doręczona",
+    "Doręczone",
+    "Doręczone: {n}",
+    "Dziś w doręczeniu",
+    "Dziś w doręczeniu: {n}",
+    "Nadana",
+    "Najbliższa dostawa: {w}",
+    "Paczka",
+    "Paczki",
+    "Problem z przesyłką",
+    "Status nieznany",
+    "W doręczeniu",
+    "W drodze",
+    "W drodze: {n}",
+    "Wraca do nadawcy",
+    "Wymaga uwagi",
+    "Wymaga uwagi: {n}",
+    "wczoraj",
+    "{d} do {t}",
+    "{d} od {t}",
+    "Śledź przesyłkę: {n}",
+    "Odjazdy",
+    "Nazwa połączenia",
+    "Najbliższe odjazdy",
+    "Opóźnienie",
+    "Wyjdź o",
+    "Czas podróży",
+    "Przesiadki",
+    "Czujnik zakłóceń",
+    "Zakłócenie w podróży",
+    "Kafelek lub zakładka zmieniły się. Otwórz edytor ponownie.",
+    "Sprawdź ustawienia kafelka i spróbuj ponownie.",
+    "Limit: 30 kafelków na zakładkę.",
+    "Stuknij ponownie, aby usunąć wszystkie kafelki i grupy z tej zakładki.",
+    "Nieprawidłowe kafelki zostaną pominięte. Stuknij ponownie, aby wczytać kopię.",
+    "Wczytanie zmieni zapisane kafelki specjalne. Stuknij ponownie, aby potwierdzić.",
+    "Pilot",
+    "W górę",
+    "W dół",
+    "W lewo",
+    "W prawo",
+    "Wstecz",
+    "OK",
+    "Zewnętrzny głośnik",
+    "Odtwarzacz",
+    "Tryb dźwięku",
+    "Odbiory odpadów wśród wydarzeń"
   ]
 }

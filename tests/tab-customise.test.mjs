@@ -322,6 +322,9 @@ test('tryb „Dostosuj” obejmuje wszystkie kafelki/bloki: pompa ciepła, EV, p
       {id:'sensor.pv_moc', name:'PV moc', state:'2400', attrs:{unit_of_measurement:'W', device_class:'power'}},
       {id:'sensor.prad_dzis', name:'Prąd dziś', state:'9.8', attrs:{unit_of_measurement:'kWh', device_class:'energy'}},
       {id:'sensor.pralka_dzis', name:'Pralka dziś', state:'0.8', attrs:{unit_of_measurement:'kWh', device_class:'energy'}},
+      {id:'sensor.ohmpilot_moc', name:'Ohmpilot moc', state:'1500', attrs:{unit_of_measurement:'W', device_class:'power'}},
+      {id:'sensor.bojler_temp', name:'Bojler temperatura', state:'48.3', attrs:{unit_of_measurement:'°C', device_class:'temperature'}},
+      {id:'sensor.szczyt_moc', name:'Szczyt mocy', state:'4.2', attrs:{unit_of_measurement:'kW', device_class:'power'}},
       {id:'sensor.auto_soc', name:'Auto bateria', state:'73', attrs:{unit_of_measurement:'%', device_class:'battery'}},
       {id:'sensor.auto_moc', name:'Auto moc', state:'7.4', attrs:{unit_of_measurement:'kW', device_class:'power'}},
       {id:'sensor.auto_stan', name:'Auto stan', state:'charging'},
@@ -335,7 +338,7 @@ test('tryb „Dostosuj” obejmuje wszystkie kafelki/bloki: pompa ciepła, EV, p
   });
   const c = cardWith(h, {
     heating_page:{source:'climate.salon', heat_pump:{power:'sensor.pc_moc', flow_temp:'sensor.pc_zasilanie'}, rooms:[{name:'Salon', climate:'climate.salon'}, {name:'Kuchnia', climate:'climate.kuchnia'}]},
-    energy_page:{power:'sensor.dom_moc', el_today:'sensor.prad_dzis', ev:[{name:'Tesla', soc:'sensor.auto_soc', power:'sensor.auto_moc', charging:'sensor.auto_stan', card:true}], devices:[{name:'Pralka', today:'sensor.pralka_dzis'}]},
+    energy_page:{power:'sensor.dom_moc', el_today:'sensor.prad_dzis', ev:[{name:'Tesla', soc:'sensor.auto_soc', power:'sensor.auto_moc', charging:'sensor.auto_stan', card:true}], devices:[{name:'Pralka', today:'sensor.pralka_dzis', extra:'sensor.bojler_temp'}], flow_devices:[{name:'Ohmpilot', power:'sensor.ohmpilot_moc', icon:'mdi:water-boiler'}], peak:{current:'sensor.szczyt_moc', limit:10}},
     air_quality:{entities:['sensor.stacja_pm25']},
     pollen:{entities:['sensor.pollenflug_birke_124']},
     persons:['person.ania'],
@@ -363,13 +366,43 @@ test('tryb „Dostosuj” obejmuje wszystkie kafelki/bloki: pompa ciepła, EV, p
   // Energia: karta EV, przepływ energii i urządzenia mają kontrolki edycji i dają się ukryć
   c.tabEdit = 'energy';
   c.renderEnergy(m.rows);
-  for (const key of ['ev:sensor.auto_soc', 'flow:home', 'flow:grid', 'flow:solar', 'edev:sensor.pralka_dzis']) {
+  for (const key of ['ev:sensor.auto_soc', 'eng:peak', 'flow:home', 'flow:grid', 'flow:solar', 'flow:dev:sensor.ohmpilot_moc', 'edev:sensor.pralka_dzis']) {
     assert.match(html['#energy-body'], new RegExp(`data-act="tab-tile-hide" data-tab="energy" data-val="${key.replace('.', '\\.')}"`), key);
   }
+  // #40: kafelek odbiornika z diagramu da się schować i przywrócić; dodatkowy odczyt (extra) na kafelku urządzenia
+  assert.match(html['#energy-body'], /class="tile flow-dev active"/);
+  assert.match(html['#energy-body'], /tile-chips[^]*48[.,]3/);
+  c.editTabTile('energy', 'hide', 'flow:dev:sensor.ohmpilot_moc');
+  c.renderEnergy(m.rows);
+  assert.doesNotMatch(html['#energy-body'], /class="tile flow-dev/);
+  assert.match(html['#energy-body'], /data-act="tab-tile-show" data-tab="energy" data-val="flow:dev:sensor\.ohmpilot_moc"/);
+  c.editTabTile('energy', 'show', 'flow:dev:sensor.ohmpilot_moc');
+  c.renderEnergy(m.rows);
+  assert.match(html['#energy-body'], /class="tile flow-dev/);
+  // #42: kafelek „Szczyt mocy” da się schować i przywrócić
+  c.editTabTile('energy', 'hide', 'eng:peak');
+  c.renderEnergy(m.rows);
+  assert.doesNotMatch(html['#energy-body'], /class="tile peak-tile/);
+  assert.match(html['#energy-body'], /data-act="tab-tile-show" data-tab="energy" data-val="eng:peak"/);
+  c.editTabTile('energy', 'show', 'eng:peak');
+  c.renderEnergy(m.rows);
+  assert.match(html['#energy-body'], /class="tile peak-tile/);
   c.editTabTile('energy', 'hide', 'ev:sensor.auto_soc');
   c.renderEnergy(m.rows);
   assert.doesNotMatch(html['#energy-body'], /class="tile wide-tile ev-card"/);
   assert.match(html['#energy-body'], /data-act="tab-tile-show" data-tab="energy" data-val="ev:sensor\.auto_soc"/);
+  // #94: panel „Ustawienia kosztów energii” da się schować i przywrócić z listy ukrytych kafelków
+  assert.match(html['#energy-cost-settings'], /data-act="tab-tile-hide" data-tab="energy" data-val="eng:costsettings"/);
+  c.editTabTile('energy', 'hide', 'eng:costsettings');
+  c.renderEnergy(m.rows);
+  assert.equal(html['#energy-cost-settings'], '');
+  assert.match(html['#energy-body'], /data-act="tab-tile-show" data-tab="energy" data-val="eng:costsettings"/);
+  c.tabEdit = null; c.renderEnergy(m.rows);
+  assert.equal(html['#energy-cost-settings'], '');
+  c.editTabTile('energy', 'show', 'eng:costsettings');
+  c.renderEnergy(m.rows);
+  assert.match(html['#energy-cost-settings'], /^<details class="tile wide-tile"/);
+  c.tabEdit = 'energy';
 
   // Pogoda: jakość powietrza, pyłki, godziny i dni mają pionowe strzałki ▲ ▼ i ukrywanie
   c.tabEdit = 'weather';
@@ -575,4 +608,342 @@ test('#145: security keeps device visibility and legacy order when resetting acc
   assert.equal(keys()[0],'locks');
   assert.ok(c.secSections().filter(s=>['windows','cameras'].includes(s.key)).every(s=>!s.on));
   assert.deepEqual(plain(c.tabCustom('security').add),['switch.fontanna']);
+});
+
+test('#15: Ochrona „Dostosuj”: centrala alarmowa jako sekcja do ukrycia i przesuwania', () => {
+  const {AuraDomu,storage} = loadCard(), c = new AuraDomu();
+  const h = home();
+  h.states['alarm_control_panel.dom'] = {entity_id:'alarm_control_panel.dom', state:'disarmed', attributes:{friendly_name:'Alarm', supported_features:3}, last_changed:'2026-11-30T10:00:00Z', last_updated:'2026-11-30T10:00:00Z'};
+  c.config = {security_page:{alarm:'alarm_control_panel.dom', windows:['binary_sensor.x']}};
+  c._hass = h;
+  c.queue = () => {};
+  storage.set('aura-domu:secsections',JSON.stringify({order:['locks','guard']}));
+  const keys = ()=>c.secSections().map(s=>s.key);
+  // nowa sekcja na górze także przy starej kolejności
+  assert.equal(keys()[0],'alarm');
+  c.editSec('sec-down','alarm');
+  assert.equal(keys()[1],'alarm');
+  c.editSec('sec-up','alarm');
+  assert.equal(keys()[0],'alarm');
+  c.editSec('sec-toggle','alarm');
+  assert.equal(c.secSections().find(s=>s.key === 'alarm').on,false);
+  // bez centrali sekcji nie ma na liście
+  const d = new AuraDomu();
+  d.config = {security_page:{windows:['binary_sensor.x']}};
+  d._hass = home();
+  assert.ok(!d.secSections().some(s=>s.key === 'alarm'));
+});
+
+function roomClick(c, dataset) {
+  const bar = dataset.act.startsWith('tab-tile-');
+  const btn = {dataset, closest:sel=>sel === 'button' || bar && ['.tile-edit-item','.tile-edit-bar'].includes(sel) ? btn : null};
+  const get = c.$;
+  c.$ = sel=>sel === '#room-body' ? {contains:el=>el === btn} : get.call(c,sel);
+  try { c.click({target:btn, preventDefault(){}, stopPropagation(){}}); }
+  finally { c.$ = get; }
+}
+
+test('Room Customise: Add tile opens the picker and Reset only clears this room', () => {
+  const c = card(), val = 'room:salon';
+  c.ui = {page:'room',area:'salon'};
+  c.editMode = true;
+  const dlg = {showModal(){ this.open = true; }, querySelector:()=>null};
+  c.$ = sel=>sel === '.pick-dialog' ? dlg : null;
+  roomClick(c,{act:'tab-add',val});
+  assert.equal(dlg.open,true);
+  assert.equal(c.picking.kind,'tab_add');
+  assert.equal(c.picking.id,val);
+  assert.match(dlg.innerHTML,/data-val="sensor.ogrod_wilg"/);
+  c.editTabTile(val,'add','sensor.ogrod_wilg');
+  c.editTabTile('home','add','switch.fontanna');
+  roomClick(c,{act:'tab-reset',val});
+  assert.deepEqual(plain(c.tabCustom(val).add),[]);
+  assert.deepEqual(plain(c.tabCustom('home').add),['switch.fontanna']);
+});
+
+test('Room Customise: move and remove added tiles', () => {
+  const c = card(), tab = 'room:salon';
+  c.ui = {page:'room',area:'salon'};
+  c.editMode = true;
+  const ids = ['sensor.ogrod_wilg','switch.fontanna'];
+  for (const id of ids) c.editTabTile(tab,'add',id);
+  const keys = ids.map(id=>'ent:'+id);
+  roomClick(c,{act:'tab-tile-down',tab,val:keys[0],order:JSON.stringify(keys)});
+  assert.deepEqual(plain(c.tabCustom(tab).order),[keys[1],keys[0]]);
+  roomClick(c,{act:'tab-tile-hide',tab,val:keys[0]});
+  assert.deepEqual(plain(c.tabCustom(tab).add),[ids[1]]);
+});
+
+test('Room Customise: edit devices and room sensors, only toggle outside edit mode', () => {
+  const c = card(), id = 'light.salon', opened = [], toggled = [];
+  c.ui = {page:'room',area:'salon'};
+  c.openEditor = data=>opened.push(data);
+  c.toggle = entity=>toggled.push(entity);
+  c.editMode = true;
+  roomClick(c,{act:'toggle',id});
+  roomClick(c,{act:'edit',id});
+  roomClick(c,{act:'edit-room-sensor',kind:'humidity'});
+  assert.deepEqual(plain(opened),[{type:'entity',id},{type:'entity',id},{type:'room',room:'salon',kind:'humidity'}]);
+  assert.deepEqual(toggled,[]);
+  c.editMode = false;
+  roomClick(c,{act:'toggle',id});
+  assert.deepEqual(toggled,[id]);
+});
+
+test('#165: Climate Fans section tiles can be reordered, hidden and restored from Customise', () => {
+  const c = cardWith(makeHass({
+    areas:[{id:'salon',name:'Salon'}],
+    entities:[
+      {id:'fan.a',name:'Wentylator A',area:'salon',state:'on'},
+      {id:'fan.b',name:'Wentylator B',area:'salon',state:'off'},
+      {id:'fan.c',name:'Wentylator C',area:'salon',state:'off'},
+      {id:'sensor.salon_t',name:'Temp',area:'salon',state:'21',attrs:{device_class:'temperature',unit_of_measurement:'°C'}},
+    ],
+  }));
+  c.queue = c.renderPageScene = () => {};
+  let html = '';
+  c.setHTML = (sel,value)=>{ if (sel === '#climate-body') html = value; };
+  const draw = () => { c.renderClimate(c.getModel().rooms); return html; };
+  c.tabEdit = 'climate';
+  draw();
+  assert.match(html,/data-act="section-up" data-val="fans"/);
+  assert.match(html,/data-act="tab-tile-down" data-tab="climate" data-val="fan:fan\.a"/);
+  assert.match(html,/data-act="tab-tile-row-down" data-tab="climate" data-val="fan:fan\.a"/);
+  assert.match(html,/Wentylator A.*Wentylator B.*Wentylator C/s);
+  const group = ['fan:fan.a','fan:fan.b','fan:fan.c'];
+  c.editTabTile('climate','down','fan:fan.a',group);
+  draw();
+  assert.match(html,/Wentylator B.*Wentylator A.*Wentylator C/s);
+  c.editTabTile('climate','hide','fan:fan.c');
+  draw();
+  assert.doesNotMatch(html,/data-id="fan\.c"/);
+  assert.match(html,/data-act="tab-tile-show" data-tab="climate" data-val="fan:fan\.c"/);
+  c.editTabTile('climate','show','fan:fan.c');
+  draw();
+  assert.match(html,/data-id="fan\.c"/);
+  c.moveSection('climate','fans',-1,['rooms','fans']);
+  draw();
+  assert.match(html,/Wentylatory.*Pomieszczenia/s);
+  clearTimeout(c.prefsTimer);
+});
+
+test('Dom „Dostosuj”: całą sekcję Pokoje można ukryć i przywrócić (home:rooms)', () => {
+  const {AuraDomu} = loadCard();
+  const c = new AuraDomu();
+  c.config = {rooms:[{id:'salon', name:'Salon', lights:['light.salon']}, {id:'sypialnia', name:'Sypialnia'}]};
+  c._hass = home();
+  c.applyLang();
+  const hiddenFlags = {};
+  const node = sel => ({
+    dataset:{}, style:{setProperty(){}, removeProperty(){}}, parentElement:{},
+    setAttribute(){}, removeAttribute(){}, toggleAttribute(){},
+    classList:{toggle(){}, remove(){}, add(){}},
+    querySelector:()=>node(), querySelectorAll:()=>[], insertBefore(){},
+    set hidden(v) { if (sel) hiddenFlags[sel] = v; }, get hidden() { return hiddenFlags[sel]; },
+  });
+  const root = node();
+  root.querySelector = sel => node(sel);
+  c.root = c.shadowRoot = root;
+  c.$ = sel => node(sel);
+  c.queue = c.tick = c.renderRing = c.renderStage = c.revealTab = c.fitHome = c.fitArt = c.playSectionEnter = c.scrollToCard = () => {};
+  const html = {};
+  c.setHTML = (key, value) => { html[key] = value; };
+  c.render();
+  assert.match(html['#home-rooms-sec'], /data-room="salon"/);
+  assert.doesNotMatch(html['#home-rooms-sec'], /tab-tile-hide/);
+  assert.equal(hiddenFlags['#home-rooms-sec'], false);
+
+  c.tabEdit = 'home';
+  c.render();
+  assert.match(html['#home-rooms-sec'], /data-act="tab-tile-hide" data-tab="home" data-val="home:rooms"/);
+  // jeden blok w grupie: bez wyszarzonych ▲ ▼
+  assert.doesNotMatch(html['#home-rooms-sec'], /tab-tile-(up|down)/);
+  c.editTabTile('home', 'hide', 'home:rooms');
+  assert.deepEqual(plain(c.uiPrefs().tab_tiles.home.hide), ['home:rooms']);
+  c.render();
+  assert.equal(html['#home-rooms-sec'], '');
+  assert.equal(hiddenFlags['#home-rooms-sec'], true);
+  assert.match(html['#home-edit'], /data-act="tab-tile-show" data-tab="home" data-val="home:rooms"/);
+
+  c.tabEdit = null;
+  c.render();
+  assert.equal(html['#home-rooms-sec'], '');
+  assert.equal(hiddenFlags['#home-rooms-sec'], true);
+
+  c.editTabTile('home', 'show', 'home:rooms');
+  c.render();
+  assert.match(html['#home-rooms-sec'], /data-room="salon"/);
+  assert.equal(hiddenFlags['#home-rooms-sec'], false);
+  assert.equal(c.uiPrefs().tab_tiles?.home, undefined);
+});
+
+test('#191: własna zakładka „Dostosuj”: nagłówek grupy przesuwany ▲ ▼, ukrywany i przywracany, kafelki z ◀ ▶ i „Przenieś do…”', () => {
+  const c = cardWith(makeHass({entities:[{id:'sensor.a', name:'A', state:'1'}, {id:'sensor.b', name:'B', state:'2'}]}), {});
+  c.queue = () => {};
+  const html = {};
+  c.setHTML = (sel, v) => { html[sel] = v; };
+  c.$ = () => null;
+  c.renderPageScene = () => {};
+  c.setPrefs(q => { q.own.own1 = {name:'T', tiles:{add:['sensor.a', 'sensor.b']}}; });
+  c.ownSepEdit('own1', 'add', '', 'Eins');
+  c.ownSepEdit('own1', 'add', '', 'Zwei');
+  c.ownSepEdit('own1', 'move-to', 'ent:sensor.b', 's2');
+  c.tabEdit = 'own1';
+  c.renderOwnTab('own1');
+  const b = html['#own1-body'];
+  assert.match(b, /data-act="own-sep-up" data-tab="own1" data-val="sep:s1"[^>]*disabled/);
+  assert.match(b, /data-act="own-sep-down" data-tab="own1" data-val="sep:s1"/);
+  assert.match(b, /data-act="tab-tile-hide" data-tab="own1" data-val="sep:s2"/);
+  assert.match(b, /data-act="tab-tile-up" data-tab="own1" data-val="ent:sensor\.b"/);
+  assert.match(b, /data-act="own-sep-moveto" data-tab="own1" data-val="ent:sensor\.a"/);
+  c.editTabTile('own1', 'hide', 'sep:s2');
+  c.renderOwnTab('own1');
+  assert.match(html['#own1-body'], /data-act="tab-tile-show" data-tab="own1" data-val="sep:s2"/);
+  c.editTabTile('own1', 'show', 'sep:s2');
+  c.renderOwnTab('own1');
+  assert.match(html['#own1-body'], /<h2>Zwei<\/h2>/);
+});
+
+test('#197: Ochrona „Dostosuj”: kamery z ◀ ▶ / ▲ ▼, zapis kolejności, ukrywanie i przywracanie', () => {
+  const h = home();
+  for (const [id, name] of [['camera.front','Front'], ['camera.garden','Garden'], ['camera.doorbell','Doorbell']])
+    h.states[id] = {entity_id:id, state:'idle', attributes:{friendly_name:name, entity_picture:`/api/camera_proxy/${id}`}, last_changed:'2026-12-13T10:00:00Z', last_updated:'2026-12-13T10:00:00Z'};
+  const c = cardWith(h, {security_page:{cameras:['camera.front','camera.garden','camera.doorbell']}});
+  c.queue = () => {};
+  const html = {};
+  c.setHTML = (k, v) => { html[k] = v; };
+  c.ui.page = 'security';
+  const order = () => [...(html['#security-cams'] || '').matchAll(/data-act="camera" data-id="(camera\.[a-z]+)"|data-id="(camera\.[a-z]+)"/g)].map(m=>m[1] || m[2]).filter((x,i,a)=>a.indexOf(x) === i);
+  c.renderSecurity();
+  assert.deepEqual(order(), ['camera.front','camera.garden','camera.doorbell']);
+  assert.doesNotMatch(html['#security-cams'], /tab-tile-up/);
+  c.secEdit = true;
+  c.renderSecurity();
+  const cams = html['#security-cams'];
+  assert.match(cams, /data-act="tab-tile-up" data-tab="security" data-val="cam:camera\.doorbell"[^>]*>◀/);
+  assert.match(cams, /data-act="tab-tile-row-up" data-tab="security" data-val="cam:camera\.doorbell"/);
+  assert.match(cams, /data-act="tab-tile-hide" data-tab="security" data-val="cam:camera\.garden"/);
+  const keys = ['cam:camera.front','cam:camera.garden','cam:camera.doorbell'];
+  c.editTabTile('security', 'up', 'cam:camera.doorbell', keys, 2);
+  assert.deepEqual(plain(c.tabCustom('security').order), ['cam:camera.doorbell','cam:camera.garden','cam:camera.front']);
+  c.renderSecurity();
+  assert.deepEqual(order(), ['camera.doorbell','camera.garden','camera.front']);
+  c.editTabTile('security', 'hide', 'cam:camera.garden');
+  c.renderSecurity();
+  assert.deepEqual(order(), ['camera.doorbell','camera.front']);
+  assert.match(html['#security-body'], /data-act="tab-tile-show" data-tab="security" data-val="cam:camera\.garden"/);
+  c.editTabTile('security', 'show', 'cam:camera.garden');
+  c.renderSecurity();
+  assert.deepEqual(order(), ['camera.doorbell','camera.garden','camera.front']);
+  c.editTabTile('security', 'reset');
+  c.renderSecurity();
+  assert.deepEqual(order(), ['camera.front','camera.garden','camera.doorbell']);
+});
+
+test('#200: Dom: po ukryciu wszystkich kafelków „Teraz” sekcja z trybikiem zostaje, z podpowiedzią', () => {
+  const {AuraDomu} = loadCard();
+  const c = new AuraDomu();
+  c.config = {rooms:[{id:'salon', name:'Salon', lights:['light.salon']}]};
+  c._hass = home();
+  c.applyLang();
+  const flags = {};
+  const node = sel => {
+    const parent = {set hidden(v) { flags[`${sel}^`] = v; }, get hidden() { return flags[`${sel}^`]; }};
+    return {
+      dataset:{}, style:{setProperty(){}, removeProperty(){}}, parentElement:parent,
+      setAttribute(){}, removeAttribute(){}, toggleAttribute(){},
+      classList:{toggle(){}, remove(){}, add(){}},
+      querySelector:()=>node(), querySelectorAll:()=>[], insertBefore(){},
+      set hidden(v) { if (sel) flags[sel] = v; }, get hidden() { return flags[sel]; },
+    };
+  };
+  const root = node();
+  root.querySelector = sel => node(sel);
+  c.root = c.shadowRoot = root;
+  c.$ = sel => node(sel);
+  c.queue = c.tick = c.renderRing = c.renderStage = c.revealTab = c.fitHome = c.fitArt = c.playSectionEnter = c.scrollToCard = () => {};
+  const html = {};
+  c.setHTML = (key, value) => { html[key] = value; };
+  c.render();
+  assert.equal(flags['.overview^'], false);
+  const keys = c.homeCards().map(x=>x.key);
+  c.setPrefs(q=>{ q.ui.tab_tiles = {home:{hide:keys}}; });
+  c.render();
+  assert.equal(c.overviewCount, 0);
+  // sekcja „Teraz” (z trybikiem w nagłówku) zostaje widoczna i mówi, jak wrócić
+  assert.equal(flags['.overview^'], false);
+  assert.match(html['#home-edit'], /home-all-hidden[^>]*>Wszystkie kafelki są ukryte\. Stuknij trybik, aby je pokazać\.</);
+  c.tabEdit = 'home';
+  c.render();
+  assert.match(html['#home-edit'], /data-act="tab-tile-show" data-tab="home"/);
+  // bez niczego do pokazania ani przywrócenia sekcja dalej znika
+  c.tabEdit = null;
+  c.homeCards = () => [];
+  c.setPrefs(q=>{ delete q.ui.tab_tiles; });
+  c.overview = () => { c.homeHidden = []; c.overviewCount = 0; return ''; };
+  c.render();
+  assert.equal(flags['.overview^'], true);
+  assert.equal(html['#home-edit'], '');
+});
+
+test('#166: Pokój „Dostosuj”: wirtualne urządzenia z ◀ ▶, ukrywaniem i przywracaniem', () => {
+  const {AuraDomu, location} = loadCard(), c = new AuraDomu();
+  location.pathname = '/aura-domu/dom';
+  Object.defineProperty(c, 'isConnected', {value:true});
+  c.config = {};
+  c._hass = makeHass({language:'en', areas:[{id:'garden', name:'Garden'}], entities:[
+    {id:'sensor.ph', name:'Acidity', area:'garden', state:'7.2'},
+    {id:'sensor.chlorine', name:'Chlorine', area:'garden', state:'1.1'},
+  ]});
+  const html = {};
+  c.setHTML = (k, v) => { html[k] = v; };
+  c.queue = c.toast = () => {};
+  c.applyLang();
+  c.virtualStorageKey = c.virtualDashboardKey();
+  const a = 'virtual:' + 'a'.repeat(32), b = 'virtual:' + 'b'.repeat(32);
+  c.receiveVirtualDevices({v:1, devices:{
+    [a]:{name:'Pool', room:'garden', icon:'water', status:'', rows:[{entity:'sensor.ph', label:'pH'}]},
+    [b]:{name:'Tablets', room:'garden', icon:'clock', status:'', rows:[{entity:'sensor.chlorine', label:''}]},
+  }});
+  const render = () => { c.ui.area = 'garden'; c.renderRoom(c.getModel().rooms); return html['#room-body']; };
+  const order = () => [...render().matchAll(/<b>(?:[^<]*)<\/b>|label">.*?<\/svg>(Pool|Tablets)/g)].map(m=>m[1]).filter(Boolean);
+  assert.deepEqual(order(), ['Pool','Tablets']);
+  c.editMode = true;
+  const body = render();
+  assert.match(body, new RegExp(`data-act="tab-tile-down" data-tab="room:garden" data-val="${a}"[^>]*>▶`));
+  assert.match(body, new RegExp(`data-act="tab-tile-hide" data-tab="room:garden" data-val="${b}"`));
+  c.editTabTile('room:garden', 'down', a, [a, b], 1);
+  c.editMode = false;
+  assert.deepEqual(order(), ['Tablets','Pool']);
+  c.editTabTile('room:garden', 'hide', b);
+  assert.deepEqual(order(), ['Pool']);
+  c.editMode = true;
+  assert.match(render(), new RegExp(`data-act="tab-tile-show" data-tab="room:garden" data-val="${b}"`));
+  c.editTabTile('room:garden', 'show', b);
+  c.editMode = false;
+  assert.deepEqual(order(), ['Tablets','Pool']);
+});
+
+test('#211: Dom „Dostosuj”: karta „Kalendarz: miesiąc” na pełną szerokość, pokazywanie, ukrywanie i przesuwanie', () => {
+  const c = card();
+  c.loadCalendarMonth = async () => {};
+  const m = c.getModel();
+  c.tabEdit = 'home';
+  // domyślnie ukryta, do przywrócenia z listy ukrytych kafelków
+  c.overview(m.rows, m.rooms);
+  assert.ok(c.homeHidden.some(x => x.key === 'calendar_month'));
+  c.editTabTile('home', 'show', 'calendar_month');
+  const html = c.overview(m.rows, m.rooms);
+  assert.match(html, /tile-edit-item wide[^>]*>[\s\S]*?cal-month-card/);
+  assert.match(html, /data-act="tab-tile-hide" data-tab="home" data-val="calendar_month"/);
+  assert.match(html, /data-act="tab-tile-up" data-tab="home" data-val="calendar_month"/);
+  const keys = [...html.matchAll(/data-act="tab-tile-up"[^>]*data-val="([^"]+)"/g)].map(x => x[1]);
+  const i = keys.indexOf('calendar_month');
+  c.editTabTile('home', 'up', 'calendar_month', keys);
+  const moved = [...c.overview(m.rows, m.rooms).matchAll(/data-act="tab-tile-up"[^>]*data-val="([^"]+)"/g)].map(x => x[1]);
+  assert.equal(moved.indexOf('calendar_month'), i - 1);
+  // pełna szerokość nie liczy się do liczby kolumn
+  assert.equal(c.overviewNarrow, c.overviewCount - 1);
+  c.editTabTile('home', 'hide', 'calendar_month');
+  assert.doesNotMatch(c.overview(m.rows, m.rooms), /cal-month-card/);
 });

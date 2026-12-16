@@ -79,11 +79,11 @@ test('odtwarzacz: tylko obsługiwane akcje, niezależne play/pause, radio i tryb
   assert.deepEqual(actions('playing',FULL),[]);
 });
 
-test('odtwarzacz: parametry HA, sprawdzenie uprawnień przy wysłaniu, brak akcji TV', async () => {
+test('odtwarzacz: parametry HA, sprawdzenie uprawnień przy wysłaniu, w tym telewizor', async () => {
   const {c} = card(), id = 'media_player.beam', sent = [];
   c.ui.page = 'media';
   const row = c.playerRow(id);
-  assert.equal(c.playerRow('media_player.fire_tv'),undefined);
+  assert.equal(c.playerRow('media_player.fire_tv').id,'media_player.fire_tv');
   assert.equal(c.playerRow('media_player.this_device'),undefined);
   c._hass.callService = async (domain,service,data)=>sent.push([domain,service,data]);
   Object.assign(row.attrs,{supported_features:2|4|8|32768|262144,media_duration:190,media_position:0,shuffle:true,is_volume_muted:false});
@@ -160,12 +160,12 @@ test('okrągłe menu: przyciski zależne od urządzenia, zawsze „Multimedia”
   assert.deepEqual(plain(keys('media_player.fire_tv')), ['pp', 'vd', 'vu', 'nx', 'pv', 'open']);
   assert.deepEqual(plain(keys('media_player.kitchen_radio')), ['on', 'open']);
   c._hass.states['media_player.kitchen_radio'].state = 'playing'; c.invalidate();
-  assert.deepEqual(plain(keys('media_player.kitchen_radio')), ['pp', 'vd', 'vu', 'st', 'off', 'open']);
+  assert.deepEqual(plain(keys('media_player.kitchen_radio')), ['pp', 'st', 'off', 'open']);
   assert.deepEqual(plain(keys('media_player.old_nest')), []);
   c.ring = {kind:'media', id:'media_player.fire_tv', ready:true};
   c.ringRun('vu');
   assert.deepEqual(plain(sent.at(-1)), ['media_player', 'volume_up']);
-  assert.deepEqual(plain(c.ringState('media', c.row('media_player.fire_tv'))), {title:'media_player.fire_tv', text:'Playing · 35%'});
+  assert.deepEqual(plain(c.ringState('media', c.row('media_player.fire_tv'))), {title:'media_player.fire_tv', text:'Playing · 20%'});
   // pokoje dalej mają tylko swoje rodzaje menu
   c.config.room_menu = true;
   assert.doesNotMatch(c.roomTiles(c.getModel().rooms), /data-ring="media"/);
@@ -188,13 +188,109 @@ test('zakładka: pokoje, przypinanie, rodzaj, schowane i zakładka tylko z widoc
   const out = text(html['#media-body']);
   assert.match(out, /Kitchen .*Living room/);
   assert.match(out, /Detected: TV/);
+  // #244: w zwykłym widoku nie ma bloku schowanych, jest tylko w Dostosuj (⚙)
+  assert.doesNotMatch(out, /Hidden: 3|They are not shown|Show list/);
+  c.mediaHidOpen = true; c.renderMedia();
+  assert.doesNotMatch(text(html['#media-body']), /They are not shown|this_device · a phone app/);
+  c.mediaHidOpen = false; c.tabEdit = 'media'; c.renderMedia();
   // #26: schowane są domyślnie zwinięte (sama liczba), lista po rozwinięciu
-  assert.match(out, /Hidden: 3. They are not shown/);
-  assert.doesNotMatch(out, /this_device · a phone app/);
+  const edit = text(html['#media-body']);
+  assert.match(edit, /Hidden: 3. They are not shown/);
+  assert.match(edit, /Show list \(3\)/);
+  assert.doesNotMatch(edit, /this_device · a phone app/);
   c.mediaHidOpen = true; c.renderMedia();
   const open = text(html['#media-body']);
+  assert.match(html['#media-body'], /data-act="media-show" data-id="media_player.this_device"/);
   for (const re of [/this_device · a phone app, not a device/, /f1_sensor_system · an integration, not a device/, /old_nest · unavailable for more than a day/]) assert.match(open.slice(open.indexOf('Hidden')), re);
   assert.doesNotMatch(out, /g6_ptz/);
   const none = card({own:Object.fromEntries(entities.filter(e => e.id.startsWith('media_player.')).map(e => [e.id, {hidden:true}]))}).c;
   assert.equal(none.tabAvailable('media'), false);
+});
+
+test('the shared TV dialog exposes only advertised sources and sound modes', async () => {
+  const {c} = card(), id = 'media_player.fire_tv', sent = [];
+  c.ui.page = 'home';
+  const row = c.playerRow(id);
+  Object.assign(row.attrs,{supported_features:2048 | 65536,source_list:['HDMI & TV','Netflix'],source:'Netflix',
+    sound_mode_list:['Cinema'],sound_mode:'Cinema',app_name:'Netflix'});
+  c.call = async (key,domain,service,data) => { sent.push([domain,service,data]); return true; };
+  await c.playerCommand(id,'select_source','HDMI & TV');
+  await c.playerCommand(id,'select_sound_mode','Cinema');
+  await c.playerCommand(id,'select_source','not supplied by HA');
+  assert.deepEqual(plain(sent),[
+    ['media_player','select_source',{entity_id:id,source:'HDMI & TV'}],
+    ['media_player','select_sound_mode',{entity_id:id,sound_mode:'Cinema'}]
+  ]);
+  const dlg = {toggleAttribute(){},querySelector(){return null;}};
+  c.player = {id,dlg};
+  c.renderPlayer();
+  assert.ok(c.playerChoices(row).find(choice=>choice.cmd === 'select_source').options.some(([value])=>value === 'HDMI & TV'));
+  assert.match(dlg.innerHTML,/Netflix/);
+  assert.match(dlg.innerHTML,/data-val="switch_player"/);
+  c.tabEdit = 'home';
+  assert.equal(c.playerRow(id),undefined);
+});
+
+test('TV commands follow the uniquely paired remote and the selected audio device', async () => {
+  const {c} = card(), id = 'media_player.fire_tv', remote = 'remote.fire_tv', sent = [];
+  c.ui.page = 'media';
+  c._hass.services = {remote:{send_command:{}},webostv:{button:{}}};
+  c._hass.entities[remote] = {entity_id:remote,device_id:'firetv',platform:'androidtv_remote'};
+  c._hass.states[remote] = {entity_id:remote,state:'on',attributes:{}};
+  c.call = async (key,domain,service,data) => { sent.push([domain,service,data]); return true; };
+  await c.playerCommand(id,'tv_remote','up');
+  await c.playerCommand(id,'tv_remote','input');
+  await c.playerCommand(id,'volume_set',36);
+  c._hass.entities['remote.another'] = {entity_id:'remote.another',device_id:'firetv',platform:'roku'};
+  await c.playerCommand(id,'tv_remote','up');
+  c._hass.entities[id].platform = 'webostv';
+  await c.playerCommand(id,'tv_remote','up');
+  c.editEntity(id,o=>{ o.media_audio = id; });
+  await c.playerCommand(id,'volume_set',45);
+  assert.deepEqual(plain(sent),[
+    ['remote','send_command',{entity_id:remote,command:'DPAD_UP'}],
+    ['media_player','volume_set',{entity_id:'media_player.beam',volume_level:.36}],
+    ['webostv','button',{entity_id:id,button:'UP'}],
+    ['media_player','volume_set',{entity_id:id,volume_level:.45}]
+  ]);
+});
+
+test('media shortcuts route volume to the selected audio device and honor current permissions', async () => {
+  const tv = 'media_player.fire_tv', soundbar = 'media_player.beam';
+  const {c} = card({own:{[tv]:{media_audio:soundbar}}, config:{media_pins:[tv]}});
+  const calls = [];
+  c._hass.callService = async (...args) => { calls.push(plain(args)); };
+  const row = () => c.row(tv);
+  const controls = () => c.mediaCard(c.mediaInfo(row()),[]);
+  assert.match(controls(), /class="media-vol">20%/);
+  assert.match(c.ringState('media',row()).text, /20%$/);
+
+  const up = c.mediaOptions(row()).find(option=>option.key === 'vu');
+  await up.run();
+  await c.mediaCmd(tv,'volume_down');
+  assert.deepEqual(calls, [
+    ['media_player','volume_up',{entity_id:soundbar}],
+    ['media_player','volume_down',{entity_id:soundbar}],
+  ]);
+
+  c.editEntity(soundbar, options=>{ options.readonly = true; });
+  assert.doesNotMatch(controls(), /data-cmd="volume_(up|down)"/);
+  assert.equal(c.mediaOptions(row()).some(option=>option.key === 'vu'),false);
+  await up.run();
+
+  c.editEntity(tv, options=>{ options.media_audio = 'media_player.missing'; });
+  assert.doesNotMatch(controls(), /data-cmd="volume_(up|down)"/);
+  await c.mediaCmd(tv,'volume_up');
+
+  c.editEntity(tv, options=>{ options.media_audio = tv; options.readonly = true; });
+  assert.match(c.mediaChips(), /data-act="media-open"/);
+  assert.doesNotMatch(c.mediaChips(), /data-act="media-quick"/);
+  assert.deepEqual(plain(c.mediaOptions(row()).map(option=>option.key)),['open']);
+  c.mediaQuick(tv);
+
+  c.editEntity(tv, options=>{ delete options.readonly; });
+  c._hass.connected = false;
+  c.mediaQuick(tv);
+  await c.mediaCmd(tv,'volume_up');
+  assert.equal(calls.length,2);
 });
