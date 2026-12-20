@@ -87,6 +87,88 @@ test('brak odczytu fotowoltaiki: dom „—” (null), nie fałszywe zero', () =
   assert.equal(n.home, null);
 });
 
+const nighttimeFlow = (pvState, {sun = 'below_horizon', grid = 410, extra = [], energy = {}} = {}) => card([
+  pw('sensor.grid', grid),
+  ...(pvState === null ? [] : [pw('sensor.pv', pvState)]),
+  ...(sun === null ? [] : [{id:'sun.sun', state:sun}]),
+  ...extra,
+], null, {energy_page:{grid_power:'sensor.grid', solar_power:'sensor.pv', solar_zero_at_night:['sensor.pv'], ...energy}});
+
+test('#328: nocny postój falownika nie usuwa pomiaru domu; odczyt PV nadal nieznany', () => {
+  const c = nighttimeFlow(950, {sun:'above_horizon'});
+  const set = (id,state) => { c._hass.states[id].state = state; c.invalidate(); };
+  assert.equal(c.energyNow().home, 1360);
+  set('sun.sun','below_horizon');
+  set('sensor.pv','unavailable');
+  assert.deepEqual([c.energyNow().home,c.energyNow().solar],[410,null]);
+  assert.equal(c.energyDiagram(c.energyNow()).labels.solar, '—');
+  const tiles = c.energyFlowItems((_glyph,label,value)=>`${label}: ${value}`);
+  assert.equal(tiles.find(it=>it.key === 'flow:home')?.html, 'Dom: 410 W');
+  assert.equal(c.energyToday().home, null);
+  set('sensor.grid','530');
+  assert.equal(c.energyNow().home, 530);
+  set('sensor.pv','25');
+  assert.deepEqual([c.energyNow().home,c.energyNow().solar],[555,25]);
+});
+
+test('#328: nie zgaduj zera bez potwierdzonej nocy, wybranego źródła i pełnego bilansu', () => {
+  for (const sun of ['above_horizon','unknown','unavailable',null]) {
+    assert.equal(nighttimeFlow('unavailable',{sun}).energyNow().home, null);
+  }
+  for (const state of ['unknown','invalid',null]) {
+    assert.equal(nighttimeFlow(state).energyNow().home, null);
+  }
+  for (const grid of ['unavailable',-200]) {
+    assert.equal(nighttimeFlow('unavailable',{grid}).energyNow().home, null);
+  }
+  assert.equal(nighttimeFlow('unavailable', {energy:{solar_zero_at_night:['sensor.other']}}).energyNow().home, null);
+  const disconnected = nighttimeFlow('unavailable');
+  disconnected._hass.connected = false;
+  assert.equal(disconnected.energyNow().home, null);
+});
+
+test('#328: nocny wyjątek w bilansie zostawia pomiary innych źródeł i bezpośredni odczyt domu', () => {
+  const energy = {solar_power:['sensor.pv','sensor.other'],battery_power:'sensor.battery'};
+  const extra = [pw('sensor.other',70),pw('sensor.battery',-80),pw('sensor.home',380)];
+  assert.equal(nighttimeFlow('unavailable',{energy,extra}).energyNow().home, 400);
+  for (const id of ['sensor.other','sensor.battery']) {
+    const readings = extra.map(r=>r.id === id ? {...r,state:'unavailable'} : r);
+    assert.equal(nighttimeFlow('unavailable',{energy,extra:readings}).energyNow().home, null);
+  }
+  assert.equal(nighttimeFlow('unavailable',{energy:{...energy,home_power:'sensor.home'},extra}).energyNow().home, 380);
+});
+
+test('#328: przełącznik w Ustawieniach (bez YAML) działa w nocy dla unavailable, unknown, null, offline i sumy PV', () => {
+  for (const state of ['unavailable','unknown','null','offline']) {
+    const c = nighttimeFlow(state, {energy:{solar_zero_at_night:undefined}});
+    assert.equal(c.energyNow().home, null);
+    c.setPrefs(p=>{ p.energy.solar_zero_at_night = true; });
+    assert.equal(c.energyNow().home, 410);
+  }
+  const sumCard = card([
+    pw('sensor.grid', 410),
+    pw('sensor.pv1', 'unavailable'),
+    pw('sensor.pv2', 50),
+    {id:'sun.sun', name:'Słońce', state:'below_horizon', attrs:{}},
+  ], [
+    {type:'grid', stat_energy_from:'s.gi', stat_rate:'sensor.grid', cost_adjustment_day:0},
+    {type:'solar', stat_energy_from:'s.pv1', power_config:{stat_rate:'sensor.pv1'}},
+    {type:'solar', stat_energy_from:'s.pv2', power_config:{stat_rate:'sensor.pv2'}},
+  ]);
+  sumCard.energySources = () => ({
+    grid:[{power:{rate:'sensor.grid'}}],
+    solar:[{power:{sum:['sensor.pv1','sensor.pv2']}}],
+    battery:[],
+  });
+  assert.equal(sumCard.energyNow().home, null);
+  sumCard.setPrefs(p=>{ p.energy.solar_zero_at_night = true; });
+  assert.equal(sumCard.energyNow().home, 460);
+
+  const day = nighttimeFlow('unavailable', {sun:'above_horizon', energy:{solar_zero_at_night:undefined}});
+  day.setPrefs(p=>{ p.energy.solar_zero_at_night = true; });
+  assert.equal(day.energyNow().home, null);
+});
+
 test('fotowoltaika bez czujnika mocy: domu nie liczymy (nie wiadomo, ile daje PV)', () => {
   const c = card([pw('sensor.grid', 300)], [
     {type:'grid', stat_energy_from:'s.gi', stat_rate:'sensor.grid', cost_adjustment_day:0},
@@ -160,10 +242,10 @@ test('diagram: kierunek kropek z danych (oddawanie do sieci i ładowanie magazyn
   const c = pvBattery(-510, 2400, -650);
   const {html, labels} = c.energyDiagram(c.energyNow());
   const motion = path => html.match(new RegExp(`keyPoints="([^"]+)"[^>]*path="${path}"`))?.[1];
-  assert.equal(motion('M74 118H162'), '1;0');
-  assert.equal(motion('M170 56V110'), '0;1');
-  assert.equal(motion('M170 180V126'), '1;0');
-  assert.equal(motion('M178 118H266'), '0;1');
+  assert.equal(motion('M494 112C455 120 420 140 366 162'), '1;0');
+  assert.equal(motion('M142 118C190 150 230 160 276 170'), '0;1');
+  assert.equal(motion('M156 246C200 240 240 228 282 206'), '1;0');
+  assert.match(html, /class="home-glow lit"/);
   assert.equal(labels.grid, '510 W');
   assert.equal(labels['battery-s'], '72% · ładowanie');
   assert.match(labels.aria, /Fotowoltaika 2,4 kW/);
@@ -173,12 +255,14 @@ test('diagram: podpis magazynu pod węzłem tylko przy widocznym aucie (#140)', 
   const c = pvBattery(300, 0, 0);
   const now = c.energyNow();
   const {html} = c.energyDiagram({...now, ev:0});
-  assert.match(html, /x="170" y="238" data-k="battery"/);
-  assert.match(html, /x="170" y="252" data-k="battery-s"/);
+  // Orbita: magazyn i auto mają osobne miejsca, podpis magazynu stoi tak samo z autem i bez
+  assert.match(html, /x="152" y="264" text-anchor="start" data-k="battery"/);
+  assert.match(html, /x="152" y="281" text-anchor="start" data-k="battery-s"/);
+  assert.match(html, /data-k="ev"/);
 
   const withoutEv = c.energyDiagram(now).html;
-  assert.match(withoutEv, /x="226" y="198" data-k="battery"/);
-  assert.match(withoutEv, /x="226" y="212" data-k="battery-s"/);
+  assert.match(withoutEv, /x="152" y="264" text-anchor="start" data-k="battery"/);
+  assert.doesNotMatch(withoutEv, /data-k="ev"/);
 });
 
 test('diagram: brak odczytu = linia przerywana bez kropek, nie zero', () => {
@@ -187,8 +271,8 @@ test('diagram: brak odczytu = linia przerywana bez kropek, nie zero', () => {
     {type:'solar', stat_energy_from:'s.pv', stat_rate:'sensor.pv'},
   ]);
   const {html, labels} = c.energyDiagram(c.energyNow());
-  assert.match(html, /class="ln off" d="M170 56V110"/);
-  assert.doesNotMatch(html, /path="M170 56V110"/);
+  assert.match(html, /class="ln off" d="M142 118C190 150 230 160 276 170"/);
+  assert.doesNotMatch(html, /path="M142 118C190 150 230 160 276 170"/);
   assert.equal(labels.solar, '—');
 });
 

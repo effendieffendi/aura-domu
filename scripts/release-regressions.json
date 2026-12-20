@@ -239,7 +239,7 @@
       "wrapper-thermostats-93.test.mjs",
       "sensor-icons-94.test.mjs",
       "sport-art-83.test.mjs",
-      "nav-labels.test.mjs",
+      "nav-fade.test.mjs",
       "football.test.mjs",
       "i18n.test.mjs"
     ],
@@ -457,6 +457,148 @@
       "media-header-244-246.test.mjs",
       "media.test.mjs",
       "tab-customise.test.mjs"
+    ],
+    "0.19.63 shared dashboard configuration; Parcels and Departures tiles on custom tabs; Clear tab": [
+      "shared-dashboard.test.mjs",
+      "special-tile-safety.test.mjs",
+      "special-tiles.test.mjs"
+    ],
+    "0.19.64 TV remote within reach on short screens; media cards on custom tabs": [
+      "media.test.mjs",
+      "special-tiles.test.mjs"
+    ],
+    "0.19.65 house orbit logo; speaker groups; Home camera tiles; room tile groups; player scroll fix; Orb greeting with notices": [
+      "home-camera-223.test.mjs",
+      "home-stage-grid.test.mjs",
+      "media-scroll-cleanup.test.mjs",
+      "media.test.mjs",
+      "room-tile-grouping.test.mjs"
+    ],
+    "0.19.66 setup diagnostics in Settings": [
+      "settings-folds.test.mjs",
+      "settings-sections.test.mjs",
+      "setup-diagnostics.test.mjs"
+    ],
+    "0.19.67 section spacing on Sport and custom tabs": [
+      "section-spacing-274.test.mjs"
+    ],
+    "0.19.68 media library; compact speaker groups; external speaker spacing; hidden Home cards skipped; preferred device in Settings": [
+      "media-library.test.mjs",
+      "media.test.mjs",
+      "media-external-speaker-spacing-283.test.mjs",
+      "tab-customise.test.mjs",
+      "persons.test.mjs"
+    ],
+    "0.19.69 Home weather details and daily forecast; Settings header size; cached formatters": [
+      "weather-222.test.mjs",
+      "settings-hero-size-293.test.mjs",
+      "formatter-cache-286.test.mjs"
+    ],
+    "0.19.70 Aura-style popups; virtual devices shared grid and row controls; never-used buttons usable": [
+      "device-popup.test.mjs",
+      "virtual-devices-218.test.mjs",
+      "unknown-button.test.mjs",
+      "humidifier-controls-109.test.mjs"
+    ],
+    "0.19.71 header images and languages on demand; batched Home Assistant renders": [
+      "football-dark-scene.test.mjs",
+      "hass-render-batching-295.test.mjs",
+      "header-images.test.mjs",
+      "i18n.test.mjs",
+      "language-assets.test.mjs",
+      "picker.test.mjs",
+      "settings-folds.test.mjs",
+      "settings-scroll-position.test.mjs",
+      "settings-sections.test.mjs"
+    ],
+    "0.19.72 person map setting, average cost up to yesterday, air quality stations": [
+      "issues-0.19.72.test.mjs",
+      "device-popup.test.mjs",
+      "energy-costs-0181.test.mjs",
+      "air-quality-236.test.mjs",
+      "tab-customise.test.mjs"
+    ],
+    "0.19.73 energy flow Orbit drawing": [
+      "energy.test.mjs",
+      "ev.test.mjs",
+      "energy-flow-devices-40.test.mjs"
+    ],
+    "0.19.74 PRs #307-#312 #314 (#287 #288 #295 #305 #306)": [
+      "security-readings.test.mjs",
+      "room-presence.test.mjs",
+      "home-forecast.test.mjs",
+      "tile-art-fit.test.mjs",
+      "home-energy-dom.test.mjs",
+      "energy-peak-42.test.mjs",
+      "i18n.test.mjs"
+    ],
+    "0.19.75 PRs #322-#343 (#39 #68 #70 #295 #313 #315 #317 #318 #320 #324 #326 #328 #329 #338)": [
+      "settings-folds.test.mjs",
+      "hass-render-batching-295.test.mjs",
+      "house-temp.test.mjs",
+      "heat-pump.test.mjs",
+      "heating-no-gas-pump.test.mjs",
+      "energy.test.mjs",
+      "home-energy-dom.test.mjs",
+      "room-notice-70.test.mjs",
+      "device-rows-317.test.mjs",
+      "security-camera-68.test.mjs",
+      "vacuum-card-338.test.mjs",
+      "air-quality-236.test.mjs",
+      "tester-notes.test.mjs"
+    ],
+    "0.19.76 PRs #344-#345 (#289 #316 #319 #323 and columns on other tabs)": [
+      "issues-0.19.76.test.mjs",
+      "orb-assist-289.test.mjs"
+    ],
+    "0.19.77 (#190 part 2 menu shortcuts and #189 point 3 Yesterday Home card)": [
+      "menu-links-yesterday-190-189.test.mjs"
+    ],
+    "0.19.78 PR #347 (#190 part 1 orb status sensor and #189 point 2 today camera motion)": [
+      "orb-status-camera-motion-190-189.test.mjs"
+    ],
+    "0.19.79 (#282 clear orb home status and #328 night inverter toggle in Settings)": [
+      "energy.test.mjs",
+      "orb-status-282.test.mjs"
+    ],
+    "0.19.80 (Sport countdown, #352 Yesterday card, #350 dashboard link tile, #351 section headings)": [
+      "release-0.19.80.test.mjs"
+    ],
+    "0.19.81 (#355 dashboard link tile click and keyboard activation)": [
+      "link-tile-355.test.mjs"
+    ],
+    "0.19.82 (room pictograms: dressing, pantry, workshop, sauna and multi-language matching)": [
+      "room-pictograms-0.19.82.test.mjs"
+    ],
+    "0.19.83 (#357 dynamic price level/trend/outlook and #328 night inverter null/sum handling)": [
+      "tibber-prices-357.test.mjs",
+      "energy.test.mjs"
+    ],
+    "0.19.84 (no white flash on reload and #359 selectable billing period dates)": [
+      "auto-theme.test.mjs",
+      "energy-costs-period-359.test.mjs"
+    ],
+    "0.19.85 (#358 Bulgarian translation, #351 room section heading edit/Enter, Energy cost HA dashboard button)": [
+      "release-0.19.80.test.mjs",
+      "energy-costs-period-359.test.mjs",
+      "language-assets.test.mjs",
+      "demo-localization.test.mjs",
+      "picker.test.mjs"
+    ],
+    "0.19.86 (#360 Hungarian translation, #362 Weather wind compass on phones, #363 Menu dashboard shortcuts)": [
+      "weather-wind-compass.test.mjs",
+      "menu-links-yesterday-190-189.test.mjs",
+      "language-assets.test.mjs"
+    ],
+    "0.19.87 (#364 Bulgarian singular/plural forms for lights on)": [
+      "i18n.test.mjs",
+      "language-assets.test.mjs"
+    ],
+    "0.19.88 (Orb status Lights row navigation fix)": [
+      "orb-status-282.test.mjs"
+    ],
+    "0.19.89 (Settings menu tabs mobile row fit)": [
+      "tab-toggles-mobile.test.mjs"
     ]
   },
   "translationKeys": [
@@ -520,6 +662,7 @@
     "Urządzenia, które mają stale pracować",
     "Czas postoju: {n}",
     "Przywróć układ kafelków",
+    "Wyczyść zakładkę",
     "Brak paczek",
     "Do odbioru",
     "Do odbioru: {n}",
@@ -569,6 +712,116 @@
     "Zewnętrzny głośnik",
     "Odtwarzacz",
     "Tryb dźwięku",
-    "Odbiory odpadów wśród wydarzeń"
+    "Odbiory odpadów wśród wydarzeń",
+    "Wspólna konfiguracja pulpitu",
+    "Ustawia administrator pulpitu",
+    "Podgląd tylko w tej sesji. Użyj zwykłych ustawień.",
+    "Zapisane metadane mogą odczytać wszystkie konta HA. Edytuj w jednej sesji administratora.",
+    "Włącz dla tego pulpitu",
+    "Przejmij ustawienia osobiste",
+    "Wspólny zapis jest niedostępny.",
+    "Pulpit zmienił się w innej sesji. Wczytaj bieżące ustawienia.",
+    "Nie udało się potwierdzić zapisu. Wczytaj bieżące ustawienia.",
+    "Odrzuć szkic i wczytaj bieżące",
+    "Kopia wspólnego pulpitu",
+    "Źródło: {source} · Cel: {target}",
+    "Wczytaj do szkicu",
+    "Zapis zastąpi wspólną konfigurację celu i pozostawi ją wyłączoną.",
+    "Nieobsługiwana lub uszkodzona kopia wspólnego pulpitu.",
+    "Nie udało się zapisać pliku.",
+    "Anuluj",
+    "Grupa głośników",
+    "Dołącz głośnik",
+    "Głośność grupy",
+    "Opuść grupę",
+    "Diagnostyka konfiguracji",
+    "Wyniki na podstawie danych widocznych dla tego konta.",
+    "Szukaj w diagnozie…",
+    "Obszary w Home Assistant",
+    "Pokoje bez wykrytych encji",
+    "Przypisz do pokoju obsługiwaną i widoczną encję.",
+    "Encje bez pokoju",
+    "Sprawdź obszar encji lub urządzenia w HA i przypisanie w Aurze.",
+    "Ukryta w Aurze",
+    "Ukryta lub wyłączona w Home Assistant",
+    "Sprawdź widoczność tylko wtedy, gdy chcesz wyświetlić encję.",
+    "Bez automatycznego kafelka pokoju",
+    "Ta encja może być używana w innej sekcji lub na własnej zakładce.",
+    "Sprawdź urządzenie lub integrację w Home Assistant.",
+    "Skonfigurowane źródła",
+    "Sprawdź dostęp do encji, jej stan i wybrane źródło w ustawieniach.",
+    "Encja niewidoczna dla tego konta",
+    "Niepasujący typ lub jednostka",
+    "Ulubione",
+    "Utwory",
+    "Playlisty",
+    "Biblioteka multimediów",
+    "Szukaj multimediów",
+    "Kolejka",
+    "Dodaj do kolejki",
+    "Dodaj utwór do ulubionych",
+    "Wczytywanie multimediów…",
+    "Nie udało się wczytać multimediów.",
+    "Albumy",
+    "Artyści",
+    "Podcasty",
+    "Audiobooki",
+    "Odśwież",
+    "Teraz odtwarzane",
+    "Odtwórz jako następny",
+    "Zamknij bibliotekę",
+    "Ten odtwarzacz nie udostępnia biblioteki multimediów.",
+    "Wilgotność i wiatr na Domu",
+    "Pokazuje wilgotność i prędkość wiatru obok pogody na ekranie Domu, gdy encja pogody podaje te odczyty.",
+    "Opady",
+    "Odczuwalna",
+    "Porywy wiatru",
+    "Ostatnia zmiana",
+    "Urządzenie jest niedostępne.",
+    "Brak położenia z GPS.",
+    "Ostatnia lokalizacja",
+    "Dokładność",
+    "Otwórz mapę",
+    "Pokaż mapę",
+    "Mapa ładuje się przez Home Assistant z OpenStreetMap.",
+    "Mapa wymaga Home Assistant 2026.9 lub nowszego.",
+    "Mapa jest chwilowo niedostępna.",
+    "Uruchom",
+    "Adres",
+    "Od kiedy",
+    "Ukryj niedostępne wiersze",
+    "Wybierz",
+    "Języki",
+    "Zainstaluj",
+    "Zainstalowany",
+    "Niezainstalowany",
+    "Nie udało się wczytać języka: {name}.",
+    "Brak pliku języka lub połączenia. Aura używa angielskiego.",
+    "Mapa w okienku osoby",
+    "Od razu",
+    "Do wczoraj",
+    "Stacja jakości powietrza",
+    "Druga stacja powietrza",
+    "Pokaż obecność w pokojach",
+    "Tylko obecność",
+    "Rozwiń wszystko",
+    "Zwiń wszystko",
+    "Wskaźnik na kafelku pokoju",
+    "Kosz pełny",
+    "Kolumny na pozostałych zakładkach",
+    "Rozmiar kart „Teraz”",
+    "Kompaktowy",
+    "Odświeżanie migawek kamer",
+    "Brak odczytu ze źródła gazu",
+    "Asystent głosowy",
+    "Przytrzymaj kulę",
+    "Skróty do innych pulpitów HA",
+    "Dodaj skrót",
+    "Wczoraj",
+    "Czujnik stanu kuli",
+    "Dzisiejszy ruch z kamer",
+    "Falownik wyłącza się w nocy",
+    "Po zachodzie słońca traktuj niedostępny czujnik PV jako 0 W, żeby wyliczyć pobór domu.",
+    "wszystkie wył."
   ]
 }

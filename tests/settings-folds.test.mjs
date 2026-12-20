@@ -30,7 +30,7 @@ const labels = body => [...body.matchAll(/<span class="label">(?:<svg[\s\S]*?<\/
 test('Ustawienia: każda sekcja to zwinięty <details>, nagłówek h2 w <summary> i krótki stan', () => {
   const {render} = setup();
   const secs = sections(render());
-  assert.deepEqual(Object.keys(secs), ['appearance', 'home', 'energy', 'heating', 'devices', 'advanced']);
+  assert.deepEqual(Object.keys(secs), ['appearance', 'home', 'energy', 'heating', 'devices', 'diagnostics', 'advanced']);
   for (const [key, body] of Object.entries(secs)) {
     assert.match(body, new RegExp(`^<details class="settings-fold" data-fold="${key}"><summary class="settings-sum"><h2 class="settings-sec-head" id="set-sec-${key}">`), key);
   }
@@ -71,7 +71,8 @@ test('Ustawienia: trzy duże kafelki podzielone w tych samych sekcjach, wszystki
   // kafelki: każdy przycisk z dawnych dużych kafelków jest w swojej sekcji
   const tileOf = (body, name) => body.split('<article').find(t => t.includes(`${name}</span>`)) || '';
   const screen = tileOf(secs.appearance, 'Ten ekran'), menu = tileOf(secs.appearance, 'Menu i ekran Domu'), saver = tileOf(secs.appearance, 'Wygaszacz i animacje');
-  for (const act of ['theme-mode', 'lang-pick', 'clock-mode', 'kiosk-mode', 'screen-scale', 'screen-reset']) assert.match(screen, new RegExp(act), act);
+  for (const act of ['theme-mode', 'clock-mode', 'kiosk-mode', 'screen-scale', 'screen-reset']) assert.match(screen, new RegExp(act), act);
+  assert.match(secs.appearance, /settings-language[\s\S]*lang-pick/);
   for (const act of ['nav-mode', 'nav-style', 'room-menu', 'header-mode', 'home-cols']) assert.match(menu, new RegExp(act), act);
   for (const act of ['anim-mode', 'saver-time', 'saver-style', 'saver-test']) assert.match(saver, new RegExp(act), act);
   const home = tileOf(secs.home, 'Dom i domownicy'), people = tileOf(secs.home, 'Osoby'), cals = tileOf(secs.home, 'Kalendarze'), bins = tileOf(secs.home, 'Kosze'), weather = tileOf(secs.home, 'Pogoda');
@@ -160,4 +161,28 @@ test('zamknięcie sekcji: kafelki chowają się w kółko (od dołu), potem sekc
   assert.equal(c.setOpen.has('home'), false);
   assert.equal(c.enterSection, null);
   assert.equal(queued, 1);
+});
+
+test('bulk fold toggle updates the saved sections and leaves an active search alone', () => {
+  const {c} = setup({language:'en'});
+  const folds = ['appearance','home','energy'].map(fold=>({dataset:{fold},open:false}));
+  const button = {};
+  c.shadowRoot.querySelectorAll = () => folds;
+  c.$ = selector => selector === '[data-act="settings-fold-all"]' ? button : null;
+
+  c.toggleAllSettingsSections();
+  assert.ok(folds.every(fold=>fold.open));
+  assert.deepEqual([...c.setOpen],['appearance','home','energy']);
+  assert.equal(button.textContent,'Collapse all');
+  c.setQuery = 'energy';
+  c.updateSettingsFoldButton();
+  assert.equal(button.hidden,true);
+  c.toggleAllSettingsSections();
+  assert.equal(c.setOpen.size,3);
+  c.setQuery = '';
+  c.toggleAllSettingsSections();
+  assert.ok(folds.every(fold=>!fold.open));
+  assert.equal(c.setOpen.size,0);
+  assert.equal(button.hidden,false);
+  assert.equal(button.textContent,'Expand all');
 });

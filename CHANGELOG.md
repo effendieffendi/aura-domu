@@ -1,9 +1,279 @@
 # Changelog
 
-## 0.19.62-plus.1 — fork effendieffendi (na bazie 0.19.62)
+## 0.19.89-plus.1 — fork effendieffendi (na bazie 0.19.89)
 
-- Dodatki forka przeniesione na upstream 0.19.62: cena w zł z progami, automatyzacje/skrypty w scenach, kosze z sensorów (`bins.entities`), lokalna stacja na Pogodzie (`local_weather`), menu pod nagłówkiem (`nav: row`), zakładka Plan 3D (`neonplan`).
-- Strefy alarmu forka usunięte: upstream ma teraz własną sekcję „Centrala alarmowa” z przyciskami (`security_page.alarm` jako lista).
+- Dodatki forka przeniesione na upstream 0.19.89: cena w zł z progami, automatyzacje/skrypty w scenach, kosze z sensorów (`bins.entities`), lokalna stacja na Pogodzie (`local_weather`), menu pod nagłówkiem (`nav: row`, dopasowane do nowego `.nav-rail`), zakładka Plan 3D (`neonplan`).
+
+## 0.19.89
+
+- PL: **Zakładki w menu na telefonach:** poprawiono układ wierszy w *Ustawienia → Zakładki w menu* (i sąsiednich listach w Ustawieniach) na wąskich ekranach, dzięki czemu przełącznik włączania/wyłączania po prawej stronie mieści się w kafelku i nie jest ucinany poza ekranem.
+- EN: **Settings menu tabs on phones:** fixed row sizing and spacing in *Settings → Tabs in menu* (and matching Settings lists) on narrow screens so the right-hand on/off toggle fits inside the tile instead of clipping off-screen.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.88
+
+- PL: **Nawigacja ze stanu kuli (czarny ekran po stuknięciu w Światła):** stuknięcie wiersza *Światła* w podglądzie stanu domu po naciśnięciu kuli przenosi teraz do zakładki *Pokoje* (`rooms`) zamiast nieistniejącej zakładki `lights`, a `navigate()` chroni przed przejściem na nieznaną stronę.
+- EN: **Orb home status navigation (black screen when tapping Lights):** tapping the *Lights* row in the orb's *Home status* list now opens the *Rooms* tab (`rooms`) instead of a non-existent `lights` page, and `navigate()` guards against unknown page targets.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.87
+
+- PL: **Liczba pojedyncza i mnoga dla włączonych świateł (#364):** rozdzielono formę dla `1` i dla reszty liczb na kafelku *Światła*, w pigułce u góry Domu, w *Stanie domu* i na kafelkach pięter (np. po bułgarsku `1 включена` / `2 включени`, 1796 tekstów w 17 językach).
+- EN: **Singular and plural forms for lights on (#364):** separated the `1` form from `0 / 2+` on the Home *Lights* tile, top status chip, *Home status* list, and floor summaries (e.g. Bulgarian `1 включена` / `2 включени`, 1796 strings across 17 languages).
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.86
+
+- PL: **Tłumaczenie węgierskie (#360):** poprawiono i odświeżono tłumaczenie karty na język węgierski (`Magyar`).
+- EN: **Hungarian translation (#360):** reviewed and improved the Hungarian (`Magyar`) translation.
+- PL: **Kompas wiatru na telefonach (#362):** przeniesiono kompas wiatru na zakładce *Pogoda* do wiersza nagłówka, dzięki czemu na wąskich ekranach telefonów nie nachodzi już na prędkość wiatru.
+- EN: **Wind compass on phones (#362):** moved the wind compass on the *Weather* tab into the label row so it no longer overlaps the wind speed on narrow phone screens.
+- PL: **Skróty do innych pulpitów HA w menu (#363):** skróty w menu nie znikają już po przeładowaniu strony przy ładowaniu języka z pliku, a pusta lista w ustawieniach konta nie blokuje skrótów z YAML `menu_links`.
+- EN: **Menu shortcuts to HA dashboards (#363):** shortcuts in the menu no longer disappear after a page reload when loading an external language file, and an empty account list no longer blocks YAML `menu_links`.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.85
+
+- PL: **Język bułgarski (#358):** dodano pełne tłumaczenie karty i wersji demo na język bułgarski (`Български`, 1795 tekstów).
+- EN: **Bulgarian translation (#358):** added full Bulgarian (`Български`) support for the card and demo (1795 strings).
+- PL: **Ustawienia kosztów energii:** poprawiono podświetlenie przycisku *Z panelu Energia HA* przy włączonym panelu Energia w Home Assistant (zamiast *Brak*) oraz odświeżanie statystyk po jego wyborze.
+- EN: **Energy cost settings:** fixed *From the HA Energy dashboard* staying highlighted when the HA Energy dashboard is active (instead of showing *None* as selected) and refreshing stats on selection.
+- PL: **Nagłówki sekcji w pokojach (#351):** poprawiono działanie przycisków *Zmień nazwę*, *Ukryj nagłówek* / *Pokaż nagłówek* i własnych podnagłówków w trybie edycji pokoju (m.in. dla sekcji *Urządzenia* i *Dodatkowe kafelki*) oraz zapis klawiszem `Enter`.
+- EN: **Room section headings (#351):** fixed *Rename*, *Hide header* / *Show header* and custom sub-headers in room edit mode (including *Devices* and *Extra tiles*) as well as saving with `Enter`.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.84
+
+- PL: **Brak białego błyśnięcia przy odświeżaniu:** motyw (`dark` / `light`) jest nakładany od razu przy pierwszym rysowaniu karty i zapamiętywany lokalnie dla trybu automatycznego, więc odświeżenie w ciemnym motywie nie mruga już na biało.
+- EN: **No white flash on reload:** the theme (`dark` / `light`) is applied immediately on initial mount and cached locally for Auto mode, preventing a brief white flash when refreshing the dashboard in dark mode.
+- PL: **Okres rozliczeniowy w kosztach energii (#359):** w *Ustawieniach kosztów energii* można wskazać datę początku i końca okresu rozliczeniowego — zużycie, koszt i średni koszt dzienny liczą się wtedy dla wybranego zakresu zamiast miesiąca kalendarzowego.
+- EN: **Custom billing period in Energy costs (#359):** *Energy cost settings* now lets you pick a billing period start and end date so total consumption, cost and average daily cost are calculated for that range instead of the calendar month.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.83
+
+- PL: **Taryfy dynamiczne i „Tibber Price & Planning” (#357):** wykres cen prądu i statystyki dnia obsługują teraz `outlook_hours` (`price_mean` / `price_median`), a kafelek *Cena prądu* na *Energii* obsługuje `el_price`, kolorową plakietkę poziomu ceny (`el_level`), kierunek trendu (`el_trend`) oraz prognozę na najbliższe godziny (`el_outlook`).
+- EN: **Dynamic electricity prices & “Tibber Price & Planning” (#357):** the electricity price chart and day stats now read `outlook_hours` (`price_mean` / `price_median`), and the *Electricity price* tile on *Energy* supports `el_price`, a colour-coded price level badge (`el_level`), trend arrows (`el_trend`) and next-hours outlook (`el_outlook`).
+- PL: **Falownik wyłączający się w nocy (#328):** przy włączonym przełączniku w Ustawieniach po zachodzie słońca za `0 W` do bilansu domu liczy się każdy brak odczytu liczbowego z czujnika PV (także `'null'`, `'offline'` czy zsumowane czujniki `power.sum`).
+- EN: **Inverter shutting down at night (#328):** when enabled in Settings, any non-numeric PV power state after sunset (including `'null'`, `'offline'` and summed PV power sensors) now counts as `0 W` for household consumption.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.82
+
+- PL: **Nowe piktogramy pokoi:** dodano rysunki dla garderoby (*Ankleide / Dressing room*), spiżarni (*Speisekammer / Pantry*), warsztatu (*Werkstatt / Workshop*) i sauny (*Sauna / Spa*) oraz rozszerzono rozpoznawanie nazw we wszystkich obsługiwanych językach także dla biura (*Büro / Office*), piwnicy (*Keller / Basement*) i poddasza (*Dachgeschoss / Attic*).
+- EN: **New room pictograms:** added room artwork for dressing room (*Ankleide / Wardrobe*), pantry (*Speisekammer*), workshop (*Werkstatt*) and sauna (*Spa*), and expanded multi-language name matching across all supported languages for office (*Büro*), basement (*Keller*) and attic (*Dachgeschoss*).
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.81
+
+- PL: **Kafelek-link do innego pulpitu HA (#355):** poprawiono stuknięcie oraz obsługę klawiatury (`Enter` i `Spacja`) na kafelku *Skrót do pulpitu HA*, dzięki czemu otwiera wskazaną stronę w Home Assistantcie także po kliknięciu z zakładki.
+- EN: **HA dashboard link tile (#355):** fixed tapping and keyboard activation (`Enter` and `Space`) on the *HA dashboard shortcut* tile so it opens the target Home Assistant page from any tab.
+- PL: Dziękuję wszystkim za zgłoszenia i testy!
+- EN: Thank you all for your reports and testing!
+
+## 0.19.80
+
+- PL: **Sport — stabilne logo przy odliczaniu:** odliczanie do kolejnego meczu aktualizuje już tylko same cyfry w miejscu, dzięki czemu herby drużyn nie mrugają ani nie skaczą co sekundę.
+- EN: **Sport — steady team logos during countdown:** the next-match countdown now updates only the digits in place, so team crests no longer flicker or jump every second.
+- PL: **Kafelek „Wczoraj” (#352):** dodano brakujące tłumaczenie etykiety *Pobór z sieci* we wszystkich językach oraz rozdzielono pobór z sieci od całkowitego poboru domu (przy PV i magazynie oba wiersze pokazują właściwe wartości).
+- EN: **“Yesterday” card (#352):** added the missing translation for *Grid import* across all languages and separated grid import from total home use (with solar and battery both rows show their own readings).
+- PL: **Kafelek-link do innego pulpitu HA (#350):** w trybie *Dostosuj* (`+ Dodaj kafelek`) na zakładce *Ogrzewanie* oraz pozostałych wbudowanych zakładkach można dodać kafelek-skrót z nazwą, ikoną i ścieżką zaczynającą się od `/`.
+- EN: **HA dashboard link tile (#350):** in *Customise* (`+ Add tile`) on the *Heating* tab and other built-in tabs you can add a shortcut tile with a name, icon and path starting with `/`.
+- PL: **Nagłówki sekcji w trybie Dostosuj (#351):** w trybie edycji każdy nagłówek sekcji (np. *Dodatkowe kafelki*, *Urządzenia*, *Światła*) można przemianować albo ukryć sam nagłówek bez ukrywania kafelków.
+- EN: **Section headings in Customise (#351):** in edit mode any section heading (for example *Extra tiles*, *Devices*, *Lights*) can be renamed or hidden on its own without hiding its tiles.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.79
+
+- PL: **Przejrzysty „Stan domu” po stuknięciu kuli (#282):** gdy nie ma aktywnego zdarzenia ani własnego czujnika statusu kuli, stuknięcie kuli pokazuje czytelną listę wierszy z ikoną, kolorem ważności i bezpośrednim przejściem do baterii, świateł, klimatu lub ochrony (zamiast jednej długiej linii tekstu).
+- EN: **Clear “Home status” on orb tap (#282):** when there is no active event or custom orb status sensor, tapping the orb shows a clear row list with icons, alert/warning tones and direct navigation to batteries, lights, climate or security (instead of one long text line).
+- PL: **Falownik wyłączający się w nocy (#328):** w *Ustawienia → Energia → Czujniki energii* dodano przełącznik *Falownik wyłącza się w nocy*, dzięki któremu niedostępny lub nieznany czujnik PV po zachodzie słońca liczy się jako 0 W do bilansu domu bez potrzeby wpisywania YAML-a.
+- EN: **Inverter shutting down at night (#328):** *Settings → Energy → Energy sensors* adds an *Inverter shuts down at night* toggle so an unavailable or unknown PV sensor after sunset counts as 0 W for household consumption without YAML configuration.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.78
+
+- PL: **Górny pasek zakładek (PR #347):** częściowo widoczne zakładki przy krawędziach przewijanego paska nie są już ukrywane pustą luką, tylko zostają klikalne i łagodnie wygasają na krawędzi.
+- EN: **Top navigation bar (PR #347):** partly visible tabs at the edges of a scrolled bar are no longer hidden with an empty gap, staying clickable with a soft edge fade instead.
+- PL: **Czujnik stanu kuli (#190):** w *Ustawienia → Dom i domownicy → Czujnik stanu kuli* można wybrać czujnik z Home Assistanta (np. ze stanami `OK`, `WARNING`, `ERROR`), który steruje kolorem kuli, podpisem pod kulą i opisem po jej stuknięciu.
+- EN: **Orb status sensor (#190):** in *Settings → Home and household → Orb status sensor* you can pick a Home Assistant sensor (for example with `OK`, `WARNING`, `ERROR` states) to control the orb colour, caption and details when tapped.
+- PL: **Dzisiejszy ruch z kamer (#189):** na zakładce *Ochrona* dodano sekcję *Dzisiejszy ruch z kamer* pokazującą listę dzisiejszych wykryć z miniaturami kamer i godziną (z obsługą trybiku *Dostosuj*).
+- EN: **Today’s camera motion (#189):** the *Security* tab adds a *Today’s camera motion* section listing today’s detections with camera thumbnails and timestamps (supporting the *Customise* gear).
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.77
+
+- PL: **Skróty w menu do innych pulpitów HA (#190):** w *Ustawienia → Zakładki w menu → Skróty do innych pulpitów HA* można dodać do 8 własnych przycisków (nazwa, ścieżka zaczynająca się od `/`, ikona lub obrazek), które otwierają inne pulpity i strony Home Assistanta bezpośrednio z menu Aury.
+- EN: **Menu shortcuts to other HA dashboards (#190):** in *Settings → Menu tabs → Shortcuts to other HA dashboards* you can add up to 8 custom buttons (name, path starting with `/`, icon or picture) that open other Home Assistant dashboards and pages directly from the Aura menu.
+- PL: **Kafelek „Wczoraj” na Domu (#189):** w *Ustawienia → Dom → Karty na Domu* oraz trybikiem *Dostosuj* na Domu można włączyć małą kartę *Wczoraj* z wczorajszym kosztem prądu, poborem z sieci i czujnikiem COP; stuknięcie otwiera zakładkę *Energia*.
+- EN: **“Yesterday” card on Home (#189):** in *Settings → Home → Home screen cards* and via the Home *Customise* gear you can enable a compact *Yesterday* card showing yesterday’s electricity cost, grid import and COP sensor; tapping it opens the *Energy* tab.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.76
+
+- PL: **Asystent głosowy pod kulą (#289):** w *Ustawienia → Dom → Asystent głosowy* można włączyć rozmowę z asystentem HA po przytrzymaniu kuli (albo prawym kliku na komputerze; domyślnie wyłączone). Kula może słuchać, pulsować i odpowiadać głosem (także wybranym głosem TTS) albo otworzyć okno Assist z Home Assistanta.
+- EN: **Voice assistant on the orb (#289):** in *Settings → Home → Voice assistant* you can enable talking to your HA voice assistant by holding the orb (or right-clicking on a computer; off by default). The orb can listen, pulse and answer aloud (including a chosen TTS voice) or open Home Assistant's Assist dialog.
+- PL: **Kolumny na pozostałych zakładkach i kompaktowe karty „Teraz” (#323):** w *Ustawienia → Wygląd → Ten ekran* dodano osobny wybór liczby kolumn (Automatycznie / 3 / 4 / 5) dla pozostałych zakładek na szerokim ekranie, a w *Ustawienia → Dom → Karty na Domu* opcjonalny rozmiar *Kompaktowy* dla kart „Teraz”.
+- EN: **Columns on other tabs and compact “Now” cards (#323):** *Settings → Appearance → This screen* adds a separate column count (Automatic / 3 / 4 / 5) for other tabs on wide screens, and *Settings → Home → Home screen cards* adds an optional *Compact* size for “Now” cards.
+- PL: **Kamery w pokojach i „Gaz dziś” (#319, #316):** czas odświeżania migawek kamer w pokojach można ustawić w *Ustawienia → Pokoje i piętra* (10 s / 30 s / 60 s) oraz w YAML (`camera_refresh`, `refresh` per kamera). Kafelek „Gaz dziś” pokazuje podpowiedź przy braku odczytu, obsługuje `energy_page.gas_today_m3`, a w README dodano tabelę wbudowanych pól urządzeń.
+- EN: **Room cameras and “Gas today” (#319, #316):** room camera snapshot refresh can be set in *Settings → Rooms and floors* (10 s / 30 s / 60 s) and in YAML (`camera_refresh`, per-camera `refresh`). “Gas today” shows a hint when no reading is available, supports `energy_page.gas_today_m3`, and the README lists built-in device fields.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.75
+
+- PL: **Kamera na żywo na Ochronie (#68, #318):** po włączeniu kamer na żywo zakładka Ochrona odtwarza jedną widoczną kamerę we wbudowanym odtwarzaczu Home Assistanta, pokazuje migawkę do czasu startu obrazu i wraca do niej przy błędzie lub opuszczeniu widoku. W README doprecyzowano też, kiedy zatrzymuje się strumień kamery na Domu na tabletach ściennych.
+- EN: **Live camera on Security (#68, #318):** with live cameras turned on, the Security tab plays one visible camera with Home Assistant's native player, keeps the snapshot visible until video starts, and falls back to it if playback fails or leaves the screen. The README also clarifies when Home camera streams stop on wall tablets.
+- PL: **Wskaźnik czujnika na kafelku pokoju (#70):** w dostosowaniu pokoju można przypisać dowolny `binary_sensor` z Home Assistanta; kafelek pokoju na Domu i w Pokojach pokazuje jego nazwę, gdy czujnik jest w stanie `on`.
+- EN: **Binary sensor indicator on room tiles (#70):** in room customisation you can assign any Home Assistant `binary_sensor`; the room tile on Home and Rooms shows its name while the sensor is `on`.
+- PL: **Ogrzewanie: pompy ciepła z samych czujników i dwa obiegi (#324, #39):** zakładkę Ogrzewanie można włączyć dla pomp ciepła bez termostatu (z samymi czujnikami), a w YAML `heating_page.pumps` można skonfigurować dwie pompy obiegowe z przypisaniem pokoi.
+- EN: **Heating: sensor-only heat pumps and two circuits (#324, #39):** the Heating tab can now be enabled for sensor-only heat pumps without a thermostat, and YAML `heating_page.pumps` supports two circulation pumps with mapped rooms.
+- PL: **Energia i Pogoda (#320, #328, #329):** kafelek Energii na Domu podpisuje kierunek mocy sieci (pobór lub oddawanie), opcja YAML `energy_page.solar_zero_at_night` utrzymuje wyliczanie mocy domu po nocnym wyłączeniu falownika PV, a zakładka Pogoda grupuje dwie stacje jakości powietrza obok siebie pod jednym nagłówkiem.
+- EN: **Energy and Weather (#320, #328, #329):** the Home Energy card labels grid power direction (import or export), YAML `energy_page.solar_zero_at_night` keeps household power visible when a solar inverter shuts down at night, and the Weather tab groups two air-quality stations side by side under one heading.
+- PL: **Urządzenia w pokojach i zamki (#317, #338):** karta odkurzacza tłumaczy dodatkowe statusy i obsługuje czujnik pełnego pojemnika `bin_full` w YAML, dodatkowe wiersze urządzeń korzystają z tłumaczeń stanów HA i własnych etykiet `label`, a przycisk otwarcia zamka skrócono do *Otwórz*.
+- EN: **Room devices and locks (#317, #338):** the vacuum card translates secondary statuses and supports an optional `bin_full` sensor in YAML, extra device rows use Home Assistant's state translations and optional `label` entries, and the lock open action is shortened to *Open*.
+- PL: **Ustawienia (#313, #315, #326, #295):** obok pola wyszukiwania dodano przycisk *Rozwiń wszystko / Zwiń wszystko*, opis *Temperatury domu* używa bieżącej nazwy zakładki Klimat, wyśrodkowano obrys ikony trybiku, a Ustawienia pomijają przerysowania od niepowiązanych odczytów liczbowych.
+- EN: **Settings (#313, #315, #326, #295):** added an *Expand all / Collapse all* button next to the search field, *Home temperature* uses the current Climate tab name, the gear icon outline is centred, and Settings skips redraws from unrelated numeric sensor updates.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.74
+
+- PL: **Czytelne nazwy czujników na Ochronie (#305):** gdy w jednym pokoju są dwa takie same czujniki (np. dwa czujniki zalania, ruchu, dymu albo dwa okna), zakładka Ochrona i widok pokoju dopisują nazwę urządzenia i zawijają dłuższy podpis na telefonie zamiast powtarzać ten sam ogólny napis.
+- EN: **Clear sensor names on Security (#305):** when one room has two sensors of the same kind (for example two flood, motion, smoke or window sensors), the Security tab and the room view add the device name and wrap longer labels on phones instead of repeating the same generic label.
+- PL: **Obecność na kafelkach pokoi (#306):** w Ustawienia → Pokoje i piętra można włączyć chip z ikoną osoby pod nazwą pokoju, widoczny tylko wtedy, gdy pokój jest zajęty (domyślnie wyłączone; do wyboru same czujniki obecności albo ruch i obecność).
+- EN: **Presence on room tiles (#306):** in Settings → Rooms and floors you can turn on a person-icon chip under the room name, shown only while the room is occupied (off by default; presence sensors only, or motion and presence).
+- PL: **Lżejsze odświeżanie (#287, #288, #295):** karta liczy widoczne zakładki raz na odświeżenie, dopasowuje rysunki tylko na zmienionych kafelkach, wpisuje zegar i nagłówki tylko po rzeczywistej zmianie, aktualizuje odczyt i wykres Energii na Domu bez przebudowy całej siatki kart, a zamknięte przyciski wyboru szczytu mocy w Ustawieniach formatują tylko wybrany licznik. Tablety mają mniej pracy, wygląd się nie zmienia.
+- EN: **Lighter redraws (#287, #288, #295):** the card works out the visible tabs once per redraw, fits illustrations only on changed tiles, writes the clock and headings only when they really change, updates the Home Energy reading and sparkline without rebuilding the card grid, and formats only the selected meter on closed power-peak pickers in Settings. Wall tablets have less work, and nothing looks different.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.73
+
+- PL: **Nowy przepływ energii:** diagram na zakładce Energia jest teraz rysunkiem w stylu Aury. Dom z ciepłą poświatą stoi w środku, a słońce, sieć, magazyn i samochód krążą wokół niego na orbicie. Kropki płyną w prawdziwym kierunku, magazyn pokazuje poziom naładowania, a własne odbiorniki stoją w rzędzie pod domem. Działa w jasnym i ciemnym motywie; przy ograniczonych animacjach kropki znikają.
+- EN: **New energy flow:** the diagram on the Energy tab is now a drawing in the Aura style. The house with a warm glow sits in the middle, and the sun, grid, battery and car sit around it on an orbit. Dots move in the real direction, the battery shows its charge level, and your own consumers stand in a row under the house. It works in light and dark themes; with reduced motion the dots are hidden.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.72
+
+- PL: **Mapa osoby od razu (#301):** w Ustawienia → Osoby można wybrać, czy mapa w okienku osoby pokazuje się od razu, czy dopiero po „Pokaż mapę”. Domyślnie, ze względu na prywatność, po stuknięciu.
+- EN: **Person map right away (#301):** in Settings → People you can choose whether the map in the person popup shows right away or only after “Show map”. By default, for privacy, it waits for the tap.
+- PL: **Średni koszt prądu przy spóźnionych danych (#296):** w ustawieniach kosztów energii średni koszt dzienny można liczyć „do wczoraj”, gdy dane od operatora (np. eLicznik) przychodzą z opóźnieniem. Można też wskazać własny czujnik średniego kosztu.
+- EN: **Average electricity cost with late data (#296):** in the energy cost settings the average daily cost can be counted “up to yesterday” when your grid operator's data (e.g. eLicznik) arrive late. You can also pick your own average-cost sensor.
+- PL: **Stacje jakości powietrza (#291):** przy źródle widać nazwę stacji, np. „GIOŚ · Zdzieszowice”. W Ustawienia → Pogoda można wybrać stację główną i drugą stację, pokazaną obok w osobnym bloku do porównania.
+- EN: **Air quality stations (#291):** the station name now shows next to the source, e.g. “GIOŚ · Zdzieszowice”. In Settings → Weather you can choose the main station and a second one, shown in its own block for comparison.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.71
+
+- PL: **Szybszy start (#294):** obrazki nagłówków zakładek i języki inne niż polski i angielski są osobnymi plikami, wczytywanymi dopiero wtedy, gdy są potrzebne. Plik karty jest ponad dwa razy mniejszy. Marketplace (dawniej HACS) instaluje te pliki sam. Przy instalacji ręcznej skopiuj z wydania obrazki `header-*.webp` do `/config/www/img/` oraz `languages.json` i pliki `language-*.json` (szczegóły w README); bez nich karta działa z grafiką zastępczą i po polsku albo angielsku.
+- EN: **Faster start (#294):** tab header pictures and languages other than Polish and English are separate files that load only when needed. The card file is more than twice as small. Marketplace (formerly HACS) installs these files for you. For a manual install, copy the `header-*.webp` pictures to `/config/www/img/` and `languages.json` with the `language-*.json` files from the release (see the README); without them the card works with placeholder pictures and in Polish or English.
+- PL: **Języki w Ustawieniach:** w Ustawienia → Wygląd można zarządzać językami: zainstalować kolejny albo usunąć go z tej przeglądarki.
+- EN: **Languages in Settings:** in Settings → Appearance you can manage languages: install another one or remove it from this browser.
+- PL: **Mniej odświeżeń (#295):** zmiany z Home Assistant, których nie wywołał użytkownik, są zbierane i rysowane razem co pół sekundy. Przyciski dalej reagują od razu, a tablety mają dużo mniej pracy.
+- EN: **Fewer redraws (#295):** Home Assistant updates that you did not trigger are collected and drawn together every half second. Buttons still react at once, and wall tablets have much less work.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.70
+
+- PL: **Okienka w stylu Aury (#243):** stuknięcie w kafelek otwiera okienko Aury zamiast okna Home Assistant: zamki (drzwi z kłódką, odblokowanie dopiero po drugim stuknięciu), bramy, bramy garażowe i rolety z rysunkiem, kamery z podglądem na żywo, osoby z mapą (po „Pokaż mapę”), światła, przełączniki i czujniki z wykresem z 24 godzin. „Szczegóły w Home Assistant” w każdym okienku otwiera okno HA, a `popups: false` w YAML wraca do okien HA wszędzie. Termostaty, odtwarzacze, odkurzacze i alarmy zostają w oknie HA.
+- EN: **Aura-style popups (#243):** tapping a tile opens an Aura popup instead of the Home Assistant dialog: locks (a front door with a padlock, unlock only after a second tap), gates, garage doors and blinds with a drawing, cameras with a live view, people with a map (after "Show map"), lights, switches and sensors with a 24-hour chart. "Details in Home Assistant" in every popup opens the HA dialog, and `popups: false` in YAML switches back to the HA dialog everywhere. Thermostats, media players, vacuums and alarm panels keep the HA dialog.
+- PL: **Wirtualne urządzenia (#218):** w pokoju wirtualne urządzenia stoją w tej samej siatce co zwykłe. Niedostępne wiersze można ukryć, a wiersze z przełącznikiem, przyciskiem albo wyborem mają własne przyciski. Przycisk z włączonym potwierdzeniem działa dopiero po drugim stuknięciu.
+- EN: **Virtual devices (#218):** in a room, virtual devices share the grid with regular devices. Unavailable rows can be hidden, and rows with a switch, button or select get their own controls. A button with confirmation turned on works only after a second tap.
+- PL: **Nieużyte przyciski i sceny:** przycisk albo scena, których nikt jeszcze nie użył (stan „nieznany” w HA), nie są już pokazane jako niedostępne i działają.
+- EN: **Never-used buttons and scenes:** a button or scene that has never been used (state "unknown" in HA) is no longer shown as unavailable and works.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.69
+
+- PL: **Pogoda na Domu (#222):** w Ustawienia → Pogoda można włączyć wilgotność i wiatr obok pogody na ekranie Domu. Dni prognozy na zakładce Pogoda można rozwinąć i zobaczyć szczegóły (opady, odczuwalna temperatura, wiatr, porywy i inne), a stuknięcie dnia w prognozie na Domu otwiera go na zakładce Pogoda.
+- EN: **Weather on Home (#222):** in Settings → Weather you can show humidity and wind next to the weather on the Home screen. Forecast days on the Weather tab can be expanded to show details (precipitation, feels like, wind, gusts and more), and tapping a day in the Home forecast opens it on the Weather tab.
+- PL: **Obrazek u góry w Ustawieniach (#293):** rozmiar „Duży” na zakładce Ustawienia jest teraz taki sam jak na innych zakładkach.
+- EN: **Picture at top in Settings (#293):** the "Large" size on the Settings tab now matches the other tabs.
+- PL: **Szybsza karta (#286):** formaty dat, godzin i liczb są tworzone raz i używane ponownie, więc karta mniej pracuje przy każdej zmianie w Home Assistant.
+- EN: **Faster card (#286):** date, time and number formats are created once and reused, so the card does less work on every Home Assistant update.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.68
+
+- PL: **Biblioteka multimediów (#36, #111):** w odtwarzaczu jest przycisk „Biblioteka multimediów”. Można przeglądać i przeszukiwać multimedia z Home Assistant i odtwarzać je na wybranym urządzeniu, a jeśli odtwarzacz to obsługuje, także dodać do kolejki. Z Music Assistant widać też ulubione i kolejkę.
+- EN: **Media library (#36, #111):** the player has a "Media library" button. You can browse and search Home Assistant media and play it on the selected device, and add it to the queue when the player supports it. With Music Assistant you also see favourites and the queue.
+- PL: **Grupa głośników:** suwaki grupy są domyślnie zwinięte, więc nie spychają zwykłych przycisków w dół. Przycisk „Zewnętrzny głośnik” zostaje, gdy zapisany głośnik TV zniknął, i ma odstęp od reszty okna (#283).
+- EN: **Speaker group:** the group sliders start collapsed, so they no longer push the regular controls down. The "External speaker" button stays when a saved TV speaker is gone, and it has a gap from the rest of the window (#283).
+- PL: **Szybszy ekran Domu (#284):** karty ukryte w trybie Dostosuj nie są już przygotowywane przy każdej zmianie w Home Assistant.
+- EN: **Faster Home screen (#284):** cards hidden in Customise are no longer built on every Home Assistant update.
+- PL: **Preferowane urządzenie (#281):** wybór urządzenia domownika jest teraz w Ustawienia → Osoby zamiast na kafelku osoby.
+- EN: **Preferred device (#281):** the choice of a household member's device is now in Settings → People instead of on the person tile.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.67
+
+- PL: **Odstępy między sekcjami (#274):** na zakładce Sport kafelki pod główną kartą meczu mają znów odstęp, a na własnej zakładce różne rodzaje kafelków w jednej sekcji (np. alarm, kamery, paczki) nie stykają się już ze sobą.
+- EN: **Spacing between sections (#274):** on the Sport tab the cards under the main match card have a gap again, and on a custom tab different kinds of tiles in one section (for example alarm, cameras, parcels) no longer touch each other.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.66
+
+- PL: **Diagnostyka konfiguracji (#264):** w Ustawieniach jest nowa sekcja, która wyjaśnia, dlaczego brakuje pokoju albo urządzenia: puste pokoje, encje bez przypisanego obszaru, ukryte i niedostępne encje, encje bez automatycznego kafelka oraz niedostępne albo niezgodne źródła ustawione ręcznie. Można w niej szukać, a odnośniki prowadzą do właściwych ustawień. Sekcja niczego nie zmienia, tylko pokazuje.
+- EN: **Setup diagnostics (#264):** Settings has a new section that explains why a room or device is missing: empty rooms, entities without an area, hidden and unavailable entities, entities without an automatic tile, and unavailable or incompatible sources you set up yourself. You can search it, and links take you to the right settings. The section only shows information and changes nothing.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.65
+
+- PL: **Nowe logo:** obok napisu „Aura domu” jest teraz znak domku z kulą i orbitą, taki sam jak na stronie aura-domu.org. Napis zostaje także przy nawigacji z samymi ikonami.
+- EN: **New logo:** next to the "Aura domu" name there is now a house mark with an orb and an orbit, the same as on the aura-domu.org website. The name stays visible also in icon-only navigation.
+- PL: **Grupy głośników:** w odtwarzaczu można dołączać zgodne głośniki do grupy i je z niej usuwać. Wspólny suwak głośności zachowuje proporcje między głośnikami, a osobne suwaki zostają.
+- EN: **Speaker groups:** in the player you can add compatible speakers to a group and remove them. The group volume slider keeps the balance between speakers, and each speaker still has its own slider.
+- PL: **Kamery na Domu (#223):** w trybie Dostosuj → Dodaj kafelek można dodać kamerę na zakładkę Dom. Obraz działa tylko wtedy, gdy kafelek jest widoczny, i zatrzymuje się po przewinięciu, zmianie zakładki albo włączeniu wygaszacza.
+- EN: **Cameras on Home (#223):** in Customise → Add tile you can add a camera to the Home tab. The live view runs only while the tile is visible and stops when you scroll away, change tab or the screensaver starts.
+- PL: **Grupy i kolejność kafelków w pokojach:** w trybie Dostosuj można zmieniać kolejność kafelków w sekcjach pokoju (światła, gniazdka, klimat, rolety, czujniki i inne) i dodawać nagłówki grup. „Przywróć domyślne” cofa te zmiany dla danego pokoju.
+- EN: **Tile groups and order in rooms:** in Customise you can reorder tiles in room sections (lights, sockets, climate, covers, sensors and more) and add group headers. "Restore defaults" undoes these changes for that room.
+- PL: **Przewijanie po zamknięciu odtwarzacza (#242):** po zamknięciu odtwarzacza przewijanie strony i okien HA działa znowu normalnie.
+- EN: **Scrolling after closing the player (#242):** after closing the player, scrolling the page and HA dialogs works normally again.
+- PL: **Powitanie na kuli (#248):** długie powiadomienia na Domu nie ściskają już powitania na kuli.
+- EN: **Orb greeting (#248):** long notices on Home no longer squeeze the Orb greeting.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.64
+
+- PL: **Pilot TV w zasięgu na niskich ekranach:** w odtwarzaczu telewizora pilot jest teraz nad szczegółami odtwarzania, więc strzałki i OK są pod ręką także na niskich ekranach i telefonie trzymanym poziomo. Dodatkowe przyciski są w osobnych rzędach, a mała okładka zostaje.
+- EN: **TV remote within reach on short screens:** in the TV player the remote is now above the playback details, so the arrows and OK are within reach also on short screens and phones held sideways. Extra keys are in their own rows, and the small cover art stays.
+- PL: **Odtwarzacze na własnych zakładkach:** na własnej zakładce można teraz dodać kafelek odtwarzacza. To ta sama karta co na zakładce Multimedia i otwiera ten sam odtwarzacz.
+- EN: **Media players on custom tabs:** you can now add a media player tile to a custom tab. It is the same card as on the Media tab and opens the same player.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.63
+
+- PL: **Wspólna konfiguracja pulpitu (#247):** administrator może raz ustawić wygląd pulpitu, a wszyscy użytkownicy i urządzenia dostaną ten sam układ. Obejmuje Dom, menu, nazwy i widoczność encji, pokoje, sekcje Ochrony, domowników i własne zakładki. Szkic i podgląd są w Ustawieniach (tylko dla administratora), a włączenie wymaga osobnego potwierdzenia. Jest też kopia wspólnego układu do pliku i jej wczytanie, także z innego pulpitu. Ustawienia osobiste i ustawienia ekranu zostają bez zmian. Zapisany układ mogą odczytać wszystkie konta HA.
+- EN: **Shared dashboard configuration (#247):** an administrator can set up the dashboard once and every user and device gets the same layout. It covers Home, the menu, entity names and visibility, rooms, Security sections, household members and custom tabs. The draft and preview are in Settings (administrators only), and turning it on needs a separate confirmation. You can also save the shared layout to a file and load it, also from another dashboard. Personal and screen settings stay as they are. All HA accounts can read the saved layout.
+- PL: **Kafelki Paczki i Odjazdy na własnych zakładkach (#217):** na własnej zakładce można teraz dodać kafelek Paczki (przesyłki w drodze i do odbioru) albo Odjazdy (najbliższe odjazdy z czujników komunikacji).
+- EN: **Parcels and Departures tiles on custom tabs (#217):** you can now add a Parcels tile (parcels on the way and ready for pickup) or a Departures tile (next departures from transport sensors) to a custom tab.
+- PL: **„Wyczyść zakładkę”:** na własnej zakładce przycisk „Przywróć domyślne” nazywa się teraz „Wyczyść zakładkę”, bo usuwa wszystkie kafelki i grupy z tej zakładki.
+- EN: **"Clear tab":** on a custom tab the "Restore defaults" button is now called "Clear tab", because it removes all tiles and groups from that tab.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
 
 ## 0.19.62
 

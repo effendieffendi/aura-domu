@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png">
+    <img src="docs/logo-light.png" alt="Aura domu logo" width="120" height="120">
+  </picture>
+</p>
+
 <h1 align="center">Aura domu</h1>
 
 <h3 align="center">Your smart home. Beautifully connected.</h3>
@@ -59,6 +66,8 @@ Clock, greeting and a **home mood orb**: its colour follows room temperatures, i
 
 
 ### Rooms
+
+Enable **Settings → Rooms and floors → Show room presence** to display a person icon on room cards on Home and Rooms when a presence or occupancy sensor in the room reports presence (motion sensors can optionally be included too). The option is off by default.
 Room tiles with temperature and light count (the bulb switches the whole room). Inside a room: **Lights** (with brightness slider), **Climate**, **Media**, **Sensors** and **Devices** — washer, dryer, 3D printer, litter box, pet feeder, air purifier… plus a room switcher at the bottom. Rooms are grouped by **floor** (Ground floor, First floor…) with the lights on and the temperature range, and the Rooms tab shows all **blinds** with Open all / Close all. A room also has **Blinds and gates** with ▲ ■ ▼.
 
 | Rooms | Room | Room on a phone |
@@ -159,6 +168,12 @@ pets:                          # optional; default: pet trackers found in HA. pe
 ### Media
 A dedicated Media tab with a player dialog for supported speakers, soundbars, radios and receivers. See artwork and playback progress, seek, adjust volume or mute, and control shuffle and repeat when supported by the player. Controls adapt to the capabilities reported by Home Assistant.
 
+**Browse and play.** Open a device on **Media** and select **Media library**. Use **Player** to switch devices while browsing. Aura discovers compatible players from Home Assistant. If available, open a folder, search for a title, artist, album, playlist, station or podcast, and choose **Play**. The media source and player determine the categories, search results and formats. A player with queue support also offers **Play next** and **Add to queue**. A player without library support can still use its usual controls.
+
+**Music Assistant.** With the official Home Assistant integration, the matching speaker can also expose **Favourites** and **Queue**. Favourites come from that speaker's Music Assistant library. Where the integration exposes the favourite button, you can add the currently playing track. The queue shows the current item and the entries supplied by Home Assistant. Some versions supply only the current and next items. Use **Refresh** to pick up changes from another controller. If **Play** appears beside a queue entry, it jumps to that entry in the existing queue.
+
+Set up and authenticate media sources or Music Assistant in Home Assistant. Aura uses the signed-in Home Assistant account and its permissions. A player marked read-only in Aura can show media data where Home Assistant permits it, with playback and other write controls hidden. The list can be empty, or a request can fail if a source is unavailable. Setup in Aura needs no YAML, scripts or separate credentials. Library contents, search terms and the selected player are kept only while the dialog is open.
+
 ### Custom tabs
 Create up to five personal tabs in **Settings → Menu tabs → Add tab**. Choose a name, icon and optional header picture, then add and arrange entity tiles through Customise. Use them for a garden, workshop, favourite devices or any other collection of entities. Custom tabs are saved to your Home Assistant account. See [Change devices without YAML](#change-devices-without-yaml) for details.
 
@@ -182,10 +197,19 @@ Since Home Assistant 2026.11, HACS is built into Home Assistant as **Marketplace
 
 Marketplace and HACS add the dashboard resource for you and tell you about new versions. If you manage dashboard resources in YAML, add the resource line the install window shows. Installed Aura with HACS before? After you update Home Assistant to 2026.11, Marketplace takes it over with its resource, so there is nothing to reinstall. Added it earlier as a custom repository? You can remove that entry, because Aura domu is in the default list. More: [Marketplace in the Home Assistant docs](https://www.home-assistant.io/integrations/marketplace/).
 
+Marketplace and HACS install the header illustrations alongside the module. Aura loads them when the relevant tab is visible.
+
 ### Manual
 1. Download `aura-domu.js` from the [latest release](../../releases/latest) to `/config/www/aura-domu.js`.
-2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/aura-domu.js?v=0.19.62`, type **JavaScript module**.
-3. Change `?v=` after every update — browsers cache `/local` files for up to 31 days.
+2. **Settings → Dashboards → ⋮ → Resources → Add resource**: `/local/aura-domu.js?v=0.19.89`, type **JavaScript module**.
+3. For the built-in header illustrations, download all `header-*.webp` assets from the same release into `/config/www/img/`. The module also works on its own and shows a placeholder in place of each missing header illustration.
+4. Change `?v=` after every update — browsers cache `/local` files for up to 31 days.
+
+### Languages
+
+Open **Settings → Appearance → Language** to choose an installed language. Automatic mode follows your Home Assistant language. The selected language is saved with your Aura account settings. Open **Manage more languages** to install a language for offline use or remove it from this browser. Removing the active language switches to Automatic if its language is still installed, or to English otherwise.
+
+Marketplace and HACS install the language files from the release alongside `aura-domu.js`. For a manual installation, the JavaScript file alone includes English and Polish. To use other languages, copy the matching release’s `dist/i18n/` directory and `dist/languages.json` next to the module. If Aura cannot load the selected language, it shows English and a notice under **Settings → Appearance → Language**.
 
 ### Add the dashboard
 Create a new dashboard from scratch, open **⋮ → Edit dashboard → ⋮ → Raw configuration editor** and paste:
@@ -300,9 +324,11 @@ rooms:
 | `energy_page.costs` | Optional `energy_page.costs` object with `price`, `currency`, `grid`, `home`, `cost` and `devices`. Use `costs: false` to disable this section. Grid and home are energy statistic IDs. The cost and device mappings point to cumulative currency statistics, not live prices or power. |
 | `energy_page.invert` | Power sensors that count the other way (for example a battery that shows plus while charging). The same as the ⇅ button in **Settings → Energy sensors**, where you can also pick power sensors with no YAML. |
 | `energy_page.grid_import_power`, `grid_export_power`, `battery_charge_power`, `battery_discharge_power` | For inverters (for example Growatt) that report grid import and export, or battery charge and discharge, as two positive sensors. Aura works out the difference itself, so no net helper sensors are needed. Lists pair up by position for several grids or batteries. `grid_power` / `battery_power` win when both are set. Also in **Settings → Energy sensors → Separate sensors**, and found by themselves when one inverter has both. If the HA Energy dashboard already has two power sensors for the grid or battery, Aura uses them without any setting. |
+| `energy_page.solar_zero_at_night` | Optional list of existing PV power sensor IDs, e.g. `[sensor.inverter_solar_power]`, for inverters that shut down when they stop producing after sunset. While Home Assistant reports `sun.sun` as `below_horizon`, Aura counts a listed sensor in state `unavailable` as 0 W only in the live household power calculation. The grid and any other configured sources must still report their power. The solar reading remains unavailable and daily energy totals are unaffected. |
 | `energy_page.forecast` | Solar forecast tile on the Energy tab: today, rest of today, tomorrow and the day after, next to what the panels made so far (from the HA Energy dashboard). Found by itself for **Forecast.Solar**, **Solcast** and **Open-Meteo Solar Forecast** (several Forecast.Solar planes are added up). Your own sensors: `{today, remaining, tomorrow, day_3, power_now, next_hour}` (kWh or W). `forecast: false` hides the tile; each user can also turn it off in **Settings → Solar forecast**. |
 | `energy_page.ev` | Cars: `[{name, soc, power, range, charging}]`. Teslas and other cars in HA are found by themselves. Add any of `subtitle, charge_limit, time_to_full, energy_added, plugged_in, state, shift_state, speed, location, locked, sentry, openings {label: entity}, inside_temp, outside_temp, climate_on, tyres {fl, fr, rl, rr}, tyre_unit (bar, psi, kpa), tyre_warnings, odometer, software, update, charger_status, image` and the Energy tab shows a full car card with a picture, charging and driving animations. `card: false` keeps only the small tile; `ev: false` hides cars. |
-| `heating_page.boiler_on_power` | With a power sensor as `boiler:` (for example a Shelly 1PM), the boiler counts as heating only above this many watts. Default: 30. `pump_name` gives the `pump:` row your own name. With a `pump:` set, active circuits follow the pump, so an on/off burner does not make them blink. The "Gas today" tile shows only when there is gas (`gas_kwh`, `energy_page.gas_today_kwh` or gas in the HA Energy dashboard). `comfort` / `eco` (default 22/21 and 18/18 °C) are set on all thermostats, so match them to your presets. |
+| `heating_page.boiler_on_power` | With a power sensor as `boiler:` (for example a Shelly 1PM), the boiler counts as heating only above this many watts. Default: 30. `pump_name` gives the `pump:` row your own name. With a `pump:` set, active circuits follow the pump, so an on/off burner does not make them blink. The "Gas today" tile shows only when there is gas (`gas_kwh`, `energy_page.gas_today_kwh`, `energy_page.gas_today_m3` or gas in the HA Energy dashboard). `comfort` / `eco` (default 22/21 and 18/18 °C) are applied to all thermostats on the second tap, so set them to match your existing thermostat presets. |
+| `heating_page.pumps`, `rooms[].pump` | Optional. List two distinct pump entities in `pumps` (each with `entity` and an optional `name`) and set `pump` on each room that should follow one of them. A mapped room requires its own pump to be running to show active flow. A missing or unavailable pump does not report flow. Unmapped rooms keep their existing behavior, including the fallback to the burner if the existing top-level `pump` is absent or unavailable in boiler mode. |
 | `heating_page.heat_pump` | Optional, off by default. Turns on a heat pump tile on the Heating tab (Settings → Heat pump does the same without YAML). Each key is one row: `status`, `power`, `modulation`, `flow_temp`, `return_temp`, `flow_target`, `hot_water` (`water_heater` or a temperature sensor), `energy_today`, `heat_today`, `cop`, `defrost`, `aux_heater`, `fault`. Rows you leave out are filled in only when exactly one sensor of the heat pump fits (by name in several languages, e.g. flow / Vorlauf, return / Rücklauf, defrost / Abtauung, fault / Störung, or the same HA device); otherwise they stay hidden until you pick one in Settings. Without `cop`, Aura shows today's COP from `heat_today` / `energy_today`. Without `boiler:`, the heat pump `power` decides heating / standby (above 50 W, or `boiler_on_power`). |
 | `heating_page.system` | `boiler` (default for your own `heating_page`): boiler card, circuits and boiler run time. `rooms`: room thermostats only, for a flat or district heating without a boiler in HA. `auto`: decide like the automatic setup. Set here, it wins over Settings → Home type. |
 | `heating_page.hide_tiles` | Tiles to leave out of the Heating tab: any of `modes` (Heating mode), `runtime` (Boiler runtime today), `plan` (Heating plan). Default: all shown. **Settings → Tiles on the Heating tab** hides more tiles per HA account, or shows a tile hidden here again. |
@@ -420,9 +446,9 @@ The Weather tab finds an air-quality station by itself: GIOŚ, Airly, Nettigo Ai
 ### Illustrated tabs and room pictograms
 Open the gear beside a tab title to choose **Large**, **Small** or **Hidden**. The choice is saved per screen and tab. **Security → Customise** has a separate illustration control. A missing Security reading is shown as incomplete data. Room pictograms depend on the room name.
 
-**Your settings survive updates.** Aura settings (saved to your HA account or this screen) and your dashboard YAML stay. An update replaces only `aura-domu.js`, so don't edit that file by hand: put changes in YAML or Settings instead.
+**Your settings survive updates.** Aura settings (saved to your HA account or this screen) and your dashboard YAML stay. Keep customisations in YAML or Settings.
 
-With Marketplace (formerly HACS), update Aura Domu there and refresh the dashboard. For a manual installation replace the module file and update its resource URL to `/local/aura-domu.js?v=0.19.62`. Keep the existing dashboard YAML and browser settings.
+With Marketplace (formerly HACS), update Aura Domu there and refresh the dashboard. For a manual installation replace the module file and update its resource URL to `/local/aura-domu.js?v=0.19.89`. If you installed the header illustrations, copy the assets from the new release into `/config/www/img/`. Keep the existing dashboard YAML and browser settings.
 
 ### Room (`rooms[]`)
 | Option | Description |
@@ -435,14 +461,37 @@ With Marketplace (formerly HACS), update Aura Domu there and refresh the dashboa
 | `media` | `{entity, name, volume_entity, speaker}` — play / pause and volume. |
 | `covers` | `{entity, name, type}` — position and ▲ ■ ▼ as the cover supports them. Use `type: gate`, `garage` or `door` for an entrance. Use `type: shade` **only** for a blind that the card does not recognise. It never overrides a gate, garage or door class from Home Assistant, or the `locks` list. |
 | `floor` | Floor name for grouping on the Rooms tab (zero-config: taken from the HA area's floor). |
-| `cameras` | `{entity, name}` — camera snapshot (refreshed every 30 s); tap for the live view. Also in `security_page.cameras` as `entity`. |
+| `cameras` | `{entity, name, refresh}` — camera snapshot (refreshed every 30 s by default, or every `refresh` seconds, 5–300; global default in **Settings → Rooms and floors** or `camera_refresh: 10`); tap for the live view. Also in `security_page.cameras` as `entity`. |
 | `sensors` | `{entity, name, type}` — `type`: `window`, `leak`, `motion`, `co`, `battery`, `pm`, `aq`. |
-| `devices` | `{type, name, status, …}` — `type`: `washer`, `dryer`, `dishwasher`, `coffee`, `oven`, `vacuum`, `printer`, `purifier`, `pet_feeder`, `litter_box` (`vacuum` takes the `vacuum.*` entity and shows Clean / Pause / Dock as the robot supports them); any other entity fields (`remaining`, `progress`, `filter`…) are shown as rows; `switches`, `problems` and buttons (`pause`, `resume`, `stop`, `feed`, `clean`, `power`, `light`). |
+| `devices` | `{type, name, status, …}` — `type`: `washer`, `dryer`, `dishwasher`, `coffee`, `oven`, `vacuum`, `printer`, `purifier`, `pet_feeder`, `litter_box` (`vacuum` takes the `vacuum.*` entity and shows Clean / Pause / Dock as the robot supports them. Optional `bin_full: binary_sensor.…` shows a full-dustbin warning on the card when the sensor is `on`); any other entity fields (`remaining`, `progress`, `filter`…) are shown as rows; `switches`, `problems` and buttons (`pause`, `resume`, `stop`, `feed`, `clean`, `power`, `light`). |
+
+Use `rows` on a device to add readings with an optional `label`. With no label, Aura uses the entity's name. Existing entity fields like `remaining` still work. Enum sensor states use the Home Assistant translation when available and keep their usual display otherwise.
+
+```yaml
+devices:
+  - type: washer
+    status: sensor.washer
+    rows:
+      - {entity: sensor.washer_program_phase, label: Program}
+      - {entity: sensor.washer_temperature}
+```
+
+Known built-in device fields (shown with a translated label or as action buttons):
+
+| Group | Fields |
+|---|---|
+| Appliances (`washer`, `dryer`, `dishwasher`, `coffee`, `oven`) | `remaining`, `progress`, `end_time`, `start_time`, `duration`, `stage`, `program`, `temperature`, `door`, `water_full` |
+| Vacuum & purifier (`vacuum`, `purifier`) | `battery`, `bin_full`, `water_full`, `pm25`, `filter` |
+| 3D printer (`printer`) | `progress`, `remaining`, `layer`, `total_layers`, `task`, `nozzle`, `nozzle_target`, `bed`, `bed_target` |
+| Pets (`pet_feeder`, `litter_box`) | `portions`, `last`, `visits`, `weight`, `uses`, `battery`, `bin_full` |
+| Action buttons & lists | `pause`, `resume`, `stop`, `clean`, `feed`, `power`, `light`, `switches`, `problems`, `rows` (`[{entity, label}]`) |
 
 ## Full-screen dashboard
 No HA header or sidebar, as in the screenshots. The simplest way: **Settings → Full screen → On** on the tablet (remembered on that device) or `kiosk: true` in the card configuration (for every screen). No add-on needed. The header and sidebar are hidden only on the Aura dashboard; they stay visible in dashboard edit mode and with `?disable_km` in the address. **Show HA menu** in Settings brings the menu back.
 
-For a wall tablet there is also a **screensaver** (Settings → Screensaver or `screensaver: 300`). Choose from five styles: **Orb and rings**, **Station and weather**, **Horizon**, **Minimal** (OLED black) and **Black screen**. It starts after the chosen time without touch. A tap closes it without switching anything underneath; the doorbell and alarms close it too. The text moves slightly every minute to avoid screen burn-in.
+For a wall tablet there is also a **screensaver** (Settings → Appearance → Screen saver and animations or `screensaver: 300`). Choose from five styles: **Orb and rings**, **Station and weather**, **Horizon**, **Minimal** (OLED black) and **Black screen**. It starts after the chosen time without touch. A tap closes it without switching anything underneath; the doorbell and alarms close it too. The text moves slightly every minute to avoid screen burn-in.
+
+**Home camera streams on wall tablets.** Aura stops live streams on Home when its own screensaver starts or when the browser reports that the page is hidden. If Fully Kiosk Browser only dims the screen and the page stays visible, the streams keep running. For an inactivity timeout on that tablet, set a delay in Aura's screensaver settings and choose **Black screen** if you prefer a plain display. Aura has no separate inactivity timeout just for camera streams.
 
 You can still use the [kiosk-mode](https://github.com/NemesisRE/kiosk-mode) add-on instead — then add at the top of the dashboard YAML:
 ```yaml
@@ -470,6 +519,7 @@ This is a beta — every comment helps: [report a bug or suggest a change](../..
 A big thank you to the people who help make Aura domu better:
 
 - **Sebastian Plesch** ([@phx2k5](https://github.com/phx2k5)): co-developer of Aura domu. He builds new features and fixes through pull requests on GitHub, completes the translations, and turns ideas and feedback from users into real improvements.
+- **[@deku-m](https://github.com/deku-m)**: for finding bugs, proposing improvements, and contributing fixes and new features through pull requests on GitHub.
 - **Michael Dias**: for testing Aura domu, finding bugs, and sharing detailed feedback and great ideas.
 - **Leszek Koźmiński**: for suggestions, tips and ideas that made Aura domu better.
 

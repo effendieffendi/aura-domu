@@ -2,7 +2,6 @@
 // domu, sekcje Ochrony (kolejność, ukrycie, kamery na żywo, tylko słabe baterie), kolejność pokoi, wybór czujników energii.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import {cardWith, loadCard} from './harness.mjs';
 import {makeHass} from './fixtures.mjs';
 
@@ -115,52 +114,22 @@ test('Ochrona: baterie tylko gdy słabe lub bez odczytu, „Pokaż wszystkie” 
   assert.doesNotMatch(Object.values(full.html).join(''), /Baterie czujników|Wszystkie baterie są naładowane/);
 });
 
-test('kamery na żywo: strumień z HA tylko po włączeniu, ze stałym adresem', () => {
+test('Security live mode keeps the snapshot and only marks a camera when enabled', () => {
   const {c, html, storage} = security();
   c.renderSecurity();
   assert.match(html['#security-cams'], /camera_proxy\/camera\.front\?token=abc&amp;t=\d+/);
+  assert.doesNotMatch(html['#security-cams'], /data-security-camera/);
   storage.set('aura-domu:camlive', 'on');
   c.renderSecurity();
-  assert.match(html['#security-cams'], /camera_proxy_stream\/camera\.front\?token=abc&quot;/);
-  assert.match(html['#security-cams'], /<iframe sandbox="allow-same-origin" tabindex="-1" aria-hidden="true"/);
+  assert.match(html['#security-cams'], /data-security-camera/);
+  assert.match(html['#security-cams'], /<img src="\/api\/camera_proxy\/camera\.front\?token=abc"/);
+  assert.doesNotMatch(html['#security-cams'], /iframe|camera_proxy_stream/);
   const live = html['#security-cams'];
   c.renderSecurity();
   assert.equal(html['#security-cams'], live);
   storage.set('aura-domu:camlive', 'off');
   c.renderSecurity();
-  assert.doesNotMatch(html['#security-cams'], /iframe|camera_proxy_stream/);
-});
-
-test('kamery na żywo: wygaszacz i ukryta karta blokują ponowne otwarcie strumienia', () => {
-  const {c, html, storage, run} = security();
-  storage.set('aura-domu:camlive', 'on');
-  c.saverOn = true;
-  c.renderSecurity();
-  assert.doesNotMatch(html['#security-cams'], /iframe|camera_proxy_stream/);
-  c.saverOn = false;
-  run('document.hidden = true');
-  c.renderSecurity();
-  assert.doesNotMatch(html['#security-cams'], /iframe|camera_proxy_stream/);
-  run('document.hidden = false');
-  c.renderSecurity();
-  assert.match(html['#security-cams'], /camera_proxy_stream/);
-});
-
-test('kamery na żywo: zamknięcie usuwa wszystkie ramki i pozwala odtworzyć ten sam widok', () => {
-  const {c, html, storage} = security();
-  storage.set('aura-domu:camlive', 'on');
-  c.renderSecurity();
-  c.signatures['#security-cams'] = html['#security-cams'];
-  let removed = 0;
-  c.$ = sel => sel === '#security-cams' && {
-    querySelectorAll: selector => selector === 'iframe' ? [1,2].map(()=>({remove(){ removed++; }})) : []
-  };
-  c.stopLiveCameras();
-  c.stopLiveCameras();
-  assert.equal(removed, 2);
-  assert.equal(c.signatures['#security-cams'], undefined);
-  const src = fs.readFileSync('src/aura-domu.js', 'utf8');
-  assert.match(src, /\.cam:not\(:has\(img,iframe\)\) \.cam-label,\.cam:not\(:has\(img,iframe\)\) \.cam-label small/);
+  assert.doesNotMatch(html['#security-cams'], /data-security-camera/);
 });
 
 test('kolejność pokoi z Ustawień: przesunięcie zapisuje pozycje, reszta zostaje w swojej kolejności', () => {
@@ -187,12 +156,12 @@ test('Ustawienia: wybór czujników mocy i stanu magazynu, bez już wybranych', 
   assert.equal(c.pickOptions('energy', 'nope'), null);
 });
 
-test('zamek z funkcją otwarcia (Aqara): „Otwórz drzwi” działa dopiero po drugim stuknięciu', async () => {
+test('zamek z funkcją otwarcia (Aqara): „Otwórz” działa dopiero po drugim stuknięciu', async () => {
   const calls = [];
   const c = cardWith(makeHass({entities:[{id:'lock.front', state:'locked', attrs:{supported_features:1}}, {id:'lock.plain', state:'locked', attrs:{supported_features:0}}]}), {});
   c.call = async (...a) => { calls.push(a.slice(1, 4)); };
   c.queue = () => {}; c.stopSectionEnter = () => {};
-  assert.match(c.lockTile({entity:'lock.front'}), /data-cmd="open"[^>]*>.*Otwórz drzwi/s);
+  assert.match(c.lockTile({entity:'lock.front'}), /data-cmd="open"[^>]*>(?:(?!<\/button>).)*Otwórz</s);
   assert.doesNotMatch(c.lockTile({entity:'lock.plain'}), /data-cmd="open"/);
   await c.lockCmd('lock.front', 'open');
   assert.equal(calls.length, 0);

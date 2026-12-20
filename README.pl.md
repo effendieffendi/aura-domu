@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png">
+    <img src="docs/logo-light.png" alt="Aura domu logo" width="120" height="120">
+  </picture>
+</p>
+
 <h1 align="center">Aura domu</h1>
 
 <h3 align="center">Twój inteligentny dom. Pięknie połączony.</h3>
@@ -58,6 +65,8 @@ Miękki, „wypukły” wygląd (neumorfizm), jasny i ciemny motyw, rysowane sce
 Zegar, powitanie i **kula nastroju domu**: kolor zależy od temperatury w pokojach, tempo pulsowania od poboru prądu, czerwień oznacza alarm. Pod spodem sceny, kafelki *Teraz* (światła z „Zgaś wszystkie”, termostat, energia z wykresem, ochrona) i pokoje. Zdarzenia — dzwonek, wyciek, czad, koniec prania — pojawiają się na kuli. Gdy jutro jest odbiór śmieci albo trwa weekend F1, pokazuje się przypomnienie. Pasek **Komunikaty** nad *Teraz* pokazuje tylko to, co wymaga uwagi: komunikaty Home Assistanta (× usuwa je w HA), okna i drzwi otwarte dłużej niż 5 minut, koniec programu AGD i własne czujniki albo pomocników (np. „poczta w skrzynce”). Znika, gdy nic nie ma; każde źródło wyłączysz w **Ustawienia → Komunikaty na Domu**.
 
 ### Pokoje
+
+Włącz **Ustawienia → Pokoje i piętra → Pokaż obecność w pokojach**, aby na kafelkach pokoi na Domu i w Pokojach pojawiała się ikona osoby, gdy czujnik obecności lub zajętości w tym pokoju wykryje obecność (opcjonalnie można uwzględnić też czujniki ruchu). Opcja jest domyślnie wyłączona.
 Kafelki pokoi z temperaturą i liczbą świateł (żarówka zapala lub gasi cały pokój). W pokoju sekcje **Światła** (z suwakiem jasności), **Klimat**, **Multimedia**, **Czujniki** i **Urządzenia** — pralka, suszarka, drukarka 3D, kuweta, karmnik, oczyszczacz… Na dole pasek do przełączania pokoi. Pokoje są pogrupowane według **pięter** (Parter, Piętro…) z liczbą świateł i zakresem temperatur, a zakładka Pokoje pokazuje wszystkie **rolety** z przyciskami Otwórz / Zamknij wszystkie. W pokoju jest też sekcja **Rolety i bramy** z ▲ ■ ▼.
 
 | Pokoje | Pokój | Pokój na telefonie |
@@ -158,6 +167,12 @@ pets:                          # opcjonalnie; domyślnie lokalizatory zwierząt 
 ### Multimedia
 Osobna zakładka Multimedia z oknem odtwarzacza dla obsługiwanych głośników, soundbarów, odbiorników radiowych i amplitunerów. W zależności od funkcji urządzenia można wyświetlać okładkę i postęp odtwarzania, przewijać, regulować głośność, wyciszać oraz zmieniać kolejność losową i powtarzanie. Przyciski dostosowują się do możliwości zgłaszanych przez Home Assistanta.
 
+**Przeglądanie i odtwarzanie.** Na zakładce **Multimedia** otwórz urządzenie i wybierz **Biblioteka multimediów**. Przycisk **Odtwarzacz** pozwala zmienić urządzenie podczas przeglądania. Aura automatycznie wykrywa zgodne odtwarzacze w Home Assistancie. Jeśli odtwarzacz na to pozwala, otwórz folder lub wyszukaj utwór, wykonawcę, album, playlistę, stację radiową albo podcast, a następnie wybierz **Graj**. Kategorie, wyniki i formaty zależą od źródła oraz odtwarzacza. Jeśli odtwarzacz obsługuje kolejkę, dostępne są też przyciski **Odtwórz jako następny** i **Dodaj do kolejki**. Na urządzeniach bez biblioteki pozostają zwykłe przyciski sterowania.
+
+**Music Assistant.** Przy oficjalnej integracji Home Assistanta zgodny głośnik może udostępnić także **Ulubione** i **Kolejkę**. Ulubione pochodzą z biblioteki instancji Music Assistanta przypisanej do tego głośnika. Jeśli integracja udostępnia odpowiedni przycisk, można dodać do ulubionych bieżący utwór. Kolejka pokazuje bieżącą pozycję i pozycje zwrócone przez Home Assistanta. Niektóre wersje zwracają tylko bieżący i następny utwór. Użyj przycisku **Odśwież**, aby pobrać zmiany z innego urządzenia. Jeśli obok pozycji kolejki jest przycisk **Graj**, przechodzi on do tej pozycji w bieżącej kolejce.
+
+Źródła multimediów i Music Assistanta skonfiguruj w Home Assistancie. Aura korzysta z uprawnień zalogowanego użytkownika. Przy ustawieniu **Tylko podgląd** dane są widoczne w zakresie udostępnianym przez Home Assistanta, a przyciski odtwarzania i innych zmian są ukryte. Lista może być pusta, a niedostępne źródło może zwrócić błąd. W Aurze nie trzeba dodawać YAML-a, skryptów ani osobnych danych logowania. Zawartość biblioteki, wyszukiwane hasła i wybrany odtwarzacz są przechowywane tylko do zamknięcia okna.
+
 ### Własne zakładki
 W **Ustawienia → Zakładki w menu → Dodaj zakładkę** utworzysz do pięciu własnych zakładek. Możesz nadać im nazwę, ikonę i opcjonalny obrazek nagłówka, a następnie dodawać i układać kafelki encji w trybie Dostosuj. Przydadzą się do ogrodu, warsztatu czy ulubionych urządzeń. Własne zakładki zapisują się na koncie Home Assistanta. Szczegóły znajdziesz w sekcji [Zmiana urządzeń bez YAML](#zmiana-urządzeń-bez-yaml).
 
@@ -181,10 +196,19 @@ Od Home Assistant 2026.11 HACS jest wbudowany w Home Assistant jako **Marketplac
 
 Marketplace i HACS same dodają zasób pulpitu i informują o nowych wersjach. Jeśli zasoby pulpitu masz w YAML, dopisz linię zasobu, którą pokaże okno instalacji. Aura była już zainstalowana przez HACS? Po aktualizacji Home Assistant do 2026.11 Marketplace przejmuje ją razem z zasobem, więc nie trzeba nic instalować od nowa. Jeśli Aura była wcześniej dodana jako repozytorium niestandardowe, ten wpis można usunąć, bo Aura domu jest na domyślnej liście. Więcej: [Marketplace w dokumentacji Home Assistant](https://www.home-assistant.io/integrations/marketplace/) (po angielsku).
 
+Marketplace i HACS instalują ilustracje nagłówków obok modułu. Aura wczytuje je po wyświetleniu odpowiedniej zakładki.
+
 ### Ręcznie
 1. Pobierz `aura-domu.js` z [najnowszego wydania](../../releases/latest) i skopiuj do `/config/www/aura-domu.js`.
-2. **Ustawienia → Pulpity → ⋮ → Zasoby → Dodaj zasób**: `/local/aura-domu.js?v=0.19.62`, typ **Moduł JavaScript**.
-3. Przy każdej aktualizacji zmień `?v=` na nowy numer — przeglądarka trzyma pliki z `/local` nawet 31 dni.
+2. **Ustawienia → Pulpity → ⋮ → Zasoby → Dodaj zasób**: `/local/aura-domu.js?v=0.19.89`, typ **Moduł JavaScript**.
+3. Aby wyświetlać wbudowane ilustracje nagłówków, pobierz wszystkie pliki `header-*.webp` z tego samego wydania do `/config/www/img/`. Sam moduł również działa i wyświetla grafikę zastępczą w miejscu każdej brakującej ilustracji.
+4. Przy każdej aktualizacji zmień `?v=` na nowy numer — przeglądarka trzyma pliki z `/local` nawet 31 dni.
+
+### Języki
+
+Otwórz **Ustawienia → Wygląd → Język**, aby wybrać zainstalowany język. Tryb automatyczny korzysta z języka Home Assistanta. Wybór zapisuje się w ustawieniach konta Aury. Otwórz **Zarządzaj innymi językami**, aby zainstalować język do użytku bez sieci lub usunąć go z tej przeglądarki. Po usunięciu aktywnego języka Aura wybiera tryb automatyczny, jeśli jego język jest nadal zainstalowany. W przeciwnym razie używa angielskiego.
+
+Marketplace i HACS instalują pliki języków z wydania obok `aura-domu.js`. Przy instalacji ręcznej sam plik JavaScript zawiera polski i angielski. Aby użyć innych języków, skopiuj katalog `dist/i18n/` i plik `dist/languages.json` z tego samego wydania obok modułu. Jeśli Aura nie może wczytać wybranego języka, użyje angielskiego i wyświetli informację w **Ustawienia → Wygląd → Język**.
 
 ### Dodanie pulpitu
 1. **Ustawienia → Pulpity → Dodaj pulpit → Nowy pulpit od zera**, np. „Dom”.
@@ -308,9 +332,11 @@ Więcej przykładów:
 | `energy_page.costs` | Opcjonalne `energy_page.costs` zawiera `price`, `currency`, `grid`, `home`, `cost` i `devices`. `costs: false` wyłącza sekcję. Grid i home to identyfikatory statystyk energii. Cost i mapowanie urządzeń wskazują narastające statystyki pieniężne, bez stawek chwilowych i mocy. |
 | `energy_page.invert` | Czujniki mocy liczące odwrotnie (np. magazyn, który pokazuje plus przy ładowaniu). To samo co przycisk ⇅ w **Ustawienia → Czujniki energii**, gdzie wybierzesz też czujniki mocy bez YAML. |
 | `energy_page.grid_import_power`, `grid_export_power`, `battery_charge_power`, `battery_discharge_power` | Dla falowników (np. Growatt), które podają pobór i oddawanie do sieci albo ładowanie i rozładowanie magazynu jako dwa dodatnie czujniki. Aura sama liczy różnicę, bez pomocniczych czujników netto. Listy łączą się w pary według kolejności (kilka sieci albo magazynów). Gdy ustawisz też `grid_power` / `battery_power`, wygrywają one. To samo w **Ustawienia → Czujniki energii → Osobne czujniki**; falownik z obiema parami Aura znajduje sama. Gdy panel Energia HA ma już dwa czujniki mocy dla sieci albo magazynu, Aura używa ich bez ustawień. |
+| `energy_page.solar_zero_at_night` | Opcjonalna lista identyfikatorów czujników mocy PV, np. `[sensor.inverter_solar_power]`, dla falowników, które wyłączają się po zachodzie słońca, gdy przestają produkować energię. Gdy Home Assistant zgłasza `below_horizon` dla `sun.sun`, Aura przyjmuje 0 W dla czujnika z listy w stanie `unavailable` tylko przy obliczaniu bieżącej mocy domu. Pomiar z sieci i pozostałych skonfigurowanych źródeł nadal jest wymagany. Odczyt PV nadal jest niedostępny, a dzienne statystyki energii się nie zmieniają. |
 | `energy_page.forecast` | Kafelek prognozy PV na zakładce Energia: dziś, reszta dnia, jutro i pojutrze, obok tego, co panele dały dotąd (z panelu Energia HA). Aura sama znajduje **Forecast.Solar**, **Solcast** i **Open-Meteo Solar Forecast** (kilka połaci Forecast.Solar sumuje). Własne czujniki: `{today, remaining, tomorrow, day_3, power_now, next_hour}` (kWh albo W). `forecast: false` ukrywa kafelek; każdy może go też wyłączyć w **Ustawienia → Prognoza PV**. |
 | `energy_page.ev` | Samochody: `[{name, soc, power, range, charging}]`. Tesle i inne auta w HA są wykrywane same. Dodaj dowolne z `subtitle, charge_limit, time_to_full, energy_added, plugged_in, state, shift_state, speed, location, locked, sentry, openings {etykieta: encja}, inside_temp, outside_temp, climate_on, tyres {fl, fr, rl, rr}, tyre_unit (bar, psi, kpa), tyre_warnings, odometer, software, update, charger_status, image`, a zakładka Energia pokaże pełną kartę auta z rysunkiem i animacją ładowania oraz jazdy. `card: false` zostawia mały kafelek; `ev: false` ukrywa auta. |
-| `heating_page.boiler_on_power` | Gdy `boiler:` to czujnik mocy (np. Shelly 1PM), kocioł liczy się jako grzejący dopiero powyżej tylu watów. Domyślnie 30. `pump_name` nadaje wierszowi `pump:` własną nazwę. Gdy jest `pump:`, aktywne obiegi idą za pompą, więc palnik włączający się i wyłączający nie miga obiegami. Kafelek „Gaz dziś” pokazuje się tylko, gdy jest gaz (`gas_kwh`, `energy_page.gas_today_kwh` albo gaz w panelu Energia HA). `comfort` / `eco` (domyślnie 22/21 i 18/18 °C) ustawiają wszystkie termostaty, więc dopasuj je do swoich ustawień. |
+| `heating_page.boiler_on_power` | Gdy `boiler:` to czujnik mocy (np. Shelly 1PM), kocioł liczy się jako grzejący dopiero powyżej tylu watów. Domyślnie 30. `pump_name` nadaje wierszowi `pump:` własną nazwę. Gdy jest `pump:`, aktywne obiegi idą za pompą, więc palnik włączający się i wyłączający nie miga obiegami. Kafelek „Gaz dziś” pokazuje się tylko, gdy jest gaz (`gas_kwh`, `energy_page.gas_today_kwh`, `energy_page.gas_today_m3` albo gaz w panelu Energia HA). `comfort` / `eco` (domyślnie 22/21 i 18/18 °C) są wysyłane do wszystkich termostatów przy drugim stuknięciu, więc dopasuj je do swoich obecnych presetów. |
+| `heating_page.pumps`, `rooms[].pump` | Opcjonalne. Podaj w `pumps` dwie różne encje pomp (`entity` i opcjonalnie `name`), a w każdym przypisanym pokoju ustaw `pump`. Obieg przypisanego pokoju jest aktywny tylko wtedy, gdy jego pompa pracuje. Brak lub niedostępność pompy oznacza brak wskazania przepływu. Pokoje bez przypisania zachowują dotychczasowe działanie, w tym w trybie kotła korzystanie ze stanu palnika, gdy głównej pompy `pump` nie skonfigurowano lub jest niedostępna. |
 | `heating_page.heat_pump` | Opcjonalne, domyślnie wyłączone. Dodaje kafelek pompy ciepła w zakładce Ogrzewanie (to samo bez YAML: Ustawienia → Pompa ciepła). Każdy klucz to jeden wiersz: `status`, `power`, `modulation`, `flow_temp`, `return_temp`, `flow_target`, `hot_water` (`water_heater` albo czujnik temperatury), `energy_today`, `heat_today`, `cop`, `defrost`, `aux_heater`, `fault`. Pominięte wiersze Aura uzupełnia tylko wtedy, gdy pasuje dokładnie jeden czujnik pompy (po nazwie w kilku językach, np. zasilanie / Vorlauf, powrót / Rücklauf, odszranianie / Abtauung, usterka / Störung, albo to samo urządzenie w HA); inaczej wiersz czeka na wybór w Ustawieniach. Bez `cop` Aura liczy COP z dziś: `heat_today` / `energy_today`. Bez `boiler:` o stanie grzeje / czuwa decyduje `power` pompy (powyżej 50 W albo `boiler_on_power`). |
 | `heating_page.system` | `boiler` (domyślnie przy własnym `heating_page`): karta kotła, obiegi i czas pracy kotła. `rooms`: same termostaty pokojowe, dla mieszkania albo ciepła sieciowego bez kotła w HA. `auto`: wybór jak w konfiguracji automatycznej. Ustawione tutaj ma pierwszeństwo przed Ustawieniami → Rodzaj domu. |
 | `heating_page.hide_tiles` | Kafelki, których ma nie być w zakładce Ogrzewanie: `modes` (Tryb ogrzewania), `runtime` (Praca kotła dziś), `plan` (Plan ogrzewania). Domyślnie wszystkie widoczne. **Ustawienia → Kafelki w zakładce Ogrzewanie** ukrywają dodatkowe kafelki dla konta HA albo z powrotem pokazują kafelek ukryty tutaj. |
@@ -427,9 +453,9 @@ Zakładka Pogoda sama znajduje stację jakości powietrza: GIOŚ, Airly, Nettigo
 ### Ilustracje zakładek i piktogramy pokojów
 Kołem zębatym obok tytułu zakładki wybierz **Duży**, **Mały** lub **Ukryty**. Wybór zapisuje się na tym ekranie osobno dla każdej zakładki. **Ochrona → Dostosuj** ma osobną opcję ilustracji. Brak odczytu w Ochronie jest oznaczony jako niepełne dane. Piktogram pokoju dobierany jest według nazwy.
 
-**Ustawienia przetrwają aktualizację.** Ustawienia Aury (na koncie HA albo na tym ekranie) i YAML pulpitu zostają. Aktualizacja podmienia tylko `aura-domu.js`, więc nie zmieniaj tego pliku ręcznie: zmiany wpisuj w YAML albo w Ustawieniach.
+**Ustawienia przetrwają aktualizację.** Ustawienia Aury (na koncie HA albo na tym ekranie) i YAML pulpitu zostają. Własne zmiany zapisuj w YAML albo w Ustawieniach.
 
-Przy instalacji przez Marketplace (dawniej HACS) zaktualizuj tam Aurę i odśwież pulpit. Przy instalacji ręcznej podmień plik modułu i zmień adres zasobu na `/local/aura-domu.js?v=0.19.62`. Zachowaj dotychczasowy YAML i ustawienia przeglądarki.
+Przy instalacji przez Marketplace (dawniej HACS) zaktualizuj tam Aurę i odśwież pulpit. Przy instalacji ręcznej podmień plik modułu i zmień adres zasobu na `/local/aura-domu.js?v=0.19.89`. Jeśli zainstalowano ilustracje nagłówków, skopiuj pliki z nowego wydania do `/config/www/img/`. Zachowaj dotychczasowy YAML i ustawienia przeglądarki.
 
 ### Pokój (`rooms[]`)
 | Opcja | Opis |
@@ -442,14 +468,28 @@ Przy instalacji przez Marketplace (dawniej HACS) zaktualizuj tam Aurę i odświe
 | `media` | `{entity, name, volume_entity, speaker}` — odtwórz / pauza i głośność. |
 | `covers` | `{entity, name, type}` — pozycja i ▲ ■ ▼ według możliwości encji. Dla wejścia lub wjazdu użyj `type: gate`, `garage` albo `door`. Używaj `type: shade` **tylko** dla rolety, której karta nie rozpoznaje. Nigdy nie ma to pierwszeństwa przed klasą bramy, garażu lub drzwi z Home Assistanta ani przed listą `locks`. |
 | `floor` | Nazwa piętra do grupowania na zakładce Pokoje (w trybie automatycznym z piętra obszaru HA). |
-| `cameras` | `{entity, name}` — podgląd z kamery (odświeżany co 30 s); stuknięcie otwiera obraz na żywo. Także w `security_page.cameras` jako `entity`. |
+| `cameras` | `{entity, name, refresh}` — podgląd z kamery (domyślnie odświeżany co 30 s albo co `refresh` sekund, 5–300; ustawienie ogólne w **Ustawienia → Pokoje i piętra** albo `camera_refresh: 10`); stuknięcie otwiera obraz na żywo. Także w `security_page.cameras` jako `entity`. |
 | `sensors` | `{entity, name, type}` — `type`: `window`, `leak`, `motion`, `co`, `battery`, `pm`, `aq`. |
-| `devices` | `{type, name, status, …}` — `type`: `washer`, `dryer`, `dishwasher`, `coffee`, `oven`, `vacuum`, `printer`, `purifier`, `pet_feeder`, `litter_box` (`vacuum` bierze encję `vacuum.*` i pokazuje Sprzątaj / Wstrzymaj / Do stacji według możliwości robota); dowolne pola z encjami (`remaining`, `progress`, `filter`…) pokazują się jako wiersze; `switches`, `problems` i przyciski (`pause`, `resume`, `stop`, `feed`, `clean`, `power`, `light`). |
+| `devices` | `{type, name, status, …}` — `type`: `washer`, `dryer`, `dishwasher`, `coffee`, `oven`, `vacuum`, `printer`, `purifier`, `pet_feeder`, `litter_box` (`vacuum` bierze encję `vacuum.*` i pokazuje Sprzątaj / Wstrzymaj / Do stacji według możliwości robota. Opcjonalne `bin_full: binary_sensor.…` pokazuje na karcie komunikat o pełnym pojemniku, gdy czujnik ma stan `on`); dowolne pola z encjami (`remaining`, `progress`, `filter`…) pokazują się jako wiersze; `switches`, `problems` i przyciski (`pause`, `resume`, `stop`, `feed`, `clean`, `power`, `light`). |
+
+W `rows` można dodać wiersze z odczytami, np. `{entity: sensor.pralka_faza_programu, label: Program}`. Gdy pole `label` jest pominięte, Aura używa nazwy encji. Dotychczasowe pola, takie jak `remaining`, działają nadal. Aura pokazuje tłumaczenia stanów czujników typu enum z Home Assistanta, a gdy ich brakuje, wyświetla stan w dotychczasowy sposób.
+
+Wbudowane pola urządzeń (dostają przetłumaczoną etykietę albo przyciski akcji):
+
+| Grupa | Pola |
+|---|---|
+| AGD (`washer`, `dryer`, `dishwasher`, `coffee`, `oven`) | `remaining`, `progress`, `end_time`, `start_time`, `duration`, `stage`, `program`, `temperature`, `door`, `water_full` |
+| Odkurzacz i oczyszczacz (`vacuum`, `purifier`) | `battery`, `bin_full`, `water_full`, `pm25`, `filter` |
+| Drukarka 3D (`printer`) | `progress`, `remaining`, `layer`, `total_layers`, `task`, `nozzle`, `nozzle_target`, `bed`, `bed_target` |
+| Zwierzęta (`pet_feeder`, `litter_box`) | `portions`, `last`, `visits`, `weight`, `uses`, `battery`, `bin_full` |
+| Przyciski i listy | `pause`, `resume`, `stop`, `clean`, `feed`, `power`, `light`, `switches`, `problems`, `rows` (`[{entity, label}]`) |
 
 ## Pulpit na cały ekran
 Bez paska HA i menu bocznego — jak na zrzutach. Najprościej: **Ustawienia → Pełny ekran → Włączone** na tablecie (zapamiętuje to urządzenie) albo `kiosk: true` w konfiguracji karty (dla wszystkich ekranów). Nie potrzeba żadnego dodatku. Pasek i menu znikają tylko na pulpicie z Aurą; w trybie edycji pulpitu i z `?disable_km` w adresie są widoczne. Przycisk **Pokaż menu HA** w Ustawieniach przywraca menu.
 
-Na tablecie na ścianie przydaje się też **wygaszacz ekranu** (Ustawienia → Wygaszacz ekranu albo `screensaver: 300`). Do wyboru jest pięć stylów: **Kula i orbita**, **Stacja i pogoda**, **Horyzont**, **Minimalny** (czarny OLED) oraz **Czarny ekran**. Wygaszacz włącza się po wybranym czasie bez dotyku. Stuknięcie go zamyka i nie przełącza niczego pod spodem; dzwonek i alarm też go zamykają. Napis co minutę lekko się przesuwa, żeby zapobiegać wypalaniu ekranu.
+Na tablecie na ścianie przydaje się też **wygaszacz ekranu** (Ustawienia → Wygląd → Wygaszacz i animacje albo `screensaver: 300`). Do wyboru jest pięć stylów: **Kula i orbita**, **Stacja i pogoda**, **Horyzont**, **Minimalny** (czarny OLED) oraz **Czarny ekran**. Wygaszacz włącza się po wybranym czasie bez dotyku. Stuknięcie go zamyka i nie przełącza niczego pod spodem; dzwonek i alarm też go zamykają. Napis co minutę lekko się przesuwa, żeby zapobiegać wypalaniu ekranu.
+
+**Kamery na ekranie Dom na tablecie ściennym.** Aura zatrzymuje obraz na żywo na ekranie Dom, gdy włączy się jej własny wygaszacz lub gdy przeglądarka zgłosi ukrycie strony. Jeśli Fully Kiosk Browser tylko przyciemni ekran, a strona pozostanie widoczna, strumienie nadal działają. Aby zatrzymać je po okresie bezczynności, ustaw opóźnienie wygaszacza Aury na tym tablecie. Możesz wybrać styl **Czarny ekran**. Aura nie ma osobnego limitu bezczynności dla samych kamer.
 
 Możesz też dalej używać dodatku [kiosk-mode](https://github.com/NemesisRE/kiosk-mode) z Marketplace (dawniej HACS) — wtedy dodaj na górze YAML pulpitu:
 ```yaml
@@ -479,6 +519,7 @@ To wersja beta — każda uwaga pomaga: [zgłoś błąd albo zaproponuj zmianę]
 Dziękuję osobom, które pomagają ulepszać Aurę domu:
 
 - **Sebastian Plesch** ([@phx2k5](https://github.com/phx2k5)): współtwórca Aury domu. Tworzy nowe funkcje i poprawki w pull requestach na GitHubie, uzupełnia tłumaczenia i zamienia pomysły oraz uwagi użytkowników w konkretne ulepszenia.
+- **[@deku-m](https://github.com/deku-m)**: za znajdowanie błędów, proponowanie ulepszeń oraz dostarczanie poprawek i nowych funkcji w pull requestach na GitHubie.
 - **Michael Dias**: za testowanie Aury, znajdowanie błędów, szczegółowe uwagi i świetne pomysły.
 - **Leszek Koźmiński**: za sugestie, podpowiedzi i pomysły, dzięki którym Aura jest lepsza.
 

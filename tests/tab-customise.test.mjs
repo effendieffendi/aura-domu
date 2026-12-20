@@ -926,14 +926,17 @@ test('#166: Pokój „Dostosuj”: wirtualne urządzenia z ◀ ▶, ukrywaniem i
 
 test('#211: Dom „Dostosuj”: karta „Kalendarz: miesiąc” na pełną szerokość, pokazywanie, ukrywanie i przesuwanie', () => {
   const c = card();
-  c.loadCalendarMonth = async () => {};
+  let monthLoads = 0;
+  c.loadCalendarMonth = async () => { monthLoads++; };
   const m = c.getModel();
   c.tabEdit = 'home';
   // domyślnie ukryta, do przywrócenia z listy ukrytych kafelków
-  c.overview(m.rows, m.rooms);
-  assert.ok(c.homeHidden.some(x => x.key === 'calendar_month'));
+  assert.doesNotMatch(c.overview(m.rows, m.rooms), /cal-month-card/);
+  assert.equal(monthLoads, 0);
+  assert.match(c.tabEditTools('home', c.homeHidden), /data-act="tab-tile-show" data-tab="home" data-val="calendar_month"/);
   c.editTabTile('home', 'show', 'calendar_month');
   const html = c.overview(m.rows, m.rooms);
+  assert.equal(monthLoads, 1);
   assert.match(html, /tile-edit-item wide[^>]*>[\s\S]*?cal-month-card/);
   assert.match(html, /data-act="tab-tile-hide" data-tab="home" data-val="calendar_month"/);
   assert.match(html, /data-act="tab-tile-up" data-tab="home" data-val="calendar_month"/);
@@ -945,5 +948,62 @@ test('#211: Dom „Dostosuj”: karta „Kalendarz: miesiąc” na pełną szero
   // pełna szerokość nie liczy się do liczby kolumn
   assert.equal(c.overviewNarrow, c.overviewCount - 1);
   c.editTabTile('home', 'hide', 'calendar_month');
+  monthLoads = 0;
   assert.doesNotMatch(c.overview(m.rows, m.rooms), /cal-month-card/);
+  assert.equal(monthLoads, 0);
+});
+
+test('Dom „Dostosuj”: kafelek Wczoraj można pokazać, przesunąć i ukryć (#189 pkt 3)', () => {
+  const c = card({
+    energy_page:{
+      cost_yesterday:'sensor.koszt_wczoraj',
+      grid_yesterday:'sensor.siec_wczoraj',
+    },
+  });
+  c._hass.states['sensor.koszt_wczoraj'] = {entity_id:'sensor.koszt_wczoraj', state:'18.4', attributes:{unit_of_measurement:'PLN'}};
+  c._hass.states['sensor.siec_wczoraj'] = {entity_id:'sensor.siec_wczoraj', state:'38.2', attributes:{unit_of_measurement:'kWh'}};
+  const m = c.getModel();
+  c.tabEdit = 'home';
+  assert.doesNotMatch(c.overview(m.rows, m.rooms), /data-card="yesterday"/);
+  assert.ok(c.homeHidden.some(x => x.key === 'yesterday'));
+  c.editTabTile('home', 'show', 'yesterday');
+  const html = c.overview(m.rows, m.rooms);
+  assert.match(html, /data-card="yesterday"/);
+  assert.match(html, /data-act="tab-tile-hide" data-tab="home" data-val="yesterday"/);
+  const keys = [...html.matchAll(/data-act="tab-tile-up"[^>]*data-val="([^"]+)"/g)].map(x => x[1]);
+  const i = keys.indexOf('yesterday');
+  assert.ok(i > 0);
+  c.editTabTile('home', 'up', 'yesterday', keys);
+  const moved = [...c.overview(m.rows, m.rooms).matchAll(/data-act="tab-tile-up"[^>]*data-val="([^"]+)"/g)].map(x => x[1]);
+  assert.equal(moved.indexOf('yesterday'), i - 1);
+  c.editTabTile('home', 'hide', 'yesterday');
+  assert.doesNotMatch(c.overview(m.rows, m.rooms), /data-card="yesterday"/);
+  assert.ok(c.homeHidden.some(x => x.key === 'yesterday'));
+});
+
+test('#189 pkt 2: Ochrona „Dostosuj” obejmuje sekcję Dzisiejszy ruch z kamer (motion_today)', () => {
+  const h = makeHass({
+    areas:[{id:'ogrod', name:'Ogród'}],
+    entities:[
+      {id:'camera.ogrod', name:'Kamera ogród', area:'ogrod', state:'idle'},
+      {id:'binary_sensor.ogrod_ruch', name:'Ogród ruch', area:'ogrod', state:'off', attrs:{device_class:'motion'}},
+    ],
+  });
+  const c = cardWith(h, {rooms:[{id:'ogrod', name:'Ogród', cameras:['camera.ogrod']}]});
+  c.queue = () => {};
+  const out = {};
+  c.setHTML = (k, v) => { out[k] = v; };
+  c.ui.page = 'security';
+  c.secEdit = true;
+  c.renderSecurity();
+  const secHtml = out['#security-body'] + out['#security-rest'];
+  assert.match(secHtml, /data-act="sec-toggle" data-val="motion_today"/);
+  assert.match(secHtml, /data-act="sec-up" data-val="motion_today"/);
+  const secBtn = (act, val) => ({dataset:{act, val}, closest: sel => sel === 'button' ? {dataset:{act, val}} : null});
+  c.click({target:secBtn('sec-toggle', 'motion_today'), preventDefault(){}, stopPropagation(){}});
+  c.renderSecurity();
+  assert.doesNotMatch(out['#security-body'] + out['#security-rest'], /data-sec="motion_today"/);
+  c.click({target:secBtn('sec-toggle', 'motion_today'), preventDefault(){}, stopPropagation(){}});
+  c.renderSecurity();
+  assert.match(out['#security-body'] + out['#security-rest'], /data-sec="motion_today"/);
 });

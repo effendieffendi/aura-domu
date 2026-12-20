@@ -64,3 +64,75 @@ test('Home includes missing configured window sensors in the assessment', () => 
   assert.match(html,/No window readings/);
   assert.doesNotMatch(html,/Windows closed/);
 });
+
+test('Security distinguishes duplicate sensor labels without changing unique or custom labels', () => {
+  const hass = makeHass({
+    language:'de',
+    areas:[{id:'basement',name:'Heizungskeller'},{id:'office',name:'Studio'}],
+    devices:[
+      {id:'heater',area:'basement',name:'Shelly Flood Heizung'},
+      {id:'washer',area:'basement',name:'Shelly Flood Waschmaschine'},
+      {id:'motion_a',area:'basement',name:'Hue Kellertür'},
+      {id:'motion_b',area:'basement',name:'Hue Treppe'},
+    ],
+    entities:[
+      {id:'binary_sensor.heater',device:'heater',name:'Überflutung',state:'on',attrs:{device_class:'moisture'}},
+      {id:'binary_sensor.washer',device:'washer',name:'Überflutung',state:'unavailable',attrs:{device_class:'moisture'}},
+      {id:'binary_sensor.office',area:'office',name:'Überflutung',state:'off',attrs:{device_class:'moisture'}},
+      {id:'binary_sensor.motion_a',device:'motion_a',name:'Bewegung',state:'on',attrs:{device_class:'motion'}},
+      {id:'binary_sensor.motion_b',device:'motion_b',name:'Bewegung',state:'off',attrs:{device_class:'motion'}},
+    ],
+  });
+  const card = cardWith(hass,{});
+  const html = {};
+  card.$ = () => ({});
+  card.setHTML = (key,value) => { html[key] = value; };
+  card.renderSecurity();
+  const names = () => [...Object.values(html).join('').matchAll(/class="entity-name">([^<]+)</g)].map(match=>match[1]);
+  assert.ok(names().some(name=>name.includes('Shelly Flood Heizung')));
+  assert.ok(names().some(name=>name.includes('Shelly Flood Waschmaschine')));
+  assert.ok(names().some(name=>name.includes('Hue Kellertür')));
+  assert.ok(names().some(name=>name.includes('Hue Treppe')));
+  assert.ok(names().includes('Überflutung · Studio'));
+
+  card.config = {security_page:{motion:[{entity:'binary_sensor.motion_a',name:'Treppe unten'},'binary_sensor.motion_b']}};
+  card.invalidate();
+  card.renderSecurity();
+  assert.ok(names().includes('Treppe unten'));
+});
+
+test('Security and room view also disambiguate duplicate window, smoke and room sensor labels', () => {
+  const hass = makeHass({
+    language:'de',
+    areas:[{id:'living',name:'Wohnzimmer'}],
+    devices:[
+      {id:'win_l',area:'living',name:'Fenster Links'},
+      {id:'win_r',area:'living',name:'Fenster Rechts'},
+      {id:'smoke_1',area:'living',name:'Rauchmelder Sofa'},
+      {id:'smoke_2',area:'living',name:'Rauchmelder Esstisch'},
+    ],
+    entities:[
+      {id:'binary_sensor.win_l',device:'win_l',name:'Fenster',state:'on',attrs:{device_class:'window'}},
+      {id:'binary_sensor.win_r',device:'win_r',name:'Fenster',state:'off',attrs:{device_class:'window'}},
+      {id:'binary_sensor.smoke_1',device:'smoke_1',name:'Rauch',state:'off',attrs:{device_class:'smoke'}},
+      {id:'binary_sensor.smoke_2',device:'smoke_2',name:'Rauch',state:'off',attrs:{device_class:'smoke'}},
+    ],
+  });
+  const card = cardWith(hass,{});
+  const html = {};
+  card.$ = () => ({});
+  card.setHTML = (key,value) => { html[key] = value; };
+  card.renderSecurity();
+  const secNames = [...Object.values(html).join('').matchAll(/class="entity-name">([^<]+)</g)].map(m=>m[1]);
+  assert.ok(secNames.some(n=>n.includes('Fenster Links')));
+  assert.ok(secNames.some(n=>n.includes('Fenster Rechts')));
+  assert.ok(secNames.some(n=>n.includes('Rauchmelder Sofa')));
+  assert.ok(secNames.some(n=>n.includes('Rauchmelder Esstisch')));
+
+  const room = card.getModel().rooms.find(r=>r.id === 'living');
+  const roomSensors = card.roomTileSections(room).find(s=>s.id === 'sensors').items.map(i=>i.name);
+  assert.ok(roomSensors.some(n=>n.includes('Fenster Links')));
+  assert.ok(roomSensors.some(n=>n.includes('Fenster Rechts')));
+  assert.ok(roomSensors.some(n=>n.includes('Rauchmelder Sofa')));
+  assert.ok(roomSensors.some(n=>n.includes('Rauchmelder Esstisch')));
+});
