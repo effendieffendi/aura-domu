@@ -112,3 +112,25 @@ test('Plan 3D bierze styl z panelu NeonPlan (localStorage), YAML wygrywa', () =>
   storage.delete('neonplan3d.theme');
   assert.equal(go({neonplan:true}).theme, 'house');
 });
+
+test('zakładka Rośliny: czujniki, zakresy, problemy na górze', () => {
+  const hass = makeHass({entities: [
+    {id:'plant.bananowiec', state:'problem', attrs:{friendly_name:'Bananowiec', species:'Musa', moisture_status:'Low'}},
+    {id:'sensor.bananowiec_soil_moisture', state:'12', attrs:{unit_of_measurement:'%'}},
+    {id:'number.bananowiec_min_soil_moisture', state:'20'}, {id:'number.bananowiec_max_soil_moisture', state:'60'},
+    {id:'sensor.bananowiec_temperature', state:'21.5', attrs:{unit_of_measurement:'°C'}},
+    {id:'plant.fikus', state:'ok', attrs:{friendly_name:'Fikus'}},
+    {id:'sensor.fikus_air_humidity', state:'45', attrs:{unit_of_measurement:'%'}},
+  ]});
+  const c = cardWith(hass, {});
+  assert.equal(c.tabAvailable('plants'), true);
+  assert.equal(c.plantSensor('plant.bananowiec','moisture'), 'sensor.bananowiec_soil_moisture');
+  assert.equal(c.plantLimit('plant.bananowiec','moisture','min'), 20);
+  let html = ''; c.$ = () => ({set innerHTML(v){ html = v; }, get innerHTML(){ return html; }});
+  c.renderPlants();
+  assert.ok(html.indexOf('Bananowiec') < html.indexOf('Fikus'));
+  assert.match(html, /Wilgotność gleby za nisko/);
+  assert.match(html, /pl-bar/);
+  assert.equal(cardWith(hass, {plants:false}).tabAvailable('plants'), false);
+  assert.equal(cardWith(makeHass({entities: []}), {}).tabAvailable('plants'), false);
+});

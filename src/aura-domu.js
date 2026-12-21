@@ -1,4 +1,4 @@
-// Aura domu — karta Home Assistanta · v0.19.89-plus.1
+// Aura domu — karta Home Assistanta · v0.19.89-plus.2
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (wyszukaj „Aura domu”, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
@@ -988,6 +988,8 @@ a.parcel-main:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .nav-arrow:hover{color:var(--ink)}
 @media (hover:hover) and (pointer:fine){.aura:not([data-nav=bottom]):not([data-nav=side]) .top[data-scroll-left] .nav-arrow.left,.aura:not([data-nav=bottom]):not([data-nav=side]) .top[data-scroll-right] .nav-arrow.right{display:grid;place-items:center}}
 @media(max-width:1180px){.connection{display:none}.nav button{padding:8px 12px}.top{gap:12px}}
+/* fork: zakładka Rośliny */
+.plant-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}.plant-grid>.plant-card{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:10px;padding:16px;min-height:0}.plant-card>*{width:100%;box-sizing:border-box}.plant-card .pl-row{width:100%}.pl-state{flex:none}.plant-card[data-warn=true]{box-shadow:var(--raised-sm),inset 0 0 0 1.5px color-mix(in srgb,var(--hot) 55%,transparent)}.pl-head{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;color:inherit;text-align:left;cursor:pointer;font:inherit}.pl-pic{width:52px;height:52px;border-radius:16px;object-fit:cover;flex:none;background:var(--dimple,rgba(127,127,127,.12))}.pl-glyph{display:grid;place-items:center}.pl-glyph svg{width:26px;height:26px}.pl-title{display:flex;flex-direction:column;min-width:0;flex:1}.pl-title b{font-weight:600}.pl-title small{opacity:.6;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pl-state{font-size:12px;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,#4caf50 18%,transparent);white-space:nowrap}.plant-card[data-warn=true] .pl-state{background:color-mix(in srgb,var(--hot) 22%,transparent)}.pl-problems{margin:0;font-size:12.5px;color:var(--hot)}.pl-rows{display:flex;flex-direction:column;gap:6px}.pl-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;background:none;border:0;padding:4px 0;color:inherit;font:inherit;text-align:left;cursor:pointer}.pl-k{display:flex;align-items:center;gap:8px;font-size:13px;opacity:.8}.pl-k svg{width:16px;height:16px}.pl-v{font-size:13px;font-variant-numeric:tabular-nums}.pl-bar{grid-column:1/-1;position:relative;height:6px;border-radius:6px;background:rgba(127,127,127,.18)}.pl-ok{position:absolute;top:0;bottom:0;border-radius:6px;background:color-mix(in srgb,#4caf50 45%,transparent)}.pl-bar b{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--ink,#fff);box-shadow:0 0 0 2px var(--bg,#222)}.pl-bar[data-st=low] b,.pl-bar[data-st=high] b{background:var(--hot)}.pl-none{opacity:.6;font-size:13px;margin:0}
 /* fork: zakładka Plan 3D w barwach sceny NeonPlan (styl domu: jasny teren, biel, zieleń, cyjanowe etykiety) */
 #plan3d .np-frame{position:relative;min-height:360px;border-radius:28px;padding:6px;overflow:hidden;background:#b5b3a3;box-shadow:var(--raised-sm,0 10px 24px -14px rgba(0,0,0,.35)),0 0 0 1px rgba(0,0,0,.06)}#plan3d .np-frame>neonplan3d-card{display:block;border-radius:22px;overflow:hidden;--ha-card-background:transparent;--card-background-color:transparent}#plan3d .np-wait{margin:0;padding:48px 20px;text-align:center;color:#3d4a4f;letter-spacing:.02em}.nav [data-go=plan3d][aria-current=page]{color:#1f7e93}
 /* fork: menu w osobnym wierszu na całą szerokość (nav: row); u góry zostają logo, stan połączenia i dwie ikony */
@@ -2081,7 +2083,7 @@ const EN = {
   'Nie znalazłem w Home Assistant encji wpisanych w „energy_page”.':'None of the entities in “energy_page” were found in Home Assistant.','Dodaj sekcję „energy_page” w konfiguracji karty.':'Add an “energy_page” section to the card configuration.',
   // ochrona
   'Brak skonfigurowanych czujników ochrony':'No security sensors configured','Nieznane odczyty: {n}':'Unknown readings: {n}','Niedostępne odczyty: {n}':'Unavailable readings: {n}',
-  'Stacja lokalna':'Local station','Plan 3D':'3D plan','Ładowanie planu NeonPlan 3D…':'Loading the NeonPlan 3D plan…','Pod nagłówkiem':'Below header','Natężenie światła':'Light level','Czujniki Home Assistant':'Home Assistant sensors','Wszystko w porządku':'All good','wszystkie wył.':'all off','brak odczytu':'no reading','Niepełne dane':'Incomplete data','Alarm!':'Alarm!','{n} bez odczytu':'{n} without a reading','słaba bateria':'low battery','słabe baterie':'low batteries','słabych baterii':'low batteries','Czujniki działają, nie ma alarmów':'Sensors are working, no alarms','Tryb ochrony':'Security mode','Okna':'Windows','Przyciski pozycji na kafelku (najwyżej 4)':'Position buttons on the tile (up to 4)','Domyślne':'Default','Domowy komfort':'Home comfort','Czujniki bez odczytu są ukryte. Pokażesz je w „Dostosuj”.':'The sensors without a reading are hidden. Show them in “Customise”.','Wentylatory':'Fans','Stuknij ponownie, aby przełączyć':'Tap again to switch','Pytaj przed przełączeniem':'Confirm before switching','Czujniki drzwi':'Doors','Drzwi i okna':'Doors and windows','Wycieki i czad':'Leaks and CO','Ruch i obecność':'Motion and presence',
+  'Stacja lokalna':'Local station','Rośliny':'Plants','Wilgotność gleby':'Soil moisture','Nawożenie':'Fertility','Wilgotność powietrza':'Air humidity','Światło dzienne (DLI)':'Daily light (DLI)','za nisko':'too low','za wysoko':'too high','W porządku':'OK','Brak czujników tej rośliny':'No sensors for this plant','Wymaga uwagi: {n}/{m}':'Needs attention: {n}/{m}','Wszystkie w porządku · {m}':'All fine · {m}','Brak roślin w Home Assistant':'No plants in Home Assistant','Plan 3D':'3D plan','Ładowanie planu NeonPlan 3D…':'Loading the NeonPlan 3D plan…','Pod nagłówkiem':'Below header','Natężenie światła':'Light level','Czujniki Home Assistant':'Home Assistant sensors','Wszystko w porządku':'All good','wszystkie wył.':'all off','brak odczytu':'no reading','Niepełne dane':'Incomplete data','Alarm!':'Alarm!','{n} bez odczytu':'{n} without a reading','słaba bateria':'low battery','słabe baterie':'low batteries','słabych baterii':'low batteries','Czujniki działają, nie ma alarmów':'Sensors are working, no alarms','Tryb ochrony':'Security mode','Okna':'Windows','Przyciski pozycji na kafelku (najwyżej 4)':'Position buttons on the tile (up to 4)','Domyślne':'Default','Domowy komfort':'Home comfort','Czujniki bez odczytu są ukryte. Pokażesz je w „Dostosuj”.':'The sensors without a reading are hidden. Show them in “Customise”.','Wentylatory':'Fans','Stuknij ponownie, aby przełączyć':'Tap again to switch','Pytaj przed przełączeniem':'Confirm before switching','Czujniki drzwi':'Doors','Drzwi i okna':'Doors and windows','Wycieki i czad':'Leaks and CO','Ruch i obecność':'Motion and presence',
   'Dzwonek':'Doorbell','Osoba':'Person','Ruch':'Motion','Kamera wyłączona':'Camera off','Spokój':'Quiet','Kamery':'Cameras','Grzej/chłodź':'Heat/cool','Grzej':'Heat','Chłodź':'Cool','Osusz':'Dry','Wentylator':'Fan','Niski':'Low','Średni':'Medium','Wysoki':'High','Średnio-niski':'Medium-low','Średnio-wysoki':'Medium-high','Cichy':'Quiet','Turbo':'Turbo','Mocny':'Strong','Domyślnie':'Default','Pełny ruch':'Full swing','Oba kierunki':'Both','Góra–dół':'Up–down','Lewo–prawo':'Left–right','Stały: góra':'Fixed: top','Stały: wyżej':'Fixed: upper','Stały: środek':'Fixed: middle','Stały: niżej':'Fixed: lower','Stały: dół':'Fixed: bottom','Ruch: góra':'Swing: top','Ruch: wyżej':'Swing: upper','Ruch: środek':'Swing: middle','Ruch: niżej':'Swing: lower','Ruch: dół':'Swing: bottom','Lewo':'Left','Lewo-środek':'Left-centre','Środek':'Centre','Prawo-środek':'Right-centre','Prawo':'Right','Normalny':'Normal','Ręcznie':'Manual','Boost':'Boost','Sen':'Sleep','Aktywność':'Activity','Siła nawiewu':'Fan speed','Kierunek góra–dół':'Vertical swing','Kierunek lewo–prawo':'Horizontal swing','Tryb pracy':'Preset','Poprzedni':'Previous','Następny':'Next','Klimatyzacja nie przyjęła polecenia.':'The air conditioner rejected the command.','Brama nie przyjęła polecenia.':'The gate rejected the command.','Pozycja':'Position','roleta':'blind','rolety':'blinds','rolet':'blinds','Brak rolet w konfiguracji pokoi.':'No blinds in the room configuration.','{x} z {n}':'{x} of {n}','Rolety i bramy':'Blinds and gates','Rolety':'Blinds','zamknięte':'closed','otwarta':'open','otwarte':'open','otwartych':'open','Otwórz wszystkie':'Open all','Zamknij wszystkie':'Close all','Roleta nie przyjęła polecenia.':'The blind rejected the command.','Rolety nie przyjęły polecenia.':'The blinds rejected the command.','Zamki i bramy':'Locks and gates','Stuknij ponownie':'Tap again','Zamek nie przyjął polecenia.':'The lock rejected the command.','Odryglowane':'Unlocked','Domownicy':'Household','W domu {n}/{m}':'At home {n}/{m}','Pozostałe':'Other','Otwiera się':'Opening','Zamyka się':'Closing','Zamykanie':'Locking','Otwieranie':'Unlocking','Zacięty':'Jammed','{n} światło wł.':'{n} on','{n} wł.':'{n} on','Brak podglądu':'No preview','Nagrywa':'Recording','Baterie czujników':'Sensor batteries','Dodaj sekcję „security_page” w konfiguracji karty.':'Add a “security_page” section to the card configuration.',
   // F1
   'stan toru':'track status','za {x}':'in {x}','dzień':'day','dni':'days','za {n} godz.':'in {n} h','za {n} min':'in {n} min','Sesja':'Session','Na żywo':'Live','{s} trwa':'{s} is on','Runda':'Round','z':'of','Tydzień wyścigowy':'Race week',
@@ -3281,7 +3283,7 @@ const HEAT_SOURCE_NAME = /heizkessel|kessel|brenner|burner|flame|flamme|(^|[^a-z
 const VALVE_SETTING = /opening_degree|closing_degree|valve_(?:max|min)|(?:max|min)_valve|limit|calibrat/;
 // identyfikator automatyzacji planu ogrzewania w HA (stały, żeby Aura ją odnalazła na każdym koncie)
 const HEAT_PLAN_ID = 'aura_domu_heating_plan';
-const pages = {home:'', rooms:'pokoje', climate:'klimat', heating:'ogrzewanie', covers:'rolety', media:'multimedia', weather:'pogoda', calendar:'kalendarz', energy:'energia', security:'ochrona', persons:'osoby', bins:'kosze', f1:'f1', football:'pilka', plan3d:'plan-3d', ...Object.fromEntries(OWN_TABS.map((k,i)=>[k,`wlasna-${i + 1}`])), settings:'ustawienia'};
+const pages = {home:'', rooms:'pokoje', climate:'klimat', heating:'ogrzewanie', covers:'rolety', media:'multimedia', weather:'pogoda', calendar:'kalendarz', energy:'energia', security:'ochrona', persons:'osoby', bins:'kosze', f1:'f1', football:'pilka', plants:'rosliny', plan3d:'plan-3d', ...Object.fromEntries(OWN_TABS.map((k,i)=>[k,`wlasna-${i + 1}`])), settings:'ustawienia'};
 const resizableHeroTabs = ['rooms','climate','covers','heating','media','weather','calendar','energy','persons','bins','f1','football','settings','own1','own2','own3','own4','own5'];
 const heroSizes = {large:['Duży','sun'], small:['Mały','more'], hidden:['Ukryty','power']};
 
@@ -3333,7 +3335,7 @@ const HP_PREFER = {status:[HP_COMPRESSOR,HP_NAME],cop:[HP_TODAY],aux_heater:[HP_
 const HP_HEATING_WORD = /^(heat|heating|heizen|heizbetrieb|heizt|heizung|grzanie|grzeje|ogrzewanie|chauffage|chauffe|verwarmen|verwarming|riscaldamento|calefaccion|vytapeni|topeni|topi|uppvarmning|opvarmning|aquecimento|incalzire)$/;
 const HP_STANDBY_WORD = /^(idle|standby|stand[\s_-]by|bereitschaft|czuwanie|czuwa|en[\s_-]attente|attesa|pohotovost|vila|ruhe)$/;
 const HEAT_TILES = ['modes','runtime','plan'];
-const tabNames = {rooms:'Pokoje',climate:'Domowy komfort',heating:'Ogrzewanie',covers:'Rolety',media:'Multimedia',weather:'Pogoda',calendar:'Kalendarz',energy:'Energia',security:'Ochrona',persons:'Osoby',bins:'Kosze',f1:'F1',football:'Piłka nożna',plan3d:'Plan 3D',...Object.fromEntries(OWN_TABS.map(k=>[k,'Własna zakładka']))};
+const tabNames = {rooms:'Pokoje',climate:'Domowy komfort',heating:'Ogrzewanie',covers:'Rolety',media:'Multimedia',weather:'Pogoda',calendar:'Kalendarz',energy:'Energia',security:'Ochrona',persons:'Osoby',bins:'Kosze',f1:'F1',football:'Piłka nożna',plants:'Rośliny',plan3d:'Plan 3D',...Object.fromEntries(OWN_TABS.map(k=>[k,'Własna zakładka']))};
 /* F1: encje integracji F1 Sensor (jak w Home Pulse); nadpisywane przez `f1: {...}` w konfiguracji karty */
 const F1_DEF = {next:'sensor.f1_next_race',drivers:'sensor.f1_driver_standings',teams:'sensor.f1_constructor_standings',last:'sensor.f1_last_race_results',
   weather:'sensor.f1_weather',season:'sensor.f1_current_season',week:'binary_sensor.f1_race_week',nospoil:'switch.f1_no_spoiler_mode',
@@ -5965,7 +5967,7 @@ class AuraDomu extends HTMLElement {
           <path stroke="var(--accent)" d="M9 26C1 33 0 38 6 38S29 31 40 21 47 7 31 13"/>
         </g>
       </svg><span id="brand">Aura domu</span></button>
-        <button class="nav-arrow left" data-act="nav-scroll" data-dir="-1" aria-label="${T('Przewiń zakładki w lewo')}">‹</button><div class="nav-rail"><nav class="nav" aria-label="${T('Widoki dashboardu')}"><button data-go="home" title="${T('Dom')}"><span class="nav-ico">${icon('home')}</span><span class="nav-txt">${T('Dom')}</span></button><button data-go="rooms" title="${T('Pokoje')}"><span class="nav-ico">${icon('rooms')}</span><span class="nav-txt">${T('Pokoje')}</span></button><button data-go="climate" title="${T('Klimat')}"><span class="nav-ico">${icon('thermo')}</span><span class="nav-txt">${T('Klimat')}</span></button><button data-go="heating" hidden title="${T('Ogrzewanie')}"><span class="nav-ico">${icon('fire')}</span><span class="nav-txt">${T('Ogrzewanie')}</span></button><button data-go="covers" hidden title="${T('Rolety')}"><span class="nav-ico">${icon('blinds')}</span><span class="nav-txt">${T('Rolety')}</span></button><button data-go="media" hidden title="${T('Multimedia')}"><span class="nav-ico">${icon('film')}</span><span class="nav-txt">${T('Multimedia')}</span></button><button data-go="weather" hidden title="${T('Pogoda')}"><span class="nav-ico">${icon('weather')}</span><span class="nav-txt">${T('Pogoda')}</span></button><button data-go="calendar" hidden title="${T('Kalendarz')}"><span class="nav-ico">${icon('calendar')}</span><span class="nav-txt">${T('Kalendarz')}</span></button><button data-go="energy" title="${T('Energia')}"><span class="nav-ico">${icon('bolt')}</span><span class="nav-txt">${T('Energia')}</span></button><button data-go="security" title="${T('Ochrona')}"><span class="nav-ico">${icon('shield')}</span><span class="nav-txt">${T('Ochrona')}</span></button><button data-go="persons" hidden title="${T('Osoby')}"><span class="nav-ico">${icon('person')}</span><span class="nav-txt">${T('Osoby')}</span></button><button data-go="bins" hidden title="${T('Kosze')}"><span class="nav-ico">${icon('bin')}</span><span class="nav-txt">${T('Kosze')}</span></button><button data-go="f1" hidden title="F1"><span class="nav-ico">${icon('flag')}</span><span class="nav-txt">F1</span></button><button data-go="football" hidden title="${T('Piłka nożna')}"><span class="nav-ico">${icon('ball')}</span><span class="nav-txt">${T('Piłka')}</span></button><button data-go="plan3d" hidden title="${T('Plan 3D')}"><span class="nav-ico">${icon('rooms')}</span><span class="nav-txt">${T('Plan 3D')}</span></button>${OWN_TABS.map(k=>`<button data-go="${k}" hidden title="${T('Własna zakładka')}"><span class="nav-ico">${icon('spark')}</span><span class="nav-txt">${T('Własna zakładka')}</span></button>`).join('')}<button data-go="settings" title="${T('Ustawienia')}"><span class="nav-ico">${icon('settings')}</span><span class="nav-txt">${T('Ustawienia')}</span></button><button class="nav-more" data-act="nav-more" title="${T('Więcej')}"><span class="nav-ico">${icon('more')}</span><span class="nav-txt">${T('Więcej')}</span></button></nav></div><button class="nav-arrow right" data-act="nav-scroll" data-dir="1" aria-label="${T('Przewiń zakładki w prawo')}">›</button>
+        <button class="nav-arrow left" data-act="nav-scroll" data-dir="-1" aria-label="${T('Przewiń zakładki w lewo')}">‹</button><div class="nav-rail"><nav class="nav" aria-label="${T('Widoki dashboardu')}"><button data-go="home" title="${T('Dom')}"><span class="nav-ico">${icon('home')}</span><span class="nav-txt">${T('Dom')}</span></button><button data-go="rooms" title="${T('Pokoje')}"><span class="nav-ico">${icon('rooms')}</span><span class="nav-txt">${T('Pokoje')}</span></button><button data-go="climate" title="${T('Klimat')}"><span class="nav-ico">${icon('thermo')}</span><span class="nav-txt">${T('Klimat')}</span></button><button data-go="heating" hidden title="${T('Ogrzewanie')}"><span class="nav-ico">${icon('fire')}</span><span class="nav-txt">${T('Ogrzewanie')}</span></button><button data-go="covers" hidden title="${T('Rolety')}"><span class="nav-ico">${icon('blinds')}</span><span class="nav-txt">${T('Rolety')}</span></button><button data-go="media" hidden title="${T('Multimedia')}"><span class="nav-ico">${icon('film')}</span><span class="nav-txt">${T('Multimedia')}</span></button><button data-go="weather" hidden title="${T('Pogoda')}"><span class="nav-ico">${icon('weather')}</span><span class="nav-txt">${T('Pogoda')}</span></button><button data-go="calendar" hidden title="${T('Kalendarz')}"><span class="nav-ico">${icon('calendar')}</span><span class="nav-txt">${T('Kalendarz')}</span></button><button data-go="energy" title="${T('Energia')}"><span class="nav-ico">${icon('bolt')}</span><span class="nav-txt">${T('Energia')}</span></button><button data-go="security" title="${T('Ochrona')}"><span class="nav-ico">${icon('shield')}</span><span class="nav-txt">${T('Ochrona')}</span></button><button data-go="persons" hidden title="${T('Osoby')}"><span class="nav-ico">${icon('person')}</span><span class="nav-txt">${T('Osoby')}</span></button><button data-go="bins" hidden title="${T('Kosze')}"><span class="nav-ico">${icon('bin')}</span><span class="nav-txt">${T('Kosze')}</span></button><button data-go="f1" hidden title="F1"><span class="nav-ico">${icon('flag')}</span><span class="nav-txt">F1</span></button><button data-go="football" hidden title="${T('Piłka nożna')}"><span class="nav-ico">${icon('ball')}</span><span class="nav-txt">${T('Piłka')}</span></button><button data-go="plants" hidden title="${T('Rośliny')}"><span class="nav-ico">${icon('leaf')}</span><span class="nav-txt">${T('Rośliny')}</span></button><button data-go="plan3d" hidden title="${T('Plan 3D')}"><span class="nav-ico">${icon('rooms')}</span><span class="nav-txt">${T('Plan 3D')}</span></button>${OWN_TABS.map(k=>`<button data-go="${k}" hidden title="${T('Własna zakładka')}"><span class="nav-ico">${icon('spark')}</span><span class="nav-txt">${T('Własna zakładka')}</span></button>`).join('')}<button data-go="settings" title="${T('Ustawienia')}"><span class="nav-ico">${icon('settings')}</span><span class="nav-txt">${T('Ustawienia')}</span></button><button class="nav-more" data-act="nav-more" title="${T('Więcej')}"><span class="nav-ico">${icon('more')}</span><span class="nav-txt">${T('Więcej')}</span></button></nav></div><button class="nav-arrow right" data-act="nav-scroll" data-dir="1" aria-label="${T('Przewiń zakładki w prawo')}">›</button>
         <div class="top-right"><span class="connection" id="connection"></span><button class="mini settings-shortcut" data-go="settings" aria-label="${escapeHTML(T('Ustawienia'))}" title="${escapeHTML(T('Ustawienia'))}">${icon('settings')}</button><button class="theme" data-act="theme"></button></div>
       </header>
       <section id="home"><div class="stage" aria-label="${T('Status domu')}"><div class="stage-copy"><span class="date"></span><time class="clock" aria-label="${T('Aktualny czas')}"></time><h1 class="headline">${T('Dom')}</h1><p id="summary" aria-live="polite"></p></div>
@@ -5997,6 +5999,7 @@ class AuraDomu extends HTMLElement {
       <section id="persons" class="inner" hidden data-hero-size="${this.pageHeroSize('persons')}">${this.pageHeroHeading('persons','Osoby')}${pageScene('persons')}<div id="persons-body"></div></section>
       <section id="bins" class="inner" hidden data-hero-size="${this.pageHeroSize('bins')}">${this.pageHeroHeading('bins','Kosze')}${pageScene('bins')}<div id="bins-body"></div></section>
       <section id="f1" class="inner" hidden data-hero-size="${this.pageHeroSize('f1')}">${this.pageHeroHeading('f1','Formuła 1')}<div class="heat-top" id="f1-pills"></div><div id="f1-body"></div></section>
+      <section id="plants" class="inner" hidden><div class="plants-body"></div></section>
       <section id="plan3d" class="inner" hidden><div class="np-frame"><p class="np-wait">${T('Ładowanie planu NeonPlan 3D…')}</p></div></section>
       <section id="football" class="inner" hidden data-hero-size="${this.pageHeroSize('football')}">${this.pageHeroHeading('football','Piłka nożna')}<div class="heat-top" id="football-pills"></div><div id="football-body"></div></section>
       ${OWN_TABS.map(k=>`<section id="${k}" class="inner own-tab" hidden data-hero-size="${this.pageHeroSize(k)}">${this.pageHeroHeading(k,'Własna zakładka')}<div id="${k}-hero"></div><div id="${k}-body"></div></section>`).join('')}
@@ -10454,6 +10457,7 @@ class AuraDomu extends HTMLElement {
       case 'bins': return Boolean(this.binSource());
       case 'f1': return Boolean(this.row(this.f1E().next));
       case 'football': return this.footballTeams().length > 0;
+      case 'plants': return this.plantList().length > 0;
       case 'plan3d': return Boolean(this.config?.neonplan);
       case 'security': return Boolean(this.securityConfig()) || Object.keys(this.securityActions()).length > 0;
       case 'persons': return this.personCards().length > 0 || this.petCards().length > 0;
@@ -10618,7 +10622,7 @@ class AuraDomu extends HTMLElement {
     this.renderRing();
     const tab = page === 'room' ? 'rooms' : page;
     this.shadowRoot.querySelectorAll('.nav [data-go], .settings-shortcut').forEach(button=>button.dataset.go === tab ? button.setAttribute('aria-current','page') : button.removeAttribute('aria-current'));
-    for (const section of ['home','rooms','room','climate','heating','covers','media','weather','calendar','energy','security','persons','bins','f1','football','plan3d',...OWN_TABS,'settings']) this.$(`#${section}`).hidden = section !== page;
+    for (const section of ['home','rooms','room','climate','heating','covers','media','weather','calendar','energy','security','persons','bins','f1','football','plants','plan3d',...OWN_TABS,'settings']) this.$(`#${section}`).hidden = section !== page;
     for (const key of Object.keys(tabNames)) {
       const b = this.$(`.nav [data-go=${key}]`), label = this.tabLabel(key);
       if (!b) continue;
@@ -10754,6 +10758,7 @@ class AuraDomu extends HTMLElement {
     if (page === 'persons') this.renderPersons();
     if (page === 'f1') this.renderF1();
     if (page === 'football') this.renderFootball();
+    if (page === 'plants') this.renderPlants();
     if (page === 'plan3d') this.renderPlan3d();
     if (this.editing?.type === 'virtual-device') this.renderVirtualPreview();
     else if (this.editing && !['virtual-backup','special'].includes(this.editing.type)) this.renderEditor();
@@ -15159,6 +15164,80 @@ class AuraDomu extends HTMLElement {
   fbDay(t) { const d = this.dayDiff(this.dayKey(t)); return d === 0 ? T('Dzisiaj') : d === 1 ? T('Jutro') : this.f1Day(t); }
   // fork: zakładka „Plan 3D” – karta NeonPlan 3D (custom:neonplan3d-card) w ciemnej, neonowej ramce jak panel w pasku bocznym.
   // `neonplan: true` albo obiekt z opcjami karty NeonPlan (plan, floor, theme…); domyślnie styl wybrany w panelu NeonPlan (theme: panel) i wysokość do dołu ekranu
+  // fork: zakładka „Rośliny” – encje plant.* (integracja Plant Monitor / flower-card): wilgotność gleby, temperatura, nawożenie,
+  // światło, wilgotność powietrza i DLI z czujników rośliny, zakresy z jej progów (number.*_min_* / *_max_*), problemy na górze.
+  // `plants: false` wyłącza, `plants: {entities: [plant.x | {entity, name}]}` wybiera i nazywa; domyślnie wszystkie plant.*
+  plantList() {
+    const P = this.config?.plants;
+    if (P === false) return [];
+    const S = this._hass?.states || {};
+    const list = isObj(P) && Array.isArray(P.entities) ? P.entities.map(x=>typeof x === 'string' ? {entity:x} : x).filter(x=>x?.entity && S[x.entity])
+      : Object.keys(S).filter(id=>id.startsWith('plant.') && this._hass?.entities?.[id]?.hidden_by == null).sort().map(entity=>({entity}));
+    return list;
+  }
+  plantSensor(plantId,key) {
+    const S = this._hass?.states || {}, reg = this._hass?.entities || {}, obj = plantId.slice(6);
+    const names = {moisture:['soil_moisture','moisture'],temperature:['temperature'],conductivity:['conductivity','soil_fertility','fertility'],illuminance:['illuminance','light'],humidity:['air_humidity','humidity'],dli:['dli']}[key] || [key];
+    const attrId = this.row(plantId)?.attrs?.[`${key}_entity`] || this.row(plantId)?.attrs?.meters?.[key];
+    if (attrId && S[attrId]) return attrId;
+    for (const n of names) if (S[`sensor.${obj}_${n}`]) return `sensor.${obj}_${n}`;
+    const dev = reg[plantId]?.device_id;
+    if (dev) {
+      const hit = Object.keys(reg).find(id=>id.startsWith('sensor.') && reg[id].device_id === dev && names.some(n=>id.endsWith('_' + n) || reg[id].translation_key === n));
+      if (hit && S[hit]) return hit;
+    }
+    return null;
+  }
+  plantLimit(plantId,key,side) {
+    const S = this._hass?.states || {}, obj = plantId.slice(6), attrs = this.row(plantId)?.attrs || {};
+    const names = {moisture:['soil_moisture','moisture'],temperature:['temperature'],conductivity:['conductivity'],illuminance:['illuminance'],humidity:['air_humidity','humidity'],dli:['dli']}[key] || [key];
+    for (const n of names) {
+      const id = `number.${obj}_${side}_${n}`;
+      if (S[id] && Number.isFinite(Number(S[id].state))) return Number(S[id].state);
+      const a = attrs[`${side}_${n}`];
+      if (a != null && Number.isFinite(Number(a))) return Number(a);
+    }
+    const dev = this._hass?.entities?.[plantId]?.device_id, reg = this._hass?.entities || {};
+    if (dev) {
+      const hit = Object.keys(reg).find(id=>id.startsWith('number.') && reg[id].device_id === dev && names.some(n=>id.endsWith(`_${side}_${n}`)));
+      if (hit && Number.isFinite(Number(S[hit]?.state))) return Number(S[hit].state);
+    }
+    return null;
+  }
+  renderPlants() {
+    const box = this.$('#plants .plants-body');
+    if (!box) return;
+    const METRICS = [['moisture','Wilgotność gleby','water'],['temperature','Temperatura','thermo'],['conductivity','Nawożenie','leaf'],['illuminance','Światło','sun'],['humidity','Wilgotność powietrza','water'],['dli','Światło dzienne (DLI)','sun']];
+    const STATUS = {low:'za nisko',high:'za wysoko'};
+    const cards = this.plantList().map(item=>{
+      const row = this.row(item.entity);
+      if (!row) return null;
+      const a = row.attrs, name = item.name ? this.displayText(item.name) : this.labelFor(row);
+      const problems = [], lines = [];
+      for (const [key,label,glyph] of METRICS) {
+        const sid = this.plantSensor(row.id,key), s = sid && this.row(sid);
+        const st = String(a[`${key}_status`] || (key === 'humidity' ? a.air_humidity_status : '') || '').toLowerCase();
+        if (STATUS[st]) problems.push(`${T(label)} ${T(STATUS[st])}`);
+        if (!s) continue;
+        const v = Number(s.state), lo = this.plantLimit(row.id,key,'min'), hi = this.plantLimit(row.id,key,'max');
+        let bar = '';
+        if (available(s) && Number.isFinite(v) && lo != null && hi != null && hi > lo) {
+          const span = (hi - lo) * 2, from = lo - (hi - lo) / 2, pct = x => Math.max(0,Math.min(100,(x - from) / span * 100));
+          bar = `<span class="pl-bar" data-st="${st || (v < lo ? 'low' : v > hi ? 'high' : 'ok')}"><i class="pl-ok" style="left:${pct(lo)}%;width:${pct(hi) - pct(lo)}%"></i><b style="left:${pct(v)}%"></b></span>`;
+          if (!st && (v < lo || v > hi)) problems.push(`${T(label)} ${T(v < lo ? 'za nisko' : 'za wysoko')}`);
+        }
+        lines.push(`<button class="pl-row" data-act="details" data-id="${escapeHTML(sid)}"><span class="pl-k">${icon(glyph)}${escapeHTML(T(label))}</span><span class="pl-v">${escapeHTML(available(s) ? this.stateText(s) : T('Brak odczytu'))}</span>${bar}</button>`);
+      }
+      const bad = row.state === 'problem' || problems.length > 0, pic = safePic(a.entity_picture);
+      const species = a.species_original || a.species || a.display_species || '';
+      const html = `<article class="tile plant-card" data-warn="${bad}"><button class="pl-head" data-act="details" data-id="${escapeHTML(row.id)}">${pic ? `<img class="pl-pic" src="${escapeHTML(pic)}" alt="" loading="lazy">` : `<span class="pl-pic pl-glyph">${icon('leaf')}</span>`}<span class="pl-title"><b>${escapeHTML(name)}</b>${species && species !== name ? `<small>${escapeHTML(species)}</small>` : ''}</span><span class="pl-state">${escapeHTML(bad ? T('Wymaga uwagi') : available(row) ? T('W porządku') : T('Brak odczytu'))}</span></button>${problems.length ? `<p class="pl-problems">${escapeHTML(problems.join(' · '))}</p>` : ''}<div class="pl-rows">${lines.join('') || `<p class="pl-none">${escapeHTML(T('Brak czujników tej rośliny'))}</p>`}</div></article>`;
+      return {bad,name,html};
+    }).filter(Boolean).sort((x,y)=>(y.bad - x.bad) || x.name.localeCompare(y.name,'pl'));
+    const need = cards.filter(c=>c.bad).length;
+    const head = `<span class="floor-sum">${escapeHTML(need ? T('Wymaga uwagi: {n}/{m}',{n:need,m:cards.length}) : T('Wszystkie w porządku · {m}',{m:cards.length}))}</span>`;
+    const html = cards.length ? this.block('Rośliny','leaf',`<div class="plant-grid">${cards.map(c=>c.html).join('')}</div>`,head) : `<p class="pl-none">${escapeHTML(T('Brak roślin w Home Assistant'))}</p>`;
+    if (box.innerHTML !== html) box.innerHTML = html;
+  }
   renderPlan3d() {
     const frame = this.$('#plan3d .np-frame');
     if (!frame) return;
@@ -17453,7 +17532,7 @@ class AuraDomu extends HTMLElement {
     const toggles = order.map((key,i)=>[key,tabNames[key],i]).map(([key,name,i])=>{
       const own = OWN_TABS.includes(key), shown = this.tabLabel(key), renamed = !own && shown !== T(name);
       const avail = this.tabAvailable(key), on = avail && !hidden.includes(key);
-      return `<div class="f1-row${on ? '' : ' done'}">${own ? ownIcon(ownTabs[key].icon) : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="${glyphs[{rooms:'rooms',climate:'thermo',heating:'fire',covers:'blinds',media:'film',weather:'weather',calendar:'calendar',energy:'bolt',security:'shield',persons:'person',bins:'bin',f1:'flag',football:'ball',plan3d:'rooms'}[key]]}"/></svg>`}<div><b>${escapeHTML(shown)}</b><small>${escapeHTML([(renamed || own) && T(name),T(avail ? (on ? key === 'bins' && this.binsInCalendar() ? 'w zakładce Kalendarz' : 'widoczna w menu' : 'ukryta') : 'brak danych w Home Assistant')].filter(Boolean).join(' · '))}</small></div><button class="round" data-act="${own ? 'own-tab-edit' : 'tab-rename'}" data-val="${key}" ${own && !canEditOwn ? 'disabled' : ''} aria-haspopup="dialog" aria-label="${escapeHTML(T(own ? 'Edytuj: {n}' : 'Zmień nazwę: {n}',{n:shown}))}" title="${escapeHTML(T(own ? 'Nazwa, ikona, usuń' : 'Zmień nazwę'))}">${icon('tune')}</button>
+      return `<div class="f1-row${on ? '' : ' done'}">${own ? ownIcon(ownTabs[key].icon) : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="${glyphs[{rooms:'rooms',climate:'thermo',heating:'fire',covers:'blinds',media:'film',weather:'weather',calendar:'calendar',energy:'bolt',security:'shield',persons:'person',bins:'bin',f1:'flag',football:'ball',plants:'leaf',plan3d:'rooms'}[key]]}"/></svg>`}<div><b>${escapeHTML(shown)}</b><small>${escapeHTML([(renamed || own) && T(name),T(avail ? (on ? key === 'bins' && this.binsInCalendar() ? 'w zakładce Kalendarz' : 'widoczna w menu' : 'ukryta') : 'brak danych w Home Assistant')].filter(Boolean).join(' · '))}</small></div><button class="round" data-act="${own ? 'own-tab-edit' : 'tab-rename'}" data-val="${key}" ${own && !canEditOwn ? 'disabled' : ''} aria-haspopup="dialog" aria-label="${escapeHTML(T(own ? 'Edytuj: {n}' : 'Zmień nazwę: {n}',{n:shown}))}" title="${escapeHTML(T(own ? 'Nazwa, ikona, usuń' : 'Zmień nazwę'))}">${icon('tune')}</button>
         <button class="round" data-act="tab-up" data-val="${key}" aria-label="${escapeHTML(T('Przesuń wyżej: {n}',{n:T(name)}))}" ${i === 0 || own && !canEditOwn ? 'disabled' : ''}>▲</button><button class="round" data-act="tab-down" data-val="${key}" aria-label="${escapeHTML(T('Przesuń niżej: {n}',{n:T(name)}))}" ${i === order.length - 1 || own && !canEditOwn ? 'disabled' : ''}>▼</button>
         <button class="toggle" data-act="tab-toggle" data-tab="${key}" aria-pressed="${on}" aria-label="${T(on ? 'Ukryj zakładkę {n}' : 'Pokaż zakładkę {n}',{n:escapeHTML(T(name))})}" ${!avail || own && !canEditOwn ? 'disabled' : ''}>${icon('power')}</button></div>`;
     }).join('');
@@ -19448,7 +19527,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.19.89-plus.1 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.19.89-plus.2 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];

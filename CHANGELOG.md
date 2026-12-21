@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.89-plus.2 — fork effendieffendi
+
+- **Zakładka Rośliny:** encje `plant.*` (Plant Monitor) z wilgotnością gleby, temperaturą, nawożeniem, światłem, wilgotnością powietrza i DLI, paski z zakresem z progów rośliny, rośliny wymagające uwagi na górze. `plants: false` wyłącza, `plants: {entities: [...]}` wybiera.
+
 ## 0.19.89-plus.1 — fork effendieffendi (na bazie 0.19.89)
 
 - Dodatki forka przeniesione na upstream 0.19.89: cena w zł z progami, automatyzacje/skrypty w scenach, kosze z sensorów (`bins.entities`), lokalna stacja na Pogodzie (`local_weather`), menu pod nagłówkiem (`nav: row`, dopasowane do nowego `.nav-rail`), zakładka Plan 3D (`neonplan`).
