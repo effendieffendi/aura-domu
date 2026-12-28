@@ -1,12 +1,324 @@
 # Changelog
 
-## 0.19.89-plus.2 — fork effendieffendi
+## 0.24.0-plus.1 — fork effendieffendi (na bazie 0.24.0)
 
-- **Zakładka Rośliny:** encje `plant.*` (Plant Monitor) z wilgotnością gleby, temperaturą, nawożeniem, światłem, wilgotnością powietrza i DLI, paski z zakresem z progów rośliny, rośliny wymagające uwagi na górze. `plants: false` wyłącza, `plants: {entities: [...]}` wybiera.
+- Dodatki forka przeniesione na upstream 0.24.0: cena w zł z progami, automatyzacje/skrypty w scenach, kosze z sensorów (`bins.entities`), lokalna stacja na Pogodzie (`local_weather`), menu pod nagłówkiem (`nav: row`), zakładka Rośliny (`plant.*`), zakładka Plan 3D (`neonplan`).
 
-## 0.19.89-plus.1 — fork effendieffendi (na bazie 0.19.89)
+## 0.24.0
 
-- Dodatki forka przeniesione na upstream 0.19.89: cena w zł z progami, automatyzacje/skrypty w scenach, kosze z sensorów (`bins.entities`), lokalna stacja na Pogodzie (`local_weather`), menu pod nagłówkiem (`nav: row`, dopasowane do nowego `.nav-rail`), zakładka Plan 3D (`neonplan`).
+- **Copy your own tab:** in Settings → Menu tabs, a new button next to your own tab makes a copy with its own layout. The copy opens ready for changes and controls the same devices.
+- **Calendars and tasks on your own tabs:** two new tiles, Upcoming events and Tasks. Each tile has its own calendars or lists, so a school tab can show only school things. Add them with the gear → Add tile.
+- **Appliance details:** a new Details button on washers, dryers, dishwashers, coffee machines and ovens opens a window with readings, controls and maintenance warnings. Start and stop still need a second tap.
+- **Confirmation for quick actions:** the buttons under the orb now respect "Confirm before switching". Before, they switched on the first tap. A new lock button next to each action in Settings turns the question on, for example for a gate. It also works for scenes and scripts, and a quick double tap by accident does not count.
+- **Voice assistant:** when your own voice does not answer, Aura shows the text answer instead of waiting. When a chosen assistant was deleted in Home Assistant, Aura uses the default one. On phones the voice window now stays above the bottom bar.
+- **Illustrated guides:** new short guides with pictures, in English and German.
+- Thank you all for your suggestions, reports and fixes!
+
+## 0.23.1
+
+- **Screensaver:** it no longer starts while you scroll for a long time without lifting your finger, or while you type on the on-screen keyboard.
+- **Home use below zero:** when home use is worked out from several sensors that update at slightly different moments, a small minus now shows as 0 W. A large minus stays visible, because it usually means a sensor with a reversed direction.
+- **Solar power you choose always counts:** a solar power sensor chosen in Aura Settings is no longer hidden by meters from the Home Assistant Energy dashboard that have no power sensor.
+- **Clearer Settings:** Energy sensors now list the solar meters that Aura takes from the Home Assistant Energy dashboard, and tell you when a power sensor is missing.
+- Thank you all for your suggestions, reports and fixes!
+
+## 0.23.0
+
+- **History and statistics tile:** a new chart tile for any sensor with a number. Measurements such as temperature or power are shown as a line, energy meters as bars. Choose 24 hours, 7 days or 30 days. Missing data leaves a gap instead of a false zero. Add it on any tab with the gear → Add tile → History and statistics. No YAML needed.
+- **Solar power with old meters:** old solar meters kept in the Home Assistant Energy dashboard for their history no longer hide the live solar power and home use. A second meter of the same inverter no longer does either.
+- **Shorter guide:** the README now starts with installation, and the new help pages show current screenshots and every tab, in English and Polish.
+- Thank you all for your suggestions, reports and fixes!
+
+## 0.22.0
+
+- **Server card (first version):** a new, optional Home tile with processor, memory, storage, temperature, uptime and the number of running machines. Tap it for details and charts. Aura finds servers from the Proxmox VE, System Monitor and Glances integrations by itself, and you can choose other sensors yourself. It only shows readings and never starts or stops anything. Turn it on in Settings → Home → Servers. It has not been tested on a real Proxmox server yet, so please tell us what works and what does not.
+- **Tile width:** make a Home tile 1 to 4 columns wide (1 or 2 on phones). Tap the gear on Home, pick a tile and choose Width.
+- **One tile for several cameras:** change the camera with the arrows and tap the picture for the usual camera window. Add the Cameras tile with the gear on Home. It is off by default.
+- **Window with all lights:** the Lights tile on Home can open one window with every light and a search field, instead of the Rooms tab. Choose it in Settings → Home and household → Lights tile on Home.
+- **Clearer Settings:** Energy sensors now explain how home use is worked out, and the voice settings tell you when the orb microphone needs a secure address (HTTPS).
+- Thank you all for your suggestions, reports and fixes!
+
+## 0.21.0
+
+- **Kids and stars (beta):** a new, optional third view in Calendar with today's tasks, stars and rewards for each child. A child taps Done, a parent approves, and when there are enough stars the child can claim a reward. It needs the free TaskMate integration from HACS, where you add kids, tasks and rewards. Turn it on in Settings → Calendars → Kids and stars. It is off by default. Tasks that need a photo, a note, an amount or a timer are still done in TaskMate. This is the first version, so please try it and tell us what works and what does not.
+- **Sign a shared tablet in to a regular account:** only a Home Assistant administrator or a parent chosen in TaskMate can approve, so on an administrator's tablet a child could approve their own tasks.
+- **Don't count:** when Aura adds a second battery, solar or grid sensor from the Home Assistant Energy dashboard next to your own, you can now leave it out of the live values with one tap in Settings → Energy sensors.
+- Thank you all for your suggestions, reports and fixes!
+
+## 0.20.7
+
+- **Battery and solar power counted twice:** when the same power sensor was chosen in Aura Settings and also belonged to another battery or solar entry of the Home Assistant Energy dashboard, Aura added it twice. After changing the direction the two values could cancel out and the battery showed 0 W. The same sensor now counts once.
+- **All counted sources are visible:** Settings → Energy sensors now also shows the grid, solar and battery sensors that Aura adds from the Home Assistant Energy dashboard next to your own, with their own direction button (⇅).
+- **Direction button (⇅):** it works again for grid, solar and battery sensors when the home sensor is set in YAML with `power_entity` or `energy_page.power`.
+- Thank you all for your suggestions, reports and fixes!
+
+## 0.20.6
+
+- **One live picture on the Energy tab:** the header already shows the same live values, so the second picture (the energy flow diagram) is now off by default. Turn it on in Settings → Energy sensors → Energy flow diagram. It also shows by itself when the header is small or hidden. If you turned it on or off before, your choice stays.
+- **Hint for home use:** when the home use sensor is the same as the grid sensor and you have solar panels or a battery, Settings → Energy sensors now tells you, because the home use is then wrong. Remove it and Aura works it out itself.
+- **Calmer colours:** the live pictures of Energy, Blinds, Weather and the heat pump now use the same line and accent colours as the rest of Aura.
+- **Older browsers and tablets:** Aura no longer stops when the browser does not know a newer time limit function or when its storage is blocked. The settings backup works in that case too.
+- **Your own car picture:** the address of the picture is now checked in the drawing as well.
+- Thank you all for your suggestions, reports and fixes!
+
+## 0.20.5
+
+- **Favourites of your Music Assistant account (#440):** enter your Music Assistant username in Settings → Devices → Music Assistant account, and the media library shows the favourites of that account. Aura checks the name first and tells you when Music Assistant does not know it. Without a choice the list stays as before.
+- **Team logos in the football table (#438, PR #441):** when you choose logos from the integration, the table now shows them too. A team without a logo keeps its shield.
+- **Hourly forecast (#442, PR #443):** it no longer jumps back to the start when the weather updates, and it keeps the keyboard focus.
+- Thank you all for your suggestions, reports and fixes!
+
+## 0.20.4
+
+- **Your own car picture (#435):** choose it for each car in Settings → Energy → Car picture. Use a file from the `www` folder of Home Assistant, for example `/local/car.png`. Default brings back Aura's drawing. Own pictures now also stay visible in the dark theme.
+- **Language after an update (#434, PR #437):** when the language file cannot be downloaded, Aura keeps your language from the copy stored in the browser instead of switching to English. It helps from the next update on, because the open page must already have this version.
+- Thank you all for your suggestions and reports!
+
+## 0.20.3
+
+- **12-hour clock:** the time on Home and on the screensaver now stays on one line. Only a.m./p.m. is smaller.
+- **Cameras you can move (#392):** the camera window now uses the live player on its own when the camera has a stream in Home Assistant, so the picture is smoother while you move it. You can still choose Yes or No in the camera's settings.
+- **Heating on Home (PR #432):** hidden thermostats no longer make Home say that rooms ask for heat.
+- **Heat pump (PR #433):** an efficiency in % is no longer proposed as COP, unless its name says COP. You can still choose it in Settings.
+- Thank you all for your suggestions and reports!
+
+## 0.20.2
+
+- **Thermostat on narrow phones (#426, PR #429):** the + button is no longer cut off. The dial gets smaller on narrow cards, and on very narrow ones − and + move under the dial.
+- **Heating buttons (PR #428):** preset buttons always follow what the thermostat reports, and they are hidden when it says that it has no presets.
+- **Average electricity price (PR #423):** the daily average is now exact on days when the clocks change, in every time zone.
+- **Settings from older versions (PR #424):** settings that an old Aura version left in the browser are no longer moved to an account on their own. If your account has no Aura settings yet, you can transfer them with a button in Settings. If the account changes in the meantime, Aura stops and tells you.
+- **Keyboard (PR #424):** the focus stays on the page after Cancel and Done in Customise, and the hourly forecast can be scrolled with the arrow keys.
+- **Energy tab (#430):** the house has its own word in Spanish, French and Bulgarian instead of the name of the Home tab.
+- Thank you all for your suggestions, translations and reports!
+
+## 0.20.1
+
+- **Hiding and removing tiles:** the hint in Customise now says that you can tap a tile to change, hide or remove it.
+- **Easier to read:** stronger colours for the last results in Sport, the amount of rain in Weather and the small date lines. Finished F1 sessions and options that are switched off are no longer faded to half.
+- **Easier to tap:** larger player names and type labels in Media, and a taller area for the brightness slider.
+- **Polish wording:** the Rooms header now reads "5 świateł wł.".
+- Thank you all for your suggestions, translations and reports!
+
+## 0.20.0
+
+- **Move tiles by dragging (PR #420):** tap the gear on a page and drag a tile by its handle. You can also tap a tile and move, hide or change it with the buttons in the bar at the bottom.
+- **Undo, redo and Cancel (PR #420):** nothing in the layout is saved until you tap "Done". "Cancel" brings back the layout from before. If you close the page halfway, your changes are still there when you come back on the same device.
+- **Camera on the full screen (PR #421):** tap the picture in the camera window to fill the screen; tap again, or use × or Esc, to go back. The live picture does not reconnect and the sound button stays. On a phone, turn it sideways for the largest picture. The arrows for moving a camera stay in the window.
+- **Good to know:** where the browser has no full screen of its own, for example on an iPhone, the picture fills the Aura window instead.
+- Thank you all for your suggestions, translations and reports!
+
+## 0.19.110
+
+- **Virtual devices on your own tabs (#419):** "Add tile" on a tab you made now offers your virtual devices too. They look the same as on the room page and can be moved between your own headers.
+- **Edit a virtual device from its tile:** in Customise, administrators now get an "Edit" button on it, on your own tabs and on the built-in ones.
+- **Camera sound (#413):** when a camera sends sound, the camera window shows a speaker button on the live picture. The camera always opens muted; tap to turn the sound on or off.
+- **When the speaker button appears:** sound works only with the Home Assistant player. Arlo cameras use it automatically. For other cameras, turn on "Live picture from the Home Assistant player" in the camera's settings in Aura. Cameras that stream over WebRTC also need Home Assistant 2026.12 or newer. Two-way talk is not included.
+- Thank you all for your suggestions, translations and reports!
+
+## 0.19.109
+
+- **New Blinds header:** the picture is redrawn as a room seen at an angle, with sharp, thin lines on every screen, in the light and dark theme.
+- **Clearer pictures:** the Rooms and Football headers have slightly stronger lines, and the Settings gear is no longer solid white in the dark theme.
+- **Room pages:** the drawing now has the same grey line as the rest of Aura instead of green.
+- **Cricket scores (#418):** the Sport tab shows scores as Team Tracker sends them, for example "108/2 – 384", with the overs underneath. A team that has not batted yet gets a dash instead of 0.
+- **Large homes (#419):** when you add a tile or a chip, the list now shows every entity. Before, homes with more than 1500 entities lost the last ones in the alphabet, even in the search.
+- Thank you all for your suggestions, translations and reports!
+
+## 0.19.108
+
+- **Move a camera with your own scripts (#392):** for cameras that Home Assistant can only move through scripts, for example Hikvision. Hold an arrow in the camera window to move, let go to stop.
+- **Saved positions (#392):** up to eight buttons in the camera window that send the camera to a saved position.
+- Choose the scripts in Settings → Devices → Move a camera with scripts. No YAML needed.
+- **Tidier Settings on narrow phones:** long names in the pickers no longer reach past the edge of the tile.
+- Thank you all for your suggestions, translations and reports!
+
+## 0.19.107
+
+- **Move the camera (#413, #392):** cameras with movement buttons in Home Assistant, for example Arlo and Reolink, get arrows in the camera window, plus home position, stop and zoom when the camera has them.
+- **Scenes on the room page (#416):** the scenes of a room are now above its lights, up to six and the rest under "Show all". You can turn this off in Settings → Rooms and floors.
+- **Philips Hue scenes are found more reliably (#416):** Aura now also uses the lights of the Hue room, so the scenes show up even when a light has another area, or none, in Home Assistant.
+- Thank you all for your suggestions, translations and reports!
+
+## 0.19.106
+
+- **Scenes in the light window (#416):** opening a light now shows the scenes of its room, for example from Philips Hue, and the scenes that include this light. It also works when the light is off.
+- **"Live" label in the camera window (#413):** it appears when the Home Assistant player is really showing live video.
+- **Tidier on narrow phones:** section headings in Home comfort and Security fit the screen, and the labels in the tab headers line up with the value below them (PR #415).
+- **Icon of the Polish "Dobranoc" (Good night) scene:** a moon instead of a sunrise.
+- Thank you all for your suggestions, translations and reports!
+
+## 0.19.105
+
+- PL: **Energia na żywo w nagłówku (PR #414):** nagłówek zakładki Energia pokazuje teraz Twój dom z panelami, baterią, samochodem i siecią, z aktualnymi wartościami i kierunkiem przepływu. Rysowane jest tylko to, co masz. Domy bez paneli, baterii, samochodu i mierzonych urządzeń widzą dotychczasowy obrazek.
+- EN: **Live energy in the header (PR #414):** the header of the Energy tab now shows your home with its solar panels, battery, car and grid, with current values and the direction of the flow. Only what you have is drawn. Homes without solar, battery, car or measured devices keep the previous picture.
+- PL: **Diagram przepływu energii można wyłączyć:** Ustawienia → Czujniki energii → Diagram przepływu energii. Domyślnie jest widoczny.
+- EN: **The energy flow diagram can be turned off:** Settings → Energy sensors → Energy flow diagram. It is visible by default.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.104
+
+- PL: **Pogoda na wąskich telefonach:** godzina zachodu słońca i inne wartości nie rozpadają się już na pojedyncze litery. Gdy brakuje miejsca, przechodzą w całości pod nazwę. Ikony w nagłówkach tych kafelków nie są już spłaszczone na większości telefonów.
+- EN: **Weather on narrow phones:** the sunset time and other values no longer break into single letters. When there is no room, they move below their name in one piece. The icons in these tile headers are no longer squeezed on most phones.
+- PL: **Własne ikony sprzętów (#372):** pralka, suszarka, zmywarka, ekspres do kawy i odkurzacz mają teraz różne ikony na kartach i w powiadomieniach o końcu programu.
+- EN: **Own appliance icons (#372):** the washer, dryer, dishwasher, coffee machine and robot vacuum now have different icons on their cards and in the "finished" notices.
+- PL: **Budowanie na GitHubie (#398):** naprawiony automat, który robi zrzuty ekranu i sprawdza pliki wydania.
+- EN: **Builds on GitHub (#398):** fixed the workflow that takes the screenshots and checks the release files.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.103
+
+- PL: **Kamery Arlo na żywo (#405):** okno kamery, także po dzwonku, pokazuje obraz na żywo z odtwarzacza Home Assistant zamiast ostatniego nagrania. Dla innych kamer możesz to włączyć w ustawieniach kamery; domyślnie działają jak dotąd.
+- EN: **Arlo cameras live (#405):** the camera window, also after a doorbell press, shows the live picture from the Home Assistant player instead of the last recording. You can turn this on for other cameras in the camera's settings; by default they work as before.
+- PL: **Statystyki ładowania auta (#371):** czujniki energii, kosztu i liczby ładowań wybierzesz teraz w Ustawienia → Energia, osobno dla każdego auta, bez YAML. Dotychczasowy YAML działa dalej.
+- EN: **Car charging statistics (#371):** you can now choose the energy, cost and session sensors in Settings → Energy, separately for each car, without YAML. Existing YAML keeps working.
+- PL: **Nowy rysunek Pogody (PR #404):** stacja pogodowa, duże słońce, księżyc albo chmura, termometr z prawdziwą temperaturą i kompas z kierunkiem wiatru.
+- EN: **New Weather drawing (PR #404):** a weather station, a large sun, moon or cloud, a thermometer with the real temperature and a compass with the wind direction.
+- PL: **Nowy rysunek pompy ciepła (PR #408):** jednostka zewnętrzna, dom z grzejnikiem, COP i temperatura termostatu na zakładce Ogrzewanie.
+- EN: **New heat pump drawing (PR #408):** the outdoor unit, a house with a radiator, COP and the thermostat temperature on the Heating tab.
+- PL: **Bezpieczniejsze budowanie (#398):** narzędzia na GitHubie mają stałe, sprawdzone wersje.
+- EN: **Safer builds (#398):** the tools used on GitHub now have fixed, checked versions.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.102
+
+- PL: **Dzwonek Arlo (#405, PR #411):** naciśnięcie dzwonka z integracji Aarlo („Ding”) otwiera kamerę, także po zmianie nazwy czujnika.
+- EN: **Arlo doorbell (#405, PR #411):** pressing a doorbell from the Aarlo integration ("Ding") opens the camera, also when the sensor has another name.
+- PL: **Okno światła (PR #410):** suwak jasności nie wystaje już z prawej strony.
+- EN: **Light window (PR #410):** the brightness slider no longer sticks out on the right.
+- PL: **Szczegóły w Home Assistant (PR #409):** w oknach urządzeń to teraz zębatka obok × w prawym górnym rogu.
+- EN: **Details in Home Assistant (PR #409):** in the device windows this is now a gear next to the × in the top-right corner.
+- PL: **Wybór ikony (PR #406):** ikona jest widoczna obok swojej nazwy, więc łatwiej ją znaleźć.
+- EN: **Choosing an icon (PR #406):** each icon is shown next to its name, so it is easier to find.
+- PL: **Zakupy i Zadania (PR #407):** × do zamknięcia jest zawsze widoczny u góry okna. W Ustawienia → Dom i domownicy możesz ukryć kupione i zrobione pozycje; domyślnie są widoczne jak dotąd.
+- EN: **Shopping and Tasks (PR #407):** the × to close always stays at the top of the window. In Settings → Home and household you can hide bought and done items; by default they are shown as before.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.101
+
+- PL: **Czcionka bez Google (#397):** Inter Tight jest teraz w wydaniu i wczytuje się z Twojego Home Assistanta. Aura nie łączy się z Google Fonts, a wygląd się nie zmienia.
+- EN: **Font without Google (#397):** Inter Tight now comes with the release and loads from your own Home Assistant. Aura does not contact Google Fonts, and the look stays the same.
+- PL: **Plan ogrzewania: dni tygodnia (#393):** każdy okres „Ciepło” ma swoje dni i przycisk „Cały dzień”, wspólnie albo dla pokoju. Da się ustawić np. od piątku 17:00 do niedzieli 12:00. Dotychczasowe plany działają bez zmian.
+- EN: **Heating plan: days of the week (#393):** every Warm period has its own days and an "All day" button, for all rooms or for one room. You can set, for example, Friday 17:00 to Sunday 12:00. Existing plans work as before.
+- PL: **Plan ogrzewania: ręczne zmiany w Harmonogramie są bezpieczne:** gdy ktoś zmienił godziny w pomocniku w Home Assistant, kafelek je pokazuje, a Aura pyta, zanim je zastąpi albo usunie.
+- EN: **Heating plan: manual edits in the Schedule helper are safe:** if someone changed the times in Home Assistant, the tile shows them and Aura asks before replacing or deleting them.
+- PL: **Plan ogrzewania:** przyciski pokoju w oknie planu nie przełączają już zakładki w tle na Pokoje, a kafelek nie podaje północy jako zmiany, gdy ciepło trwa dalej.
+- EN: **Heating plan:** the room buttons in the plan window no longer switch the tab behind it to Rooms, and the tile no longer shows midnight as a change when Warm continues.
+- PL: **Przyciski bramy przy kamerze (#392):** w Ustawienia → Urządzenia wybierzesz do 3 przycisków bramy, furtki albo garażu. Są pod obrazem kamery i w oknie na żywo. Pierwsze stuknięcie tylko pyta, drugie otwiera.
+- EN: **Gate buttons on the camera (#392):** in Settings → Devices you can pick up to 3 buttons for a gate, door or garage. They are under the camera picture and in the live window. The first tap only asks, the second one opens.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.100
+
+- PL: **Plan ogrzewania: ręczne zmiany są bezpieczne (#396):** gdy ktoś zmienił automatyzację planu w Home Assistant, Aura już jej po cichu nie nadpisuje. Kafelek o tym mówi, a zapis i usunięcie planu najpierw pytają. Błędy Home Assistant są widoczne i niczego nie kasują po drodze.
+- EN: **Heating plan: manual edits are safe (#396):** if someone changed the plan automation in Home Assistant, Aura no longer replaces it silently. The tile says so, and saving or deleting the plan asks first. Home Assistant errors are shown and nothing is removed halfway.
+- PL: **Plan ogrzewania: widać prawdziwe godziny (#400):** gdy okresy „Ciepło” się łączą, okno od razu to mówi, a kafelek pokazuje godziny, które dostaje Home Assistant. Okres do 00:00 daje się zapisać.
+- EN: **Heating plan: shows the real hours (#400):** when Warm periods join together, the window says so at once and the tile shows the hours Home Assistant gets. A period ending at 00:00 can be saved.
+- PL: **Kamera po dzwonku (PR #399):** wygaszacz nie zatrzymuje już obrazu na żywo, a kamera otwarta później ręcznie nie zamyka się sama po 3 minutach.
+- EN: **Doorbell camera (PR #399):** the screensaver no longer stops the live picture, and a camera you open by hand later no longer closes by itself after 3 minutes.
+- PL: **Dzwonki Eufy:** naciśnięcie dzwonka („Ringing”) otwiera kamerę, a wyciszenie (Snooze) nie jest już brane za dzwonek.
+- EN: **Eufy doorbells:** pressing the bell ("Ringing") opens the camera, and Snooze is no longer taken for a ring.
+- PL: **Płynniejsze zakładki i spokojne górne menu (PR #402):** kafelki pojawiają się płynniej, zwłaszcza na telefonie, a treść nie skacze, gdy górne menu się przykleja.
+- EN: **Smoother tabs and a steady top menu (PR #402):** tiles appear more smoothly, especially on phones, and the content no longer jumps when the top menu sticks.
+- PL: **Ikony Brama i Garaż (PR #395):** do wyboru dla urządzeń, wirtualnych urządzeń i własnych kafelków.
+- EN: **Gate and Garage icons (PR #395):** available for devices, virtual devices and your own tiles.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.99
+
+- PL: **Głos kuli: pytanie uzupełniające (PR #394):** gdy odpowiedź jest jeszcze na ekranie, ponowne przytrzymanie kuli od razu słucha następnego pytania. Gdy kula słucha, myśli albo mówi, przytrzymanie nadal ją zatrzymuje.
+- EN: **Orb voice: follow-up questions (PR #394):** while the answer is still on screen, holding the orb again listens for the next question straight away. Holding while it listens, thinks or speaks still stops it.
+- PL: **Głos kuli bez „Myślę…” w nieskończoność (PR #394):** gdy Home Assistant zamilknie po nagraniu, po 60 s pojawia się „Asystent nie odpowiada”.
+- EN: **Orb voice without endless "Thinking…" (PR #394):** if Home Assistant goes quiet after the recording, "The assistant is not responding" appears after 60 s.
+- PL: **Głos kuli nie ucina zdania po 12 s (PR #394):** o końcu nagrania decyduje Home Assistant (najwyżej 15 s), Aura przerywa dopiero po 20 s.
+- EN: **Orb voice no longer cuts you off after 12 s (PR #394):** Home Assistant decides when you are done (at most 15 s); Aura only steps in after 20 s.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.98
+
+- PL: **Wirtualne urządzenia na Domu i Energii (#391):** w trybie *Dostosuj* przycisk *+ Dodaj kafelek* na Domu, Energii i innych wbudowanych zakładkach pokazuje teraz wirtualne urządzenia. Kafelek to ta sama karta co w pokoju, a urządzenie zostaje też w swoim pokoju.
+- EN: **Virtual devices on Home and Energy (#391):** in *Customise* mode, *+ Add tile* on Home, Energy and the other built-in tabs now lists your virtual devices. The tile is the same card as in the room, and the device stays in its room too.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.97
+
+- PL: **Kamera po dzwonku:** po naciśnięciu dzwonka (UniFi, Ring, Nest, Reolink, DoorBird i inne) otwiera się podgląd kamery na żywo, na każdej zakładce. Aura bierze kamerę z tego samego urządzenia albo jedyną kamerę w pokoju dzwonka. *Ustawienia → Urządzenia → Kamera po dzwonku* pozwala wybrać inną kamerę albo to wyłączyć. Okno nie przerywa innego otwartego okna i zamyka się samo po 3 minutach.
+- EN: **Doorbell camera:** when the doorbell is pressed (UniFi, Ring, Nest, Reolink, DoorBird and others), the live camera view opens on every tab. Aura takes the camera of the same device, or the only camera in the doorbell's room. *Settings → Devices → Doorbell camera* lets you pick another camera or turn it off. The window never interrupts another open window and closes by itself after 3 minutes.
+- PL: **Kilka przedziałów w planie ogrzewania (#393):** przycisk *+ Dodaj godziny* pozwala ustawić do trzech okresów „Ciepło” na dobę, np. 6–8 i 17–20, dla wszystkich pokoi albo dla jednego pokoju z własnymi godzinami.
+- EN: **Several periods in the heating plan (#393):** the *+ Add hours* button sets up to three Warm periods a day, e.g. 6–8 and 17–20, for all rooms or for one room with its own hours.
+- PL: **Pisanie w Ustawieniach:** zmiana jakiejkolwiek wartości w domu nie przerysowuje już Ustawień w trakcie pisania, więc kursor nie ucieka z pola wyszukiwania ani innych pól tekstowych.
+- EN: **Typing in Settings:** a live value changing elsewhere in the house no longer redraws Settings while you type, so the cursor stays in the search field and other text fields.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.96
+
+- PL: **Główny termostat zamiast głowicy (#388):** przy Hive i podobnych systemach Aura brała jako kocioł głowicę grzejnikową z pierwszego pokoju. Teraz wybiera termostat, który ma też ciepłą wodę albo „thermostat” / „boiler” w nazwie, a głowice (TRV) odpadają. Nowy wybór *Ustawienia → Ogrzewanie → Główny termostat* pozwala wskazać go ręcznie, bez YAML.
+- EN: **Main thermostat instead of a radiator TRV (#388):** with Hive and similar systems Aura took a radiator TRV from the first room as the boiler. It now picks the thermostat that also has hot water, or "thermostat" / "boiler" in its name, and skips TRVs. The new *Settings → Heating → Main thermostat* choice lets you pick it yourself, no YAML needed.
+- PL: **Temperatura pokoju bez prognozy pogody (#388):** czujniki serwisów pogodowych (OpenWeatherMap, AccuWeather, Met.no i inne) oraz temperatura odczuwalna, punkt rosy i wind chill nie są już brane jako temperatura pokoju, także gdy urządzenie pogody stoi w obszarze pokoju.
+- EN: **Room temperature without the weather service (#388):** sensors from weather services (OpenWeatherMap, AccuWeather, Met.no and others) and apparent / feels-like temperature, dew point and wind chill are no longer used as a room temperature, also when the weather device sits in a room's area.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.95
+
+- PL: **Karta rekuperatora (#385):** rekuperator (HRV / ERV, np. ThesslaGreen AirPack, Zehnder ComfoAir) jest teraz jedną kartą urządzenia w swoim pokoju. Pokazuje tylko to, co urządzenie ma: tryb (do zmiany na karcie), zasilanie, bieg − / +, Boost i Nieobecność, powietrze zewnętrzne, nawiewane, wywiewane i wyrzucane, przepływ nawiewu i wywiewu, bypass, GWC, filtr i aktywne alarmy. Aura rozpoznaje go sama, a w Ustawieniach encja wentylatora ma nową kategorię *Rekuperator*. Termostat rekuperatora nie liczy się już jako ogrzewanie w Klimacie.
+- EN: **Ventilation unit card (#385):** a heat-recovery ventilation unit (HRV / ERV, for example ThesslaGreen AirPack or Zehnder ComfoAir) now shows as one device card in its room. It shows only what the unit has: mode (change it on the card), power, fan speed − / +, Boost and Away, outdoor, supply, extract and exhaust air, supply and extract airflow, bypass, ground heat exchanger, filter and active alarms. Aura finds the unit on its own, and in Settings a fan entity has a new *Ventilation unit* category. The unit's thermostat no longer counts as heating on Climate.
+- PL: **Ładowanie auta na diagramie energii (PR #386):** moc ładowania liczy się tylko z jednego właściwego czujnika na auto lub ładowarkę, tylko gdy auto naprawdę się ładuje i tylko w domu. Auto stojące albo ładujące się poza domem nie zawyża już zużycia domu.
+- EN: **Car charging in the energy diagram (PR #386):** charging power now comes from one matching sensor per car or charger, only while the car is really charging, and only at home. An idle car or one charging away no longer inflates the home total.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.94
+
+- PL: **Okres rozliczeniowy co miesiąc (#359):** w *Energia → Ustawienia kosztów energii* jest pole *Powtarzaj co miesiąc*. Po końcu okresu Aura sama przesuwa obie daty o miesiąc (np. 15.11–14.12 → 15.12–14.01), więc nie trzeba ich zmieniać co miesiąc. Nowy przycisk *Wyczyść daty* usuwa daty na każdym urządzeniu, także w aplikacji HA na iOS, gdzie przycisk kalendarza nie czyścił pola.
+- EN: **Billing period every month (#359):** *Energy → Energy cost settings* has a *Repeat every month* option. After the period ends, Aura moves both dates on by a month (for example 15.11–14.12 → 15.12–14.01), so you no longer change them by hand. A new *Clear dates* button removes the dates on every device, also in the HA app on iOS, where the calendar's Clear button did not empty the field.
+- PL: **Bułgarski:** poprawione nazwy zużycia w okresie rozliczeniowym.
+- EN: **Bulgarian:** improved wording for consumption in the billing period.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.93
+
+- PL: **Liczniki dzienne w Ustawieniach (#354):** w *Ustawienia → Energia → Liczniki dzienne* wybierasz z listy czujniki do kafelków *Prąd dziś* i *Gaz dziś* (zużycie, koszt, opłata stała, stawka gazu; np. z Octopus Energy). Nie trzeba panelu Energia w HA ani YAML. Kafelek *Gaz dziś* pokazuje też opłatę stałą za gaz. Klucze YAML `energy_page` działają dalej, a wybór w Ustawieniach wygrywa.
+- EN: **Daily meters in Settings (#354):** in *Settings → Energy → Daily meters* pick the sensors for the *Electricity today* and *Gas today* tiles (usage, cost, standing charge, gas rate; for example from Octopus Energy). No HA Energy dashboard or YAML needed. The *Gas today* tile also shows the gas standing charge. YAML `energy_page` keys still work, and the Settings choice wins.
+- PL: **Karta robota sprzątającego (#380):** pokazuje teraz także `filter`, `water_full` i własne wiersze `rows`, tak jak inne karty urządzeń. Niedostępne odczyty są pomijane, przyciski bez zmian.
+- EN: **Robot vacuum card (#380):** now also shows `filter`, `water_full` and your own `rows`, like other device cards. Unavailable readings are left out; the buttons are unchanged.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.92
+
+- PL: **Kolor i barwa światła w okienku światła (#376):** dla świateł, które to obsługują, okienko światła ma suwak barwy bieli (od ciepłej do zimnej, w zakresie podanym przez światło), suwak koloru i 6 gotowych kolorów. Proste żarówki wyglądają jak dotąd, a światła *Tylko podgląd* nie dostają tych przycisków.
+- EN: **Colour and white temperature in the light window (#376):** for lights that support it, the light window has a white temperature slider (warm to cool, within the light's own range), a colour slider and 6 quick colours. Simple bulbs look the same as before, and *View only* lights get no such controls.
+- PL: **Liczba pojedyncza w nagłówku Pokoi i poprawki rumuńskie (#377):** nagłówek *Światła* na zakładce *Pokoje* ma osobną formę dla 1 (np. „1 light on”, po polsku „1 wł. światło”, „3 wł. światła”), a po rumuńsku od 20 dochodzi „de” („20 de lumini aprinse”). Rumuński używa teraz wszędzie „aprinsă / aprinse”.
+- EN: **Singular in the Rooms header and Romanian fixes (#377):** the *Lights* header on the *Rooms* tab has its own form for 1 (for example "1 light on"), and Romanian adds "de" from 20 ("20 de lumini aprinse"). Romanian now uses "aprinsă / aprinse" everywhere.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.91
+
+- PL: **Kafelek Zadania na Domu (#374):** nowy, opcjonalny kafelek dla wybranych list zadań z HA (np. *Obowiązki*). Pokazuje się dopiero po wybraniu list w *Ustawienia → Karty na ekranie głównym → Zadania* albo w YAML `task_lists`, więc istniejące pulpity się nie zmieniają. Liczy otwarte zadania, wyróżnia zadania po terminie i na dziś, a okienko (jak przy Zakupach) sortuje zadania według terminu z opisem *Dziś*, *Jutro* albo datą. Karta Zakupy bez zmian; przy automatycznym doborze pomija listy wybrane do Zadań.
+- EN: **Tasks tile on Home (#374):** a new optional tile for chosen HA to-do lists (for example *Chores*). It appears only after choosing lists in *Settings → Home screen cards → Tasks* or with YAML `task_lists`, so existing dashboards do not change. It counts open tasks, highlights overdue and due today, and its window (like Shopping) sorts tasks by due date with *Today*, *Tomorrow* or the date. The Shopping card is unchanged; when it picks lists by itself it leaves out the lists chosen for Tasks.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
+
+## 0.19.90
+
+- PL: **Szybkie poziomy jasności świateł (#373):** w trybie *Dostosuj* po stuknięciu ściemnianego światła można dodać własne poziomy jasności (1–100%, najwyżej 12). Przyciski pojawiają się na kafelku światła i w jego okienku; przy zgaszonym świetle stuknięcie zapala je od razu z tą jasnością. Domyślne poziomy dla wszystkich lub wybranych świateł można też ustawić w YAML `brightness_presets`. Zasady *Tylko podgląd* i *Pytaj przed przełączeniem* działają jak dotąd.
+- EN: **Quick brightness levels for lights (#373):** in *Customise*, tap a dimmable light to add your own brightness levels (1–100%, up to 12). They show as buttons on the light tile and in the light window; on a switched-off light a tap turns it on at that level. Defaults for all or selected lights can also be set with YAML `brightness_presets`. *View only* and *Confirm before switching* work as before.
+- PL: **Statystyki ładowania dla każdego auta (#371):** przy aucie w `energy_page.ev` można wpisać gotowe czujniki HA: `charge_energy`, `charge_cost`, `charge_sessions`, `charge_solar`, `charge_grid` i okres `charge_period`. Karta auta pokazuje wtedy blok *Statystyki ładowania* (energia, koszt, liczba ładowań, średni koszt za kWh tylko z tego samego okresu, energia z PV i z sieci, udział PV). Brak odczytu nie jest pokazywany jako 0, a wpis bez `soc` (np. wspólna ładowarka) jest podpisany jako ładowarka.
+- EN: **Charging statistics per car (#371):** each car in `energy_page.ev` can now use existing HA sensors: `charge_energy`, `charge_cost`, `charge_sessions`, `charge_solar`, `charge_grid` and a `charge_period`. The car card then shows a *Charging statistics* block (energy, cost, sessions, average cost per kWh only from the same period, solar and grid energy, solar share). Missing readings are never shown as 0, and an entry without `soc` (for example a shared wallbox) is labelled as a charger.
+- PL: Dziękuję wszystkim za sugestie, tłumaczenia i zgłoszenia!
+- EN: Thank you all for your suggestions, translations and reports!
 
 ## 0.19.89
 

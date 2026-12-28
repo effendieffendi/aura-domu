@@ -33,6 +33,11 @@ const LOCK = {id:'lock.front_door', name:'Front door', state:'locked', attrs:{su
 const LOCK_BAT = {id:'sensor.front_door_battery', name:'Front door battery', state:'15', attrs:{device_class:'battery', unit_of_measurement:'%'}, device:'dev-lock'};
 const GARAGE = {id:'cover.garage_door', name:'Garage door', state:'closed', attrs:{device_class:'garage', supported_features:15, current_position:0}};
 
+test('light popup: the brightness slider keeps inside the popup (no tile side margins on top of its full width)', () => {
+  const src = readFileSync(new URL('../src/aura-domu.js', import.meta.url), 'utf8');
+  assert.match(src, /\.pop-dim \.dim\{width:100%;margin:0\}/);
+});
+
 test('tapping a lock or a cover opens the Aura popup; other devices, read-only ones and popups: false keep HA more-info', () => {
   const {c, events} = card([LOCK, GARAGE, {id:'climate.living', name:'Living', state:'heat'}]);
   c.details('lock.front_door');
@@ -365,7 +370,7 @@ test('"More" on device and appliance tiles opens HA more-info directly; the tile
   assert.ok(!c.editing, 'no Aura popup');
   assert.deepEqual(events, ['fan.bedroom']);
   const src = c.constructor.toString();
-  assert.equal((src.match(/data-act="details" data-ha="1"/g) || []).length, 2, 'both "More" buttons are marked');
+  assert.equal((src.match(/data-act="details" data-ha="1"/g) || []).length, 3, 'all "More" buttons are marked (device, appliance, ventilation #385)');
   assert.match(src, /if \(act === 'details'\) this\.details\(id,button\.dataset\.ha === '1'\);/);
   c.details('fan.bedroom');
   assert.equal(c.editing?.type, 'devpop');
@@ -468,4 +473,17 @@ test('review 3: person map only for real coordinates (null, empty, out of range 
     assert.equal(/tiles\.example/.test(out), ok, JSON.stringify(attrs));
     if (!ok) assert.match(text(out), /No GPS location/, JSON.stringify(attrs));
   }
+});
+
+test('"Details in Home Assistant" is a gear next to the ×, not a text button at the bottom; it opens HA more-info', () => {
+  const {c, html, events} = card([LOCK]);
+  c.openEditor({type:'devpop', id:'lock.front_door'});
+  const out = html['.aura-dialog'];
+  assert.match(out, /^<button class="round pop-x"[^>]*>.*?<\/button><button class="round pop-ha" data-act="ed-ha" data-val="lock\.front_door" aria-label="Details in Home Assistant" title="Details in Home Assistant">/s);
+  assert.equal((out.match(/data-act="ed-ha"/g) || []).length, 1);
+  assert.doesNotMatch(text(out), /Details in Home Assistant/, 'icon only');
+  const btn = {dataset:{act:'ed-ha', val:'lock.front_door'}, closest:() => null};
+  c.$ = () => ({close() {}});
+  c.click({target:{closest:sel => sel === 'button' ? btn : null}, preventDefault() {}, stopPropagation() {}});
+  assert.deepEqual(events, ['lock.front_door']);
 });

@@ -64,10 +64,10 @@ test('Ustawienia: otwarta sekcja zostaje otwarta po odświeżeniu, „Szukaj w u
 test('Ustawienia: trzy duże kafelki podzielone w tych samych sekcjach, wszystkie przyciski zostają', () => {
   const {render} = setup();
   const out = render(), secs = sections(out);
-  assert.deepEqual(labels(secs.energy).slice(0, 3), ['Czujniki energii', 'Cena prądu', 'Szczyt mocy']);
+  assert.deepEqual(labels(secs.energy).slice(0, 4), ['Czujniki energii', 'Liczniki dzienne', 'Cena prądu', 'Szczyt mocy']);
   assert.match(secs.appearance, /Ten ekran[\s\S]*Menu i ekran Domu[\s\S]*Wygaszacz i animacje[\s\S]*Zakładki w menu/);
   assert.match(secs.home, /Karty na Domu[\s\S]*Komunikaty na Domu[\s\S]*>Dom i domownicy<[\s\S]*>Osoby<[\s\S]*>Kalendarze<[\s\S]*>Kosze<[\s\S]*>Pogoda<[\s\S]*Pokoje i piętra/);
-  assert.match(secs.energy, />Czujniki energii<[\s\S]*>Cena prądu<[\s\S]*>Szczyt mocy</);
+  assert.match(secs.energy, />Czujniki energii<[\s\S]*>Liczniki dzienne<[\s\S]*>Cena prądu<[\s\S]*>Szczyt mocy</);
   // kafelki: każdy przycisk z dawnych dużych kafelków jest w swojej sekcji
   const tileOf = (body, name) => body.split('<article').find(t => t.includes(`${name}</span>`)) || '';
   const screen = tileOf(secs.appearance, 'Ten ekran'), menu = tileOf(secs.appearance, 'Menu i ekran Domu'), saver = tileOf(secs.appearance, 'Wygaszacz i animacje');
@@ -138,8 +138,10 @@ test('otwarcie sekcji: kafelki wyrastają z wklęsłego kółka (klasa enter), p
 
 test('styl: kółko w Ustawieniach przy górnej krawędzi kafelka, ten sam efekt co na zakładkach', () => {
   const css = loadCard().run('AURA_CSS');
-  assert.match(css, /:is\(\.inner,\.settings-fold-body\)\.enter :is\(\.entity,\.tile,\.hour,\.day,\.bin-row\)::before/);
-  assert.match(css, /\.settings-fold-body\.enter \.tile\{animation-name:fold-emerge\}/);
+  assert.match(css, /:is\(\.inner,\.settings-fold-body\)\.enter :is\(\.entity,\.tile,\.hour,\.day,\.bin-row\):not\(\.enter-skip\)::before/);
+  // ta sama (lub wyższa) waga selektora co reguła ogólna, inaczej Ustawienia dostałyby kółko na środku kafelka
+  assert.match(css, /\.settings-fold-body\.enter \.tile:not\(\.enter-skip\)\{animation-name:fold-emerge;/);
+  assert.match(css, /\.settings-fold-body\.enter \.tile:not\(\.enter-skip\)::before\{top:52px;/);
 });
 
 test('zamknięcie sekcji: kafelki chowają się w kółko (od dołu), potem sekcja się zwija i zapomina', async () => {

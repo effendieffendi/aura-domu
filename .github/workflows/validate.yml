@@ -17,7 +17,7 @@ jobs:
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     steps:
-      - uses: hacs/action@main
+      - uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa # main, 2026-06-08
         with:
           category: plugin
 
@@ -25,12 +25,39 @@ jobs:
     name: Card syntax and build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       - run: node scripts/build.mjs
       - name: Logic tests
         run: node --test "tests/**/*.test.mjs"
+      # Pull requests may leave dist out: it is rebuilt at release time.
       - name: dist is up to date
+        if: github.event_name != 'pull_request'
         run: git diff --exit-code dist/aura-domu.js
+
+  clicks:
+    name: Clicks in the demo (${{ matrix.screen }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        screen: [phone, tablet, desktop]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - run: node scripts/build.mjs
+      - run: npm install --no-save --no-audit --no-fund playwright-core@1.66.1
+      - name: Click through the demo
+        run: node scripts/check-clicks.mjs --screens ${{ matrix.screen }} --chrome "$(command -v google-chrome)"
+      - name: Keep the pictures of problems
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: clicks-${{ matrix.screen }}
+          path: docs/clicks/
+          if-no-files-found: ignore
