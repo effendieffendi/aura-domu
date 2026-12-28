@@ -1,4 +1,4 @@
-// Aura domu — karta Home Assistanta · v0.24.0-plus.1
+// Aura domu — karta Home Assistanta · v0.24.0-plus.2
 // https://github.com/krystianokris/aura-domu · licencja MIT
 // Instalacja: HACS (wyszukaj „Aura domu”, kategoria Dashboard) albo ręcznie:
 //   1) skopiuj dist/aura-domu.js do /config/www/aura-domu.js
@@ -20756,7 +20756,7 @@ class AuraDomu extends HTMLElement {
     const animNow = this.animMode();
     this.renderPageScene('settings','Wygląd Aury',T('Ten ekran'),'',[
       ['sun',T({light:'Jasny',dark:'Ciemny',auto:'Automatyczny'}[this.themeMode] || 'Automatyczny')],
-      ['rooms',T({top:'Górne',side:'Boczne',bottom:'Dolne'}[navNow])]
+      ['rooms',T({top:'Górne',row:'Pod nagłówkiem',side:'Boczne',bottom:'Dolne'}[navNow])]
     ]);
     const anim = (key,label,glyph) => `<button class="preset" data-act="anim-mode" data-mode="${key}" aria-pressed="${animNow === key}">${icon(glyph)}${T(label)}</button>`;
     const headNow = this.headerMode(), scaleNow = Math.round(this.screenScale() * 100), colsNow = this.homeCols(), pageColsNow = this.pageCols();
@@ -21020,7 +21020,7 @@ class AuraDomu extends HTMLElement {
     const energyCount = ENERGY_ORDER.reduce((n,key)=>{ const own = strList(E[key]); return n + (own.length || (fromHA[key] || []).filter(Boolean).length); },0);
     const changedDevs = rows.filter(r=>isObj(this.layoutPrefs('entities')[r.id])).length, hiddenDevs = rows.filter(r=>r.hidden).length;
     const states = {
-      appearance:[T({light:'Jasny',dark:'Ciemny',auto:'Automatyczny'}[this.themeMode] || 'Automatyczny'),langNow,`${T('Menu')}: ${T({top:'Górne',side:'Boczne',bottom:'Dolne'}[navNow])}`],
+      appearance:[T({light:'Jasny',dark:'Ciemny',auto:'Automatyczny'}[this.themeMode] || 'Automatyczny'),langNow,`${T('Menu')}: ${T({top:'Górne',row:'Pod nagłówkiem',side:'Boczne',bottom:'Dolne'}[navNow])}`],
       home:[`${T('Karty na Domu')}: ${homeOn}/${homeList.length}`,roomList.length && `${T('Pokoje')}: ${roomsOn}/${roomList.length}`],
       energy:[`${T('Czujniki energii')}: ${energyCount}`],
       devices:[`${T('Zmienione')}: ${changedDevs}`,`${T('Ukryte')}: ${hiddenDevs}`],
@@ -23158,7 +23158,7 @@ class AuraDomu extends HTMLElement {
   }
 }
 
-console.info('%c AURA-DOMU %c v0.24.0-plus.1 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
+console.info('%c AURA-DOMU %c v0.24.0-plus.2 ','background:#e68768;color:#fff;border-radius:3px 0 0 3px','background:#20252a;color:#fff;border-radius:0 3px 3px 0');
 if (!customElements.get('aura-domu')) {
   customElements.define('aura-domu',AuraDomu);
   window.customCards = window.customCards || [];

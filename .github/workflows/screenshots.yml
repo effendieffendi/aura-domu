@@ -46,6 +46,8 @@ jobs:
           node scripts/check-release.mjs --assets "$release_dir"
 
   screenshots:
+    # fork: zrzuty i PR z nimi robi tylko repozytorium autora (w forku Actions nie mogą tworzyć PR)
+    if: github.repository == 'krystianokris/aura-domu'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

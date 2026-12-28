@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.24.0-plus.2 — fork effendieffendi
+
+- **Ustawienia → Menu:** przy „Pod nagłówkiem” podsumowanie pokazywało „undefined”; poprawione.
+- **GitHub Actions w forku:** walidacja HACS pomija zgłoszenia i tematy, a zrzuty ekranu (z automatycznym PR) działają tylko w repozytorium autora.
+
 ## 0.24.0-plus.1 — fork effendieffendi (na bazie 0.24.0)
 
 - Dodatki forka przeniesione na upstream 0.24.0: cena w zł z progami, automatyzacje/skrypty w scenach, kosze z sensorów (`bins.entities`), lokalna stacja na Pogodzie (`local_weather`), menu pod nagłówkiem (`nav: row`), zakładka Rośliny (`plant.*`), zakładka Plan 3D (`neonplan`).
